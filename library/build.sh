@@ -14,7 +14,7 @@ export CXXFLAGS="-miphoneos-version-min=17.0"
 export LDFLAGS="-miphoneos-version-min=17.0"
 
 
-./Configure --prefix=$install_dir -no-tests -no-legacy ios64-cross && make -j && make install_sw
+./Configure --prefix=$install_dir -no-tests -no-legacy ios64-cross && make -j"$(sysctl -n hw.ncpu)" && make install_sw
 make distclean
 )
 
