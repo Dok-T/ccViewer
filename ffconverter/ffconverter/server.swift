@@ -87,8 +87,8 @@ class HTTPserver {
             if !ProcessInfo.processInfo.isiOSAppOnMac && UserDefaults.standard.bool(forKey: "castInBackground") {
                 let request = BGContinuedProcessingTaskRequest(
                     identifier: taskIdentifier,
-                    title: "Local server for cast",
-                    subtitle: "wait fot start...",
+                    title: String(localized: "Local server for cast"),
+                    subtitle: String(localized: "Waiting to start..."),
                 )
                 if BGTaskScheduler.supportedResources.contains(.gpu) {
                     request.requiredResources = .gpu
@@ -146,7 +146,7 @@ class HTTPserver {
                         progress.completedUnitCount += 1
                         
                         // Update task for displayed progress.
-                        task.updateTitle(task.title, subtitle: "Casting \(progress.completedUnitCount / 10)sec")
+                        task.updateTitle(task.title, subtitle: String(localized: "Casting: \(progress.completedUnitCount / 10) s"))
                         Thread.sleep(forTimeInterval: 0.1)
                         
                         if progress.completedUnitCount > progress.totalUnitCount / 2 {

@@ -225,7 +225,7 @@ class DownloadProgressManeger {
             let request = BGContinuedProcessingTaskRequest(
                 identifier: taskIdentifier,
                 title: item.name,
-                subtitle: "About to start...",
+                subtitle: String(localized: "About to start..."),
             )
             request.strategy = .fail
             let semaphore = Semaphore(value: 0)
@@ -285,7 +285,7 @@ class DownloadProgressManeger {
                                 await subject.send(progressManeger.count)
                                 progress.completedUnitCount = Int64(offset)
                                 let formattedProgress = String(format: "%.2f", progress.fractionCompleted * 100)
-                                task.updateTitle(task.title, subtitle: "Downloaded \(formattedProgress)%")
+                                task.updateTitle(task.title, subtitle: String(localized: "Downloaded \(formattedProgress)%"))
                             }
                             
                             let isCanceled = await progressManeger.isCenceled(url: outUrl)
@@ -297,7 +297,7 @@ class DownloadProgressManeger {
                         
                         await progressManeger.setProgress(url: outUrl, p: 1)
                         await subject.send(progressManeger.count)
-                        task.updateTitle(task.title, subtitle: "Done")
+                        task.updateTitle(task.title, subtitle: String(localized: "Done"))
                         
                     } catch {
                         print("Task failed or cancelled: \(error)")

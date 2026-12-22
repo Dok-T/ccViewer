@@ -234,7 +234,7 @@ class UploadProgressManeger {
             let request = BGContinuedProcessingTaskRequest(
                 identifier: taskIdentifier,
                 title: uploadname,
-                subtitle: "About to start...",
+                subtitle: String(localized: "About to start..."),
             )
             request.strategy = .fail
             let semaphore = Semaphore(value: 0)
@@ -266,7 +266,7 @@ class UploadProgressManeger {
                             progress.totalUnitCount = max(1, total)
                             progress.completedUnitCount = total > 0 ? min(current, total) : 1
                             let formattedProgress = String(format: "%.2f", progress.fractionCompleted * 100)
-                            task.updateTitle(task.title, subtitle: "Uploaded \(formattedProgress)%")
+                            task.updateTitle(task.title, subtitle: String(localized: "Uploaded \(formattedProgress)%"))
                             let p = total > 0 ? min(1, Double(current) / Double(total)) : 1.0
                             await progressManeger.setProgress(url: url, p: p)
                             await subject.send(progressManeger.count)
@@ -277,7 +277,7 @@ class UploadProgressManeger {
                         }
                         await progressManeger.setProgress(url: url, p: 1)
                         await subject.send(progressManeger.count)
-                        task.updateTitle(task.title, subtitle: "Done")
+                        task.updateTitle(task.title, subtitle: String(localized: "Done"))
                         
                         await progressManeger.delete(url: url)
                         await subject.send(progressManeger.count)
