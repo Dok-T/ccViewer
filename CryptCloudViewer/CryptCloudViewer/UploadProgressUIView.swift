@@ -194,13 +194,17 @@ class UploadProgressManeger {
         await progressManeger.add(url: url, name: uploadname)
         await subject.send(progressManeger.count)
         do {
-            _ = try await service.upload(parentId: parentId, uploadname: uploadname, target: url) { [self] current, total in
+            let newId = try await service.upload(parentId: parentId, uploadname: uploadname, target: url) { [self] current, total in
                 if await progressManeger.isCenceled(url: url) {
                     throw CancellationError()
                 }
                 let p = total > 0 ? min(1, Double(current) / Double(total)) : 1.0
                 await progressManeger.setProgress(url: url, p: p)
                 await subject.send(progressManeger.count)
+            }
+            // the services answer nil when they could not store the file
+            guard newId != nil else {
+                throw CocoaError(.fileWriteUnknown)
             }
             await progressManeger.setProgress(url: url, p: 1)
             await subject.send(progressManeger.count)
@@ -252,7 +256,7 @@ class UploadProgressManeger {
                     // Update progress.
                     let progress = task.progress
                     do {
-                        _ = try await service.upload(parentId: parentId, uploadname: uploadname, target: url) { [self] current, total in
+                        let newId = try await service.upload(parentId: parentId, uploadname: uploadname, target: url) { [self] current, total in
                             if await progressManeger.isCenceled(url: url) {
                                 throw CancellationError()
                             }
@@ -266,6 +270,10 @@ class UploadProgressManeger {
                             let p = total > 0 ? min(1, Double(current) / Double(total)) : 1.0
                             await progressManeger.setProgress(url: url, p: p)
                             await subject.send(progressManeger.count)
+                        }
+                        // the services answer nil when they could not store the file
+                        guard newId != nil else {
+                            throw CocoaError(.fileWriteUnknown)
                         }
                         await progressManeger.setProgress(url: url, p: 1)
                         await subject.send(progressManeger.count)

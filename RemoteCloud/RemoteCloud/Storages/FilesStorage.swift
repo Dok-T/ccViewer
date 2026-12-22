@@ -903,6 +903,11 @@ public class FilesStorage: RemoteStorageBase {
             let _ = await self.setKeyChain(key: "\(self.storageName ?? "")_bookmarkData", value: bookmarkData.base64EncodedString())
         }
         
+        let attr = try FileManager.default.attributesOfItem(atPath: target.path(percentEncoded: false))
+        let fileSize = attr[.size] as? Int64 ?? 0
+        // throws when the user has stopped the upload
+        try await progress?(0, fileSize)
+        
         guard url.startAccessingSecurityScopedResource() else { return nil }
         defer { url.stopAccessingSecurityScopedResource() }
         
@@ -925,19 +930,6 @@ public class FilesStorage: RemoteStorageBase {
                 defer { baseUrl.stopAccessingSecurityScopedResource() }
                 
                 do {
-                    let attr = try FileManager.default.attributesOfItem(atPath: target.path(percentEncoded: false))
-                    let fileSize = attr[.size] as! UInt64
-                    Task {
-                        do {
-                            try await progress?(0, Int64(fileSize))
-                        }
-                        catch {
-                            print(error)
-                            continuation.resume(returning: nil)
-                            return
-                        }
-                    }
-                    
                     try FileManager.default.moveItem(at: target, to: newURL)
                     
                     let viewContext = CloudFactory.shared.data.backgroundContext
@@ -948,7 +940,7 @@ public class FilesStorage: RemoteStorageBase {
                         }
                         let id = FilesStorage.getIdFromURL(url: newURL, baseUrl: effectiveBase)
                         continuation.resume(returning: id)
-                        try? await progress?(Int64(fileSize), Int64(fileSize))
+                        try? await progress?(fileSize, fileSize)
                     }
                 }
                 catch {
