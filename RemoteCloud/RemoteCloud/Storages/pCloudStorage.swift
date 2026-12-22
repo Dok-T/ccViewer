@@ -32,7 +32,9 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
     private let redirect = "\(SecretItems.pCloud.callbackUrlScheme)://oauth2redirect"
     
     override var authURL: URL {
-        let url = "https://my.pcloud.com/oauth2/authorize?client_id=\(clientid)&response_type=code&redirect_uri=\(redirect)"
+        // pCloud has the state, but not PKCE
+        oauthRequest = OAuthRequest()
+        let url = "https://my.pcloud.com/oauth2/authorize?client_id=\(clientid)&response_type=code&redirect_uri=\(redirect)&state=\(oauthRequest.state)"
         return URL(string: url)!
     }
     override var authCallback: ASWebAuthenticationSession.Callback {
@@ -59,20 +61,20 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
     var pendingHostname: String?
     
     override func signIn(_ successURL: URL) async throws -> Bool {
-        let oauthToken = NSURLComponents(string: (successURL.absoluteString))?.queryItems?.filter({$0.name == "code"}).first
+        guard let oauthTokenString = oauthRequest.code(from: successURL) else {
+            return false
+        }
         let hostname = NSURLComponents(string: (successURL.absoluteString))?.queryItems?.filter({$0.name == "hostname"}).first
         // the account may be in the other region (eapi): the code is exchanged at the host of the answer
-        if let hostnameString = hostname?.value, hostnameString != "" {
+        // the client secret and the token go to this host, so only the hosts of pCloud are taken
+        if let hostnameString = hostname?.value, ["api.pcloud.com", "eapi.pcloud.com"].contains(hostnameString) {
             pendingHostname = hostnameString
         }
         defer {
             pendingHostname = nil
         }
         
-        if let oauthTokenString = oauthToken?.value {
-            return await getToken(oauthToken: oauthTokenString)
-        }
-        return false
+        return await getToken(oauthToken: oauthTokenString)
     }
     
     override func getToken(oauthToken: String) async -> Bool {

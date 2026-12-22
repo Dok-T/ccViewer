@@ -11,6 +11,40 @@ import CoreData
 import os.log
 import SwiftUI
 import AuthenticationServices
+import CryptoKit
+
+/// The one-time values of a sign-in by OAuth. Any app can register the URL scheme of the answer:
+/// the state shows that the answer is for this request (RFC 6749, 10.12), and the verifier makes
+/// the code useless to an app that did not start the request (PKCE, RFC 7636).
+struct OAuthRequest {
+    let state = OAuthRequest.randomURLSafe(24)
+    let codeVerifier = OAuthRequest.randomURLSafe(48)
+    
+    var codeChallenge: String {
+        OAuthRequest.base64url(Data(SHA256.hash(data: Data(codeVerifier.utf8))))
+    }
+    
+    /// the code in the answer, or nil if the answer is not for this request
+    func code(from answer: URL) -> String? {
+        let items = URLComponents(url: answer, resolvingAgainstBaseURL: false)?.queryItems
+        guard items?.first(where: { $0.name == "state" })?.value == state else {
+            return nil
+        }
+        return items?.first(where: { $0.name == "code" })?.value
+    }
+    
+    static func randomURLSafe(_ count: Int) -> String {
+        var generator = SystemRandomNumberGenerator()
+        return base64url(Data((0..<count).map { _ in UInt8.random(in: .min ... .max, using: &generator) }))
+    }
+    
+    static func base64url(_ data: Data) -> String {
+        data.base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}
 
 struct WebLoginView: View {
     let webAuthenticationSession: WebAuthenticationSession
@@ -195,6 +229,9 @@ public class NetworkStorage: RemoteStorageBase {
             return try await callWithRetry(action: action, callcount: callcount+1, semaphore: semaphore, maxCall: maxCall)
         }
     }
+    
+    /// the sign-in in progress: authURL starts a new one
+    var oauthRequest = OAuthRequest()
     
     var authURL: URL {
         URL(string: "https://example.com/oauth/authorize")!

@@ -153,6 +153,9 @@ struct CryptCloudViewerApp: App {
                         await CloudFactory.shared.mark.checkCloudMarks()
                     }
                 }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                    LockCover.shared.appDidEnterBackground()
+                }
                 .onOpenURL{ url in
                     if GIDSignIn.sharedInstance.handle(url) {
                         return

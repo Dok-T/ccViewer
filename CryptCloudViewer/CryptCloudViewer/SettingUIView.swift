@@ -24,6 +24,7 @@ struct SettingUIView: View {
 
     @State var password = ""
     @State var allowDeviceAuth = true
+    @AppStorage(LockCover.keepUnlockedKey) var keepUnlocked = false
     @State var uploadInBackground = UserDefaults.standard.bool(forKey: "uploadInBackground")
     @State var downloadInBackground = UserDefaults.standard.bool(forKey: "downloadInBackground")
     @State var castInBackground = UserDefaults.standard.bool(forKey: "castInBackground")
@@ -217,6 +218,8 @@ struct SettingUIView: View {
                     .onChange(of: allowDeviceAuth) {
                         setKeyChain(key: "allowDeviceAuth", value: allowDeviceAuth ? "true" : "false")
                     }
+                Toggle("Lock again after leaving the app", isOn: Binding(get: { !keepUnlocked }, set: { keepUnlocked = !$0 }))
+                    .disabled(password.isEmpty)
             } header: {
                 Text("Protect on Launch")
             } footer: {

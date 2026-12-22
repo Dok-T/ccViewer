@@ -13,6 +13,9 @@ struct ProtectUIView: View {
     @State var text = ""
     @State var showResetAlert = false
     @State var isResetting = false
+    /// put up while the app leaves the screen: ask once it is back
+    var startsInBackground = false
+    @State private var asked = false
 
     func getKeyChain(key: String) -> String? {
         
@@ -61,7 +64,7 @@ struct ProtectUIView: View {
     }
     
     var body: some View {
-        if locked, let password = getKeyChain(key: "password"), password != "" {
+        if locked {
             ZStack {
                 Color.black
                     .ignoresSafeArea()
@@ -105,7 +108,19 @@ struct ProtectUIView: View {
                 .padding()
             }
             .task {
+                guard !startsInBackground else { return }
                 await authenticate()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                // once only: the Face ID sheet itself makes the app inactive and active again
+                guard startsInBackground, !asked else { return }
+                asked = true
+                Task {
+                    await authenticate()
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                asked = false
             }
             .alert("Reset All Data", isPresented: $showResetAlert) {
                 Button("Delete All & Reset", role: .destructive) {
@@ -115,6 +130,8 @@ struct ProtectUIView: View {
                         await SettingUIView.doFactoryReset()
                         isResetting = false
                         locked = false
+                        // the views below may still show what was deleted
+                        UserStateObject.shared.resetCount += 1
                     }
                 }
                 Button("Cancel", role: .cancel) {

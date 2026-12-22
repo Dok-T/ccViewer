@@ -33,7 +33,8 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
     private let apiEndPoint = "https://graph.microsoft.com/v1.0/me/drive"
     
     override var authURL: URL {
-        let url = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=\(clientid)&scope=\(scope)&response_type=code&redirect_uri=\(redirect)"
+        oauthRequest = OAuthRequest()
+        let url = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=\(clientid)&scope=\(scope)&response_type=code&redirect_uri=\(redirect)&state=\(oauthRequest.state)&code_challenge=\(oauthRequest.codeChallenge)&code_challenge_method=S256"
         return URL(string: url)!
     }
     override var authCallback: ASWebAuthenticationSession.Callback {
@@ -44,9 +45,7 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
     }
     
     override func signIn(_ successURL: URL) async throws -> Bool {
-        let oauthToken = NSURLComponents(string: (successURL.absoluteString))?.queryItems?.filter({$0.name == "code"}).first
-        
-        if let oauthTokenString = oauthToken?.value {
+        if let oauthTokenString = oauthRequest.code(from: successURL) {
             return await getToken(oauthToken: oauthTokenString)
         }
         return false
@@ -59,7 +58,7 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         
-        let post = "client_id=\(clientid)&redirect_uri=\(redirect)&code=\(oauthToken)&scope=\(scope)&grant_type=authorization_code"
+        let post = "client_id=\(clientid)&redirect_uri=\(redirect)&code=\(oauthToken)&scope=\(scope)&grant_type=authorization_code&code_verifier=\(oauthRequest.codeVerifier)"
         let postData = post.data(using: .ascii, allowLossyConversion: false)!
         let postLength = "\(postData.count)"
         request.setValue(postLength, forHTTPHeaderField: "Content-Length")

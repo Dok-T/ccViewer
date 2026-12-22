@@ -1775,7 +1775,8 @@ void Converter::subtitle_overlay(AVFrame &output, double pts)
                     int s_h = sp->sub.rects[i]->h;
                     int s_x = sp->sub.rects[i]->x;
                     int s_y = sp->sub.rects[i]->y;
-                    for(int y = s_y, sy = 0; y < output.height && sy < s_h; y++, sy++){
+                    // the position comes from the file and can be negative
+                    for(int y = std::max(s_y, 0), sy = y - s_y; y < output.height && sy < s_h; y++, sy++){
                         uint8_t *sublp = sp->sub.rects[i]->data[0];
                         uint8_t *displyp = output.data[0];
                         uint8_t *displup = output.data[1];
@@ -1784,7 +1785,7 @@ void Converter::subtitle_overlay(AVFrame &output, double pts)
                         displyp = displyp + y * output.linesize[0];
                         displup = displup + y / 2 * output.linesize[1];
                         displvp = displvp + y / 2 * output.linesize[2];
-                        for(int x = s_x, sx = 0; x < output.width && sx < s_w; x++, sx++){
+                        for(int x = std::max(s_x, 0), sx = x - s_x; x < output.width && sx < s_w; x++, sx++){
                             uint8_t *subp = &sublp[sx * 4];
                             float a = subp[3] / 255.0f;
                             if (a == 0.0f) continue;

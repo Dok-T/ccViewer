@@ -21,7 +21,6 @@ class Encoder {
     let sound_only: Bool
 
     var compressionSession: VTCompressionSession?
-    var pxbuffer: CVPixelBuffer?
 
     var audio_count: Int = -1
     var subtitle_count: Int = -1
@@ -62,6 +61,9 @@ class Encoder {
         let bufferQueue: DispatchQueue
         var lpcmToAACConverter: AVAudioConverter? = nil
         var sound_buffer = Data()
+        // bytes at the head of sound_buffer that are already converted
+        var sound_done = 0
+        var sound_remaining: Int { sound_buffer.count - sound_done }
         var sound_RDBs: [Data] = []
         var sound_pts: Double? = nil
 
@@ -100,10 +102,10 @@ class Encoder {
                     }
                     return self.bufferQueue.sync {
                         let sample_size = MemoryLayout<Float>.size * 2
-                        if self.sound_buffer.count <= (final ? 0 : sample_size * 1024) {
+                        if self.sound_remaining <= (final ? 0 : sample_size * 1024) {
                             return nil
                         }
-                        var samples = self.sound_buffer.count / sample_size
+                        var samples = self.sound_remaining / sample_size
                         if samples > 1024 {
                             samples = 1024
                         }
@@ -114,9 +116,15 @@ class Encoder {
                             return nil
                         }
                         let _ = self.sound_buffer.withUnsafeBytes { wav_data in
-                            memcpy(target.pointee, wav_data.baseAddress, samples*sample_size)
+                            memcpy(target.pointee, wav_data.baseAddress! + self.sound_done, samples*sample_size)
                         }
-                        self.sound_buffer = self.sound_buffer.subdata(in: (samples*sample_size)..<self.sound_buffer.count)
+                        self.sound_done += samples*sample_size
+                        // drop the converted part once it is half of the buffer, not after every 1024 samples:
+                        // each time copies all the rest, which can be many seconds of sound
+                        if self.sound_done * 2 >= self.sound_buffer.count {
+                            self.sound_buffer = self.sound_buffer.subdata(in: self.sound_done..<self.sound_buffer.count)
+                            self.sound_done = 0
+                        }
                         inputBuffer.frameLength = inputBuffer.frameCapacity
                         outStatus.pointee = AVAudioConverterInputStatus.haveData
                         let audioBuffer : AVAudioBuffer = inputBuffer
@@ -211,12 +219,23 @@ class Encoder {
             }
             
             VTCompressionSessionPrepareToEncodeFrames(self.compressionSession!)
-            
-            status = CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_420YpCbCr8Planar, nil, &pxbuffer)
-            guard status == noErr else {
-                return nil
-            }
         }
+    }
+    
+    // A new picture for each frame: the session may still read the previous one after
+    // VTCompressionSessionEncodeFrame has returned. The pool takes them back when the session is done with them.
+    private func makePixelBuffer(_ session: VTCompressionSession) -> CVPixelBuffer? {
+        var buffer: CVPixelBuffer?
+        if let pool = VTCompressionSessionGetPixelBufferPool(session),
+           CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &buffer) == kCVReturnSuccess, let buffer,
+           CVPixelBufferGetPixelFormatType(buffer) == kCVPixelFormatType_420YpCbCr8Planar {
+            return buffer
+        }
+        buffer = nil
+        guard CVPixelBufferCreate(kCFAllocatorDefault, width, height, kCVPixelFormatType_420YpCbCr8Planar, nil, &buffer) == kCVReturnSuccess else {
+            return nil
+        }
+        return buffer
     }
     
     func set_streamCount(audio_lng: [String], audio_main: Int, subtitle_lng: [String], subtitle_main: Int) {
@@ -364,9 +383,6 @@ class Encoder {
     
     func encode_frame(src_data: UnsafeMutablePointer<UnsafeMutablePointer<UInt8>?>?, src_linesizes: UnsafeMutablePointer<Int32>?, src_height: Int32, pts: Double, key: Bool) {
         if sound_only { return }
-        guard let pxbuffer = pxbuffer else {
-            return
-        }
         guard let src_data else {
             return
         }
@@ -374,6 +390,9 @@ class Encoder {
             return
         }
         guard let compressionSession = compressionSession else {
+            return
+        }
+        guard let pxbuffer = makePixelBuffer(compressionSession) else {
             return
         }
         var status = CVPixelBufferLockBaseAddress(pxbuffer, .init(rawValue: 0))
@@ -430,7 +449,7 @@ class Encoder {
             }
             self.audios[channel].sound_buffer.append(pcm_data)
             let sample_size = Double(MemoryLayout<Float>.size)
-            self.audios[channel].sound_pts = pts + Double(pcm_data.count - self.audios[channel].sound_buffer.count)/(sample_size*2)/self.audios[channel].sound_fq
+            self.audios[channel].sound_pts = pts + Double(pcm_data.count - self.audios[channel].sound_remaining)/(sample_size*2)/self.audios[channel].sound_fq
         }
         group.wait()
         audios[channel].process_sound(writer: writer[channel+1])

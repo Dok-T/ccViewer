@@ -1527,58 +1527,27 @@ double Player::load_sound(float *buffer, int num_packet)
     }
 
     double clock;
-    int offset = audio.read_idx % audio.buf_length;
-    if(audio.read_idx + num_packet >= audio.write_idx) {
-        memset(buffer, 0, sizeof(float)*num_packet*ch);
-        auto fixlen = (long long)audio.write_idx - audio.read_idx;
-        if(offset + fixlen > audio.buf_length) {
-            int len = audio.buf_length - offset;
-            memcpy(buffer, &audio.audio_wav[offset*ch], sizeof(float)*len*ch);
-            audio.read_idx += len;
-            // wrap-arround
-            fixlen -= len;
-            memcpy(&buffer[len*ch], audio.audio_wav, sizeof(float)*fixlen*ch);
-            audio.read_idx += fixlen;
-        }
-        else {
-            memcpy(buffer, &audio.audio_wav[offset*ch], sizeof(float)*fixlen*ch);
-            audio.read_idx += fixlen;
-        }
-        {
-            std::unique_lock<std::mutex> lk(audio.audio_mutex);
-            audio.cond_full.notify_one();
-            audio_last_call = av_gettime();
-            audio_clock_base = audio.pts_base - (double)(audio.write_idx - audio.read_idx) * playback_rate / audio.sample_rate;
-        }
+    {
+        // The decoder and clear_soundbuffer() move the indexes under this lock. Read each once, and copy
+        // no more than was asked for: a write between two reads made the copy longer than buffer.
+        std::unique_lock<std::mutex> lk(audio.audio_mutex);
+        long long available = (long long)audio.write_idx - (long long)audio.read_idx;
+        int count = (int)std::max(0LL, std::min(available, (long long)num_packet));
+        int offset = (int)(audio.read_idx % audio.buf_length);
+        int head = std::min(count, (int)audio.buf_length - offset);
+        memcpy(buffer, &audio.audio_wav[offset*ch], sizeof(float)*head*ch);
+        // wrap-arround
+        memcpy(&buffer[head*ch], audio.audio_wav, sizeof(float)*(count - head)*ch);
+        // not enough sound decoded yet: silence for the rest
+        memset(&buffer[count*ch], 0, sizeof(float)*(num_packet - count)*ch);
+        audio.read_idx += count;
+        audio.cond_full.notify_one();
+        audio_last_call = av_gettime();
+        audio_clock_base = audio.pts_base - (double)(audio.write_idx - audio.read_idx) * playback_rate / audio.sample_rate;
         clock = audio_clock_base;
-        while (clock > 0x1FFFFFFFF / 90000.0) {
-            clock -= 0x1FFFFFFFF / 90000.0;
-        }
     }
-    else {
-        if(offset + num_packet > audio.buf_length) {
-            int len = audio.buf_length - offset;
-            memcpy(buffer, &audio.audio_wav[offset*ch], sizeof(float)*len*ch);
-            audio.read_idx += len;
-            // wrap-arround
-            num_packet -= len;
-            memcpy(&buffer[len*ch], audio.audio_wav, sizeof(float)*num_packet*ch);
-            audio.read_idx += num_packet;
-        }
-        else {
-            memcpy(buffer, &audio.audio_wav[offset*ch], sizeof(float)*num_packet*ch);
-            audio.read_idx += num_packet;
-        }
-        {
-            std::unique_lock<std::mutex> lk(audio.audio_mutex);
-            audio.cond_full.notify_one();
-            audio_last_call = av_gettime();
-            audio_clock_base = audio.pts_base - (double)(audio.write_idx - audio.read_idx) * playback_rate / audio.sample_rate;
-        }
-        clock = audio_clock_base;
-        while (clock > 0x1FFFFFFFF / 90000.0) {
-            clock -= 0x1FFFFFFFF / 90000.0;
-        }
+    while (clock > 0x1FFFFFFFF / 90000.0) {
+        clock -= 0x1FFFFFFFF / 90000.0;
     }
 
     //av_log(NULL, AV_LOG_INFO, " sound clock %f\n", clock);

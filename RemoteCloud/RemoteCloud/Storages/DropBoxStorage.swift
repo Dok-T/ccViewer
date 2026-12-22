@@ -26,21 +26,12 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
         storageName = name
     }
     
-    var code_verifier = ""
     let clientid = SecretItems.Dropbox.client_id
     let callbackUrlScheme = SecretItems.Dropbox.callbackUrlScheme
     
     override var authURL: URL {
-        let chars = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
-        // a new verifier each time: appending to the previous one grows past the 128 characters PKCE allows
-        code_verifier = ""
-        for _ in 0..<64 {
-            code_verifier += String(chars.randomElement()!)
-        }
-        let hash = SHA256.hash(data: code_verifier.data(using: .utf8)!)
-        let base64 = Data(hash.map({ $0 })).base64EncodedString()
-        let code_challenge = base64.replacing("+", with: "-").replacing("/", with: "_").replacing("=", with: "")
-        let url = "https://www.dropbox.com/oauth2/authorize?client_id=\(clientid)&response_type=code&token_access_type=offline&redirect_uri=\(callbackUrlScheme)://dropbox_callback&code_challenge=\(code_challenge)&code_challenge_method=S256"
+        oauthRequest = OAuthRequest()
+        let url = "https://www.dropbox.com/oauth2/authorize?client_id=\(clientid)&response_type=code&token_access_type=offline&redirect_uri=\(callbackUrlScheme)://dropbox_callback&state=\(oauthRequest.state)&code_challenge=\(oauthRequest.codeChallenge)&code_challenge_method=S256"
         return URL(string: url)!
     }
     override var authCallback: ASWebAuthenticationSession.Callback {
@@ -51,9 +42,7 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
     }
     
     override func signIn(_ successURL: URL) async throws -> Bool {
-        let oauthToken = NSURLComponents(string: (successURL.absoluteString))?.queryItems?.filter({$0.name == "code"}).first
-        
-        if let oauthTokenString = oauthToken?.value {
+        if let oauthTokenString = oauthRequest.code(from: successURL) {
             return await getToken(oauthToken: oauthTokenString)
         }
         return false
@@ -66,7 +55,7 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded; charset=UTF-8", forHTTPHeaderField: "Content-Type")
         
-        let post = "code=\(oauthToken)&grant_type=authorization_code&redirect_uri=\(callbackUrlScheme)://dropbox_callback&code_verifier=\(code_verifier)&client_id=\(clientid)"
+        let post = "code=\(oauthToken)&grant_type=authorization_code&redirect_uri=\(callbackUrlScheme)://dropbox_callback&code_verifier=\(oauthRequest.codeVerifier)&client_id=\(clientid)"
         let postData = post.data(using: .ascii, allowLossyConversion: false)!
         let postLength = "\(postData.count)"
         request.setValue(postLength, forHTTPHeaderField: "Content-Length")

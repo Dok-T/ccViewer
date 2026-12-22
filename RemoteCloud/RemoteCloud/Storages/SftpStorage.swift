@@ -14,6 +14,28 @@ import AuthenticationServices
 internal import UniformTypeIdentifiers
 import libssh
 
+/// What the user must decide about the key of a server before the password is sent
+enum HostKeyQuestion {
+    case firstTime(server: String, key: String)
+    case changed(server: String, saved: String, new: String)
+    
+    var title: LocalizedStringKey {
+        switch self {
+        case .firstTime: "New Server"
+        case .changed: "Host Key Changed"
+        }
+    }
+    
+    var message: LocalizedStringKey {
+        switch self {
+        case .firstTime(let server, let key):
+            "This is the first connection to \(server). Its key is:\n\n\(key)\n\nContinue only if this is the key of your server."
+        case .changed(let server, let saved, let new):
+            "Warning: the key of \(server) has changed. Someone may be between you and the server, or its key was replaced.\n\nSaved key:\n\(saved)\n\nNew key:\n\(new)\n\nDo you want to continue connecting?"
+        }
+    }
+}
+
 struct KnownHostsManager {
     private static var fileURL: URL {
         let paths = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
@@ -34,9 +56,15 @@ struct KnownHostsManager {
         return dict
     }
     
-    static func update(hostname: String, hashString: String) {
+    /// A server is known by host and port. Versions before 2.5 used the host alone, with a SHA-1 hash in hex.
+    static func name(hostname: String, port: Int32) -> String {
+        "[\(hostname)]:\(port)"
+    }
+    
+    static func update(name: String, legacyName: String, key: String) {
         var hosts = load()
-        hosts[hostname] = hashString
+        hosts[name] = key
+        hosts[legacyName] = nil
         
         if let data = try? JSONEncoder().encode(hosts) {
             try? data.write(to: fileURL, options: .atomic)
@@ -158,16 +186,16 @@ actor SftpConnection {
         connectionInfo = info
     }
     
-    var onHostKeyVerification: ((_ message: String) async -> Bool)?
+    var onHostKeyVerification: ((_ question: HostKeyQuestion) async -> Bool)?
     
-    func setOnHostKeyVerification(_ callback: @escaping (String) async -> Bool) {
+    func setOnHostKeyVerification(_ callback: @escaping (HostKeyQuestion) async -> Bool) {
         onHostKeyVerification = callback
     }
     
-    static func getServerHashForKnownhost(_ session: ssh_session) throws -> [UInt8] {
+    /// the key of the server: the type and the SHA-256 hash, as ssh and ssh-keygen -l show them,
+    /// and the SHA-1 hash that versions before 2.5 saved
+    static func getServerKey(_ session: ssh_session) throws -> (key: String, legacy: String) {
         var srv_pubkey: ssh_key!
-        var hash: UnsafeMutablePointer<UInt8>!
-        var hlen = 0
         if ssh_get_server_publickey(session, &srv_pubkey) < 0 {
             let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(session)))
             throw SSHError.keyError(e)
@@ -175,15 +203,22 @@ actor SftpConnection {
         defer {
             ssh_key_free(srv_pubkey)
         }
-        if ssh_get_publickey_hash(srv_pubkey, SSH_PUBLICKEY_HASH_SHA1, &hash, &hlen) < 0 {
-            let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(session)))
-            throw SSHError.keyError(e)
+        func hashed(_ type: ssh_publickey_hash_type) throws -> Data {
+            var hash: UnsafeMutablePointer<UInt8>!
+            var hlen = 0
+            if ssh_get_publickey_hash(srv_pubkey, type, &hash, &hlen) < 0 {
+                let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(session)))
+                throw SSHError.keyError(e)
+            }
+            defer {
+                ssh_clean_pubkey_hash(&hash)
+            }
+            return Data(bytes: hash, count: hlen)
         }
-        defer {
-            ssh_clean_pubkey_hash(&hash)
-        }
-        
-        return Array(UnsafeBufferPointer(start: hash, count: hlen))
+        let type = ssh_key_type_to_char(ssh_key_type(srv_pubkey)).map { String(cString: $0) } ?? "?"
+        let sha256 = try hashed(SSH_PUBLICKEY_HASH_SHA256).base64EncodedString().replacingOccurrences(of: "=", with: "")
+        let sha1 = try hashed(SSH_PUBLICKEY_HASH_SHA1).map({ String(format: "%02x", $0) }).joined(separator: ":")
+        return ("\(type) SHA256:\(sha256)", sha1)
     }
     
     private var connectTask: Task<Void, Error>?
@@ -232,28 +267,43 @@ actor SftpConnection {
             throw SSHError.connectError(e)
         }
         
-        let srv_hkey = try SftpConnection.getServerHashForKnownhost(sshSession)
-        let hostKeyString = srv_hkey.map({ String(format: "%02x", $0) }).joined(separator: ":")
-        print("server key : \(hostKeyString)")
-        
+        let serverKey: (key: String, legacy: String)
+        do {
+            serverKey = try SftpConnection.getServerKey(sshSession)
+        }
+        catch {
+            disconnect()
+            throw error
+        }
         let knownHosts = KnownHostsManager.load()
-        
-        if let savedKey = knownHosts[connectionInfo.hostname] {
-            if savedKey != hostKeyString {
-                let shouldContinue = await onHostKeyVerification?("cached key:\n\(savedKey)\n\nnew key:\n\(hostKeyString)") ?? false
-                if shouldContinue {
-                    KnownHostsManager.update(hostname: connectionInfo.hostname, hashString: hostKeyString)
-                    print("User accepted key change. New host key saved.")
-                } else {
-                    disconnect()
-                    throw SSHError.keyError("Server key verification failed.")
-                }
-            } else {
-                print("Known host check passed.")
+        let hostname = connectionInfo.hostname
+        let port = connectionInfo.port
+        let name = KnownHostsManager.name(hostname: hostname, port: port)
+        let question: HostKeyQuestion?
+        if let saved = knownHosts[name] {
+            question = saved == serverKey.key ? nil : .changed(server: name, saved: saved, new: serverKey.key)
+        }
+        else if let saved = knownHosts[hostname] {
+            question = saved == serverKey.legacy ? nil : .changed(server: name, saved: "SHA1 \(saved)", new: "\(serverKey.key)\nSHA1 \(serverKey.legacy)")
+        }
+        else {
+            question = .firstTime(server: name, key: serverKey.key)
+        }
+        if let question {
+            // the password must not go to a server that nobody has confirmed
+            guard let onHostKeyVerification else {
+                disconnect()
+                // signing in again shows the question
+                authRejected = true
+                throw SSHError.keyError("Server key verification failed.")
             }
-        } else {
-            KnownHostsManager.update(hostname: connectionInfo.hostname, hashString: hostKeyString)
-            print("New host key saved.")
+            guard await onHostKeyVerification(question) else {
+                disconnect()
+                throw SSHError.keyError("Server key verification failed.")
+            }
+        }
+        if knownHosts[name] != serverKey.key {
+            KnownHostsManager.update(name: name, legacyName: hostname, key: serverKey.key)
         }
         
         if !connectionInfo.privateKeyString.isEmpty {
@@ -728,7 +778,7 @@ enum AuthMethod: String, CaseIterable {
 
 struct SftpLoginView: View {
     let authContinuation: CheckedContinuation<Bool, Never>
-    let callback: (SSHConfig, @escaping (String) async -> Bool) async -> String?
+    let callback: (SSHConfig, @escaping (HostKeyQuestion) async -> Bool) async -> String?
     let onDismiss: () -> Void
     /// Signing in again to a registered storage: the server is the one of this config and cannot be changed,
     /// only the password or the key is entered anew
@@ -754,7 +804,7 @@ struct SftpLoginView: View {
     @State private var isPublicKeyCopiedAlertPresent = false
 
     @State private var isHostKeyAlertPresent = false
-    @State private var hostKeyMessage = ""
+    @State private var hostKeyQuestion: HostKeyQuestion?
     @State private var hostKeyContinuation: CheckedContinuation<Bool, Never>?
     
     var body: some View {
@@ -910,7 +960,7 @@ struct SftpLoginView: View {
             } message: {
                 Text("Public key has been copied to your clipboard. Paste it into your server's authorized_keys file.")
             }
-            .alert("Host Key Changed", isPresented: $isHostKeyAlertPresent) {
+            .alert(hostKeyQuestion?.title ?? "Host Key Changed", isPresented: $isHostKeyAlertPresent) {
                 Button("Cancel", role: .cancel) {
                     hostKeyContinuation?.resume(returning: false)
                     hostKeyContinuation = nil
@@ -921,7 +971,7 @@ struct SftpLoginView: View {
                     hostKeyContinuation = nil
                 }
             } message: {
-                Text("Warning: Server key has changed.\n\n\(hostKeyMessage)\n\nDo you want to continue connecting?")
+                Text(hostKeyQuestion?.message ?? "")
             }
             if ok {
                 ProgressView("Connecting...")
@@ -1049,10 +1099,10 @@ struct SftpLoginView: View {
         }
     }
     
-    func verifyHostKey(message: String) async -> Bool {
+    func verifyHostKey(question: HostKeyQuestion) async -> Bool {
         return await withCheckedContinuation { continuation in
             Task { @MainActor in
-                self.hostKeyMessage = message
+                self.hostKeyQuestion = question
                 self.hostKeyContinuation = continuation
                 self.isHostKeyAlertPresent = true
             }
@@ -1274,7 +1324,7 @@ public class SftpStorage: NetworkStorage {
     
     /// Tries the new password or key on a connection of its own. The saved config and the connections
     /// in use are replaced only when it works.
-    func reauthCallback(config: SSHConfig, handler: @escaping (String) async -> Bool) async -> String? {
+    func reauthCallback(config: SSHConfig, handler: @escaping (HostKeyQuestion) async -> Bool) async -> String? {
         guard let current = sshconfig else {
             return "This storage has no saved server."
         }
@@ -1287,8 +1337,8 @@ public class SftpStorage: NetworkStorage {
         
         let trial = SftpConnection()
         await trial.setConnectionInfo(config)
-        await trial.setOnHostKeyVerification { message in
-            return await handler(message)
+        await trial.setOnHostKeyVerification { question in
+            return await handler(question)
         }
         do {
             try await trial.connect()
@@ -1316,10 +1366,10 @@ public class SftpStorage: NetworkStorage {
         return nil
     }
     
-    func authCallback(config: SSHConfig, handler: @escaping (String) async -> Bool) async -> String? {
+    func authCallback(config: SSHConfig, handler: @escaping (HostKeyQuestion) async -> Bool) async -> String? {
         await mainConnection.setConnectionInfo(config)
-        await mainConnection.setOnHostKeyVerification { message in
-            return await handler(message)
+        await mainConnection.setOnHostKeyVerification { question in
+            return await handler(question)
         }
         
         do {

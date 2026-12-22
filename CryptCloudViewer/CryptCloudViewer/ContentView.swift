@@ -12,6 +12,8 @@ import AVFoundation
 @Observable class UserStateObject {
     static var shared = UserStateObject()
     var locked = true
+    /// a new number makes the main view anew
+    var resetCount = 0
     var isPassworded: Bool {
         func getKeyChain(key: String) -> String? {
             let dic: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
@@ -52,6 +54,7 @@ struct ContentView: View {
         }
         else {
             MainUIView()
+                .id(state.resetCount)
         }
     }
 }

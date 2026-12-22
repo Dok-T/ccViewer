@@ -145,6 +145,7 @@ void PacketQueue::clear()
 
 size_t PacketQueue::size()
 {
+    std::lock_guard<std::mutex> lk(mutex);
     return queue.size();
 }
 
