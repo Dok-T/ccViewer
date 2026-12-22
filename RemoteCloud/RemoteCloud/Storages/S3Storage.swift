@@ -483,6 +483,60 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         }
     }
     
+    // The encrypted storages (rclone, Cryptomator...) read the files of their base with this.
+    override func readFile(fileId: String, start: Int64? = nil, length: Int64? = nil) async throws -> Data? {
+        if let length, length <= 0 {
+            return Data()
+        }
+        if let cache = await CloudFactory.shared.cache.getCache(storage: storageName ?? "", id: fileId, offset: start ?? 0, size: length ?? -1) {
+            if let data = try? Data(contentsOf: cache) {
+                os_log("%{public}@", log: log, type: .debug, "hit cache(S3:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1))")
+                return data
+            }
+        }
+        do {
+            return try await callWithRetry(action: { [self] in
+                os_log("%{public}@", log: log, type: .debug, "readFile(S3:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1))")
+                
+                let s = start ?? 0
+                var headers: [String: String] = [:]
+                if let length {
+                    headers["Range"] = "bytes=\(s)-\(s+length-1)"
+                }
+                else if s > 0 {
+                    // a whole read has no Range: an empty object answers 416 to "bytes=0-"
+                    headers["Range"] = "bytes=\(s)-"
+                }
+                
+                let answer: (data: Data, response: HTTPURLResponse)
+                do {
+                    answer = try await sendS3RequestWithResponse(method: "GET", path: fileId, additionalHeaders: headers)
+                }
+                catch let error as URLError {
+                    if error.code == .cancelled {
+                        throw error
+                    }
+                    throw RetryError.Retry
+                }
+                catch let error as NSError where error.domain == "S3" && (error.code == 429 || error.code >= 500) {
+                    throw RetryError.Retry
+                }
+                var data = answer.data
+                if !headers.isEmpty && answer.response.statusCode == 200 {
+                    // the server ignored the range and sent the whole object
+                    guard s < data.count else { return nil }
+                    data = Data(data.dropFirst(Int(s)).prefix(Int(length ?? Int64(data.count))))
+                }
+                await CloudFactory.shared.cache.saveCache(storage: storageName ?? "", id: fileId, offset: s, data: data)
+                return data
+            }, maxCall: 5)
+        }
+        catch {
+            os_log("%{public}@", log: log, type: .error, "S3 readFile Error: \(error.localizedDescription)")
+            return nil
+        }
+    }
+    
     public override func getRaw(fileId: String) async -> RemoteItem? {
         return await S3RemoteItem(storage: storageName ?? "", id: fileId)
     }

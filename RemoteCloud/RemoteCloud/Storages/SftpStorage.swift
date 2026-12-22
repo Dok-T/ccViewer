@@ -547,6 +547,24 @@ actor SftpConnection {
         return resultData
     }
     
+    /// A part of a file, or the rest of it when length is nil.
+    func readRange(path: String, offset: UInt64, length: Int?) async throws -> Data {
+        let file = try await openFile(path: path)
+        defer { closeFile(file) }
+        if let length {
+            return try readFileChunk(file: file, offset: offset, length: length)
+        }
+        let block = 1024 * 1024
+        var result = Data()
+        while true {
+            let part = try readFileChunk(file: file, offset: offset + UInt64(result.count), length: block)
+            result.append(part)
+            if part.count < block {
+                return result
+            }
+        }
+    }
+    
     func closeFile(_ file: SftpFileHandle) {
         guard !file.isClosed else { return }
         file.isClosed = true
@@ -1403,8 +1421,42 @@ public class SftpStorage: NetworkStorage {
         }
     }
     
+    // The encrypted storages (rclone, Cryptomator...) read the files of their base with this.
     override func readFile(fileId: String, start: Int64? = nil, length: Int64? = nil) async -> Data? {
-        return nil
+        if let length, length <= 0 {
+            return Data()
+        }
+        if let cache = await CloudFactory.shared.cache.getCache(storage: storageName ?? "", id: fileId, offset: start ?? 0, size: length ?? -1) {
+            if let data = try? Data(contentsOf: cache) {
+                os_log("%{public}@", log: log, type: .debug, "hit cache(SftpStorage:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1))")
+                return data
+            }
+        }
+        do {
+            return try await callWithRetry(action: { [self] in
+                os_log("%{public}@", log: log, type: .debug, "readFile(SftpStorage:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1))")
+                do {
+                    let data = try await getConnection().readRange(path: fileId, offset: UInt64(max(0, start ?? 0)), length: length.map { Int($0) })
+                    await CloudFactory.shared.cache.saveCache(storage: storageName ?? "", id: fileId, offset: start ?? 0, data: data)
+                    return data
+                }
+                catch SSHError.connectError, SSHError.authError, SSHError.keyError {
+                    throw RetryError.Failed
+                }
+                catch SSHError.sftpError(let code) where code == 2 || code == 3 {
+                    // SSH_FX_NO_SUCH_FILE, SSH_FX_PERMISSION_DENIED
+                    throw RetryError.Failed
+                }
+                catch is SSHError {
+                    // the connection went stale: the next try connects again
+                    throw RetryError.Retry
+                }
+            }, maxCall: 3)
+        }
+        catch {
+            os_log("%{public}@", log: log, type: .error, "SFTP readFile Error: \(error.localizedDescription)")
+            return nil
+        }
     }
     
     public override func makeFolder(parentId: String, parentPath: String, newname: String) async -> String? {

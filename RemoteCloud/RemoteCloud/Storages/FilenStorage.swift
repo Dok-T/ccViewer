@@ -124,6 +124,9 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
     
     let uploadSemaphore = Semaphore(value: 5)
     
+    private let readInfoLock = NSLock()
+    private var readInfoCache: [String: [String: Any]] = [:]
+    
     var cache_apiKey = ""
     var cache_baseFolder = ""
     var cache_masterKeys = ""
@@ -1086,6 +1089,86 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         }
     }
     
+    func decodeChunk(key: String, data: Data) -> Data? {
+        var version = 3
+        if key.count != 64 || !key.allSatisfy({ "0123456789ABCDEFabcdef".contains($0) }) {
+            version = 2
+        }
+        for v in (2...version).reversed() {
+            if v == 3 {
+                guard data.count >= 12+16 else { return nil }
+                let keyBuffer = str2Data(key)
+                let iv = data[0..<12]
+                let encData = data[12..<data.count]
+                let authTag = encData.suffix(16)
+                let ciphertext = encData.dropLast(16)
+                guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: iv), ciphertext: ciphertext, tag: authTag) else { continue }
+                guard let plain = try? AES.GCM.open(decipher, using: .init(data: keyBuffer)) else { continue }
+                return plain
+            }
+            if v == 2 {
+                guard data.count >= 12+16 else { return nil }
+                guard let keyBuffer = key.data(using: .utf8) else { continue }
+                let iv = data[0..<12]
+                let encData = data[12..<data.count]
+                let authTag = encData.suffix(16)
+                let ciphertext = encData.dropLast(16)
+                guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: iv), ciphertext: ciphertext, tag: authTag) else { continue }
+                guard let plain = try? AES.GCM.open(decipher, using: .init(data: keyBuffer)) else { continue }
+                return plain
+            }
+        }
+        return nil
+    }
+
+    /// getFileInfo for a file that is read in many parts. The parts and the key of an uuid never change: a new version has a new uuid.
+    func fileInfoForReading(fileId: String) async -> [String: Any]? {
+        if let info = readInfoLock.withLock({ readInfoCache[fileId] }) {
+            return info
+        }
+        guard let info = await getFileInfo(fileId: fileId), info["key"] is String else { return nil }
+        readInfoLock.withLock {
+            if readInfoCache.count >= 64 {
+                readInfoCache.removeAll()
+            }
+            readInfoCache[fileId] = info
+        }
+        return info
+    }
+    
+    // The encrypted storages (rclone, Cryptomator...) read the files of their base with this.
+    override func readFile(fileId: String, start: Int64? = nil, length: Int64? = nil) async throws -> Data? {
+        if let length, length <= 0 {
+            return Data()
+        }
+        guard let info = await fileInfoForReading(fileId: fileId), let key = info["key"] as? String,
+              let version = info["version"] as? Int, version == 2 || version == 3,
+              let size = await CloudFactory.shared.data.getData(storage: storageName ?? "", fileId: fileId)?.size else {
+            return nil
+        }
+        os_log("%{public}@", log: log, type: .debug, "readFile(Filen:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1))")
+        
+        let chunkSize = Int64(1024 * 1024)
+        let first = max(0, start ?? 0)
+        let end = min(size, length.map { first + $0 } ?? size)
+        guard first < end else {
+            return Data()
+        }
+        var result = Data(capacity: Int(end - first))
+        for chunk in first / chunkSize ... (end - 1) / chunkSize {
+            guard let data = await downloadChunk(fileinfo: info, chunk: Int(chunk)), let plain = decodeChunk(key: key, data: data) else {
+                return nil
+            }
+            let from = max(first, chunk * chunkSize) - chunk * chunkSize
+            let to = min(end - chunk * chunkSize, Int64(plain.count))
+            guard from < to else {
+                return nil
+            }
+            result.append(plain.dropFirst(Int(from)).prefix(Int(to - from)))
+        }
+        return result
+    }
+    
     public override func getRaw(fileId: String) async -> RemoteItem? {
         return await FilenRemoteItem(storage: storageName ?? "", id: fileId)
     }
@@ -1812,79 +1895,21 @@ public class RemoteFilenStream: SlotStream {
         let slot_count = Int(len) / chunkSize + 1
         for s in slot_start..<slot_count+slot_start {
             let start = Int64(s) * Int64(chunkSize)
-            if await !buffer.dataAvailable(pos: start...start+Int64(chunkSize)) {
+            guard start < size else { continue }
+            if await !buffer.dataAvailable(pos: start...min(start+Int64(chunkSize), size)-1) {
                 await decodeAndFill(chunk: s)
             }
         }
     }
 
-    func str2Data(_ str: some StringProtocol) -> Data {
-        var data = Data()
-        var tmp: UInt8 = 0
-        for (i, c) in str.enumerated() {
-            if c >= "0" && c <= "9" {
-                tmp |= c.asciiValue! - Character("0").asciiValue!
-            }
-            else if c >= "a" && c <= "f" {
-                tmp |= c.asciiValue! - Character("a").asciiValue! + 10
-            }
-            else if c >= "A" && c <= "F" {
-                tmp |= c.asciiValue! - Character("A").asciiValue! + 10
-            }
-            else {
-                continue
-            }
-            if i % 2 == 1 {
-                data.append(tmp)
-                tmp = 0
-            }
-            else {
-                tmp <<= 4
-            }
-        }
-        return data
-    }
-
-    func decodeData(key: String, data: Data) async -> Data? {
-        var version = 3
-        if key.count != 64 || !key.allSatisfy({ "0123456789ABCDEFabcdef".contains($0) }) {
-            version = 2
-        }
-        for v in (2...version).reversed() {
-            if v == 3 {
-                guard data.count >= 12+16 else { return nil }
-                let keyBuffer = str2Data(key)
-                let iv = data[0..<12]
-                let encData = data[12..<data.count]
-                let authTag = encData.suffix(16)
-                let ciphertext = encData.dropLast(16)
-                guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: iv), ciphertext: ciphertext, tag: authTag) else { continue }
-                guard let plain = try? AES.GCM.open(decipher, using: .init(data: keyBuffer)) else { continue }
-                return plain
-            }
-            if v == 2 {
-                guard data.count >= 12+16 else { return nil }
-                guard let keyBuffer = key.data(using: .utf8) else { continue }
-                let iv = data[0..<12]
-                let encData = data[12..<data.count]
-                let authTag = encData.suffix(16)
-                let ciphertext = encData.dropLast(16)
-                guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: iv), ciphertext: ciphertext, tag: authTag) else { continue }
-                guard let plain = try? AES.GCM.open(decipher, using: .init(data: keyBuffer)) else { continue }
-                return plain
-            }
-        }
-        return nil
-    }
-
     func decodeAndFill(chunk: Int) async {
-        guard let key = info["key"] as? String else { return }
-        guard let version = info["version"] as? Int, version == 2 || version == 3 else { return }
-        guard let data = await remote.remoteStorage.downloadChunk(fileinfo: info, chunk: chunk) else {
+        guard let key = info["key"] as? String,
+              let version = info["version"] as? Int, version == 2 || version == 3,
+              let data = await remote.remoteStorage.downloadChunk(fileinfo: info, chunk: chunk),
+              let plain = remote.remoteStorage.decodeChunk(key: key, data: data) else {
             await setError()
             return
         }
-        guard let plain = await decodeData(key: key, data: data) else { return }
         await buffer.store(pos: Int64(chunk * chunkSize), data: plain)
     }
 }
