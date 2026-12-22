@@ -29,6 +29,12 @@
             "state" : "translated",
             "value" : "アプリ起動時の保護に使用します"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Służy do ochrony aplikacji przy uruchamianiu."
+          }
         }
       }
     },
@@ -46,6 +52,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CryptCloudViewerはローカル接続をWiFi接続しているCast可能なデバイスを検索するために使用します"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CryptCloudViewer korzysta z sieci lokalnej, aby wykrywać w sieci Wi-Fi urządzenia obsługujące Cast."
           }
         }
       }

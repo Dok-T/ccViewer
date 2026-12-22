@@ -158,6 +158,7 @@
 				en,
 				Base,
 				ja,
+				pl,
 			);
 			mainGroup = BE64E98E2EA4044800BD4A7E;
 			minimizedProjectReferenceProxies = 1;

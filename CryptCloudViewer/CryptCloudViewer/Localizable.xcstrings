@@ -17,6 +17,12 @@
             "state" : "translated",
             "value" : "「Local」は予約されています。別の名前を選んでください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa „Local” jest zastrzeżona. Wybierz inną nazwę."
+          }
         }
       }
     },
@@ -38,6 +44,12 @@
             "state" : "translated",
             "value" : "%@プレイリストに追加"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Dodaj do playlisty"
+          }
         }
       }
     },
@@ -50,6 +62,12 @@
             "state" : "translated",
             "value" : "%@削除"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Usuń"
+          }
         }
       }
     },
@@ -59,6 +77,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@から応答がありません。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ nie odpowiada. Sprawdź połączenie i spróbuj ponownie."
           }
         }
       }
@@ -72,6 +96,12 @@
             "state" : "translated",
             "value" : "%@ダウンロード"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Pobierz"
+          }
         }
       }
     },
@@ -81,6 +111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@エクスポート"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Eksportuj"
           }
         }
       }
@@ -94,6 +130,12 @@
             "state" : "translated",
             "value" : "%@フォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Folder"
+          }
         }
       }
     },
@@ -103,6 +145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@インポート"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Importuj"
           }
         }
       }
@@ -116,6 +164,12 @@
             "state" : "translated",
             "value" : "%@移動"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Przenieś"
+          }
         }
       }
     },
@@ -125,6 +179,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@名前変更"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Zmień nazwę"
           }
         }
       }
@@ -136,6 +196,12 @@
             "state" : "translated",
             "value" : "%@共有"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Udostępnij"
+          }
         }
       }
     },
@@ -145,6 +211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@時間変更"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Czas"
           }
         }
       }
@@ -156,6 +228,12 @@
             "state" : "translated",
             "value" : "%@マークを消す"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Usuń oznaczenie"
+          }
         }
       }
     },
@@ -165,6 +243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@アップロード"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ Wyślij"
           }
         }
       }
@@ -181,6 +265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@はすでに接続されていません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ nie jest już połączona."
           }
         }
       }
@@ -208,6 +298,12 @@
             "state" : "translated",
             "value" : "%lldファイルダウンロード中…"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobierane pliki: %lld"
+          }
         }
       }
     },
@@ -220,6 +316,12 @@
             "state" : "translated",
             "value" : "%lldファイルアップロード中…"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wysyłane pliki: %lld"
+          }
         }
       }
     },
@@ -229,6 +331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld個が削除されます"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Elementy do usunięcia: %lld."
           }
         }
       }
@@ -246,6 +354,12 @@
             "state" : "translated",
             "value" : "**接続を解除**すると、その場所と中の暗号化フォルダがこのデバイスから削除されます。リモートのファイルは削除されません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "**Rozłącz** usuwa z tego urządzenia lokalizację i jej zaszyfrowane foldery. Pliki zdalne nie są usuwane."
+          }
         }
       }
     },
@@ -261,6 +375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**Local**（このアプリのローカルフォルダ）は常に表示されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "**Local** (lokalny folder tej aplikacji) jest zawsze widoczny."
           }
         }
       }
@@ -278,6 +398,12 @@
             "state" : "translated",
             "value" : "**Local**は常に表示されます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "**Local** jest zawsze widoczny."
+          }
         }
       }
     },
@@ -294,11 +420,49 @@
             "state" : "translated",
             "value" : "**このフォルダを使用**で、いま開いているフォルダを選択します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "**Użyj tego folderu** wybiera aktualnie otwarty folder."
+          }
         }
       }
     },
     "+1" : {
       "shouldTranslate" : false
+    },
+    "%@ could not be saved." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を保存できませんでした。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zapisać pliku %@."
+          }
+        }
+      }
+    },
+    "%@ is not the path of a folder." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はフォルダのパスではありません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ nie jest ścieżką folderu."
+          }
+        }
+      }
     },
     "00000000" : {
       "shouldTranslate" : false
@@ -373,6 +537,12 @@
             "state" : "translated",
             "value" : "「%@」という名前の場所は既にあります。別の名前を選んでください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalizacja o nazwie „%@” już istnieje. Wybierz inną nazwę."
+          }
         }
       }
     },
@@ -382,6 +552,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "承認して続ける"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaakceptuj i kontynuuj"
           }
         }
       }
@@ -393,6 +569,12 @@
             "state" : "translated",
             "value" : "高度"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wysokość"
+          }
         }
       }
     },
@@ -402,6 +584,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "絞り値"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przysłona"
           }
         }
       }
@@ -414,6 +602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ARIB字幕をテキストにする"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zamieniaj napisy ARIB na tekst"
           }
         }
       }
@@ -431,6 +625,12 @@
             "state" : "translated",
             "value" : "アカウント"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konto"
+          }
         }
       }
     },
@@ -446,6 +646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "操作"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czynność"
           }
         }
       }
@@ -463,6 +669,12 @@
             "state" : "translated",
             "value" : "場所の追加"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dodaj lokalizację"
+          }
         }
       }
     },
@@ -479,6 +691,12 @@
             "state" : "translated",
             "value" : "場所を追加"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dodaj lokalizację"
+          }
         }
       }
     },
@@ -490,6 +708,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいストレージを追加"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dodaj nowy magazyn"
           }
         }
       }
@@ -512,6 +736,12 @@
             "state" : "translated",
             "value" : "デバイスのFace ID / パスコードで解除する"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zezwalaj na Face ID / kod"
+          }
         }
       }
     },
@@ -521,6 +751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "常に表示"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zawsze widoczna"
           }
         }
       }
@@ -534,6 +770,12 @@
             "state" : "translated",
             "value" : "アプリ情報"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Informacje o aplikacji"
+          }
         }
       }
     },
@@ -544,6 +786,12 @@
             "state" : "translated",
             "value" : "このアプリから全ての認証情報とキャッシュを削除しますか？ 削除すると再ログインが必要となります。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czy na pewno chcesz usunąć z tej aplikacji wszystkie dane logowania i dane z pamięci podręcznej? Trzeba będzie zalogować się ponownie."
+          }
         }
       }
     },
@@ -553,6 +801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uwierzytelnij"
           }
         }
       }
@@ -570,6 +824,12 @@
             "state" : "translated",
             "value" : "認証"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uwierzytelnianie"
+          }
         }
       }
     },
@@ -581,6 +841,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wykryj automatycznie"
           }
         }
       }
@@ -598,6 +864,12 @@
             "state" : "translated",
             "value" : "戻る"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wstecz"
+          }
         }
       }
     },
@@ -614,6 +886,12 @@
             "state" : "translated",
             "value" : "認証情報に戻る"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wróć do danych logowania"
+          }
         }
       }
     },
@@ -624,6 +902,12 @@
             "state" : "translated",
             "value" : "バックグラウンド実行"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zadania w tle"
+          }
         }
       }
     },
@@ -633,6 +917,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存先：%@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalizacja bazowa: %@"
           }
         }
       }
@@ -651,6 +941,12 @@
             "state" : "translated",
             "value" : "互換性のない新しいバージョン"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Niezgodna wersja"
+          }
         }
       }
     },
@@ -660,6 +956,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ブラウズ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeglądaj"
           }
         }
       }
@@ -673,6 +975,12 @@
             "state" : "translated",
             "value" : "キャッシュ上限"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Limit pamięci podręcznej"
+          }
         }
       }
     },
@@ -683,6 +991,12 @@
             "state" : "translated",
             "value" : "カメラ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aparat"
+          }
         }
       }
     },
@@ -692,6 +1006,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キャンセル"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Anuluj"
           }
         }
       }
@@ -709,6 +1029,12 @@
             "state" : "translated",
             "value" : "CarotDAV、CryptRclone、Cryptomator、gocryptfs"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CarotDAV, CryptRclone, Cryptomator lub gocryptfs"
+          }
         }
       }
     },
@@ -719,6 +1045,12 @@
             "state" : "translated",
             "value" : "キャストの制御"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sterowanie Cast"
+          }
         }
       }
     },
@@ -728,6 +1060,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Castをバックグラウンド実行する"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przesyłaj Cast w tle"
           }
         }
       }
@@ -745,6 +1083,12 @@
             "state" : "translated",
             "value" : "フォルダを変更"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zmień folder"
+          }
         }
       }
     },
@@ -760,6 +1104,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダを選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz folder"
           }
         }
       }
@@ -777,6 +1127,12 @@
             "state" : "translated",
             "value" : "接続済みの場所を選ぶか新しく接続し、フォルダを選択して **このフォルダを使用** をタップします。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz połączoną lokalizację lub połącz nową, a następnie wskaż folder i stuknij **Użyj tego folderu**."
+          }
         }
       }
     },
@@ -792,6 +1148,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "crypt リモートを選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz zdalny zasób crypt"
           }
         }
       }
@@ -809,6 +1171,12 @@
             "state" : "translated",
             "value" : "別のフォルダを選択"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz inny folder"
+          }
         }
       }
     },
@@ -824,6 +1192,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のプロバイダを選ぶ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz innego dostawcę"
           }
         }
       }
@@ -841,6 +1215,12 @@
             "state" : "translated",
             "value" : "接続済みの場所を選ぶか、新しい場所を接続します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz już połączoną lokalizację lub połącz nową."
+          }
         }
       }
     },
@@ -856,6 +1236,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダを選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz folder"
           }
         }
       }
@@ -873,6 +1259,12 @@
             "state" : "translated",
             "value" : "この場所にある暗号化フォルダを選択します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz zaszyfrowany folder w tej lokalizacji."
+          }
         }
       }
     },
@@ -888,6 +1280,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化形式を選び、認証情報を入力します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz format szyfrowania i podaj jego dane dostępu."
           }
         }
       }
@@ -905,6 +1303,12 @@
             "state" : "translated",
             "value" : "暗号化形式を選んで認証情報を入力します。**Cryptomator** と **gocryptfs** では、空のフォルダで **新規作成** に切り替えると新しいボールトを作成できます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz format szyfrowania i podaj jego dane dostępu. W przypadku **Cryptomator** i **gocryptfs** przełącz na **Utwórz nowy** w pustym folderze, aby utworzyć nowy sejf."
+          }
         }
       }
     },
@@ -921,6 +1325,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダがある場所を選択してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz lokalizację, która zawiera zaszyfrowany folder."
+          }
         }
       }
     },
@@ -931,6 +1341,12 @@
             "state" : "translated",
             "value" : "キャッシュを削除"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyczyść pamięć podręczną"
+          }
         }
       }
     },
@@ -940,6 +1356,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証情報とキャッシュを削除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyczyść dane logowania i pamięć podręczną"
           }
         }
       }
@@ -952,6 +1374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カウントを0にする"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyzeruj licznik"
           }
         }
       }
@@ -969,6 +1397,12 @@
             "state" : "translated",
             "value" : "クラウドアカウント"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konta w chmurze"
+          }
         }
       }
     },
@@ -978,6 +1412,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "カラープロファイル"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Profil kolorów"
           }
         }
       }
@@ -995,6 +1435,12 @@
             "state" : "translated",
             "value" : "設定ファイルのパスワード"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasło pliku konfiguracyjnego"
+          }
         }
       }
     },
@@ -1010,6 +1456,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスワード（確認）"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Potwierdź hasło"
           }
         }
       }
@@ -1027,6 +1479,12 @@
             "state" : "translated",
             "value" : "接続"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz"
+          }
         }
       }
     },
@@ -1042,6 +1500,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい場所を接続"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz nową lokalizację"
           }
         }
       }
@@ -1059,6 +1523,12 @@
             "state" : "translated",
             "value" : "WebDAVサーバーに接続します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz z serwerem WebDAV."
+          }
         }
       }
     },
@@ -1074,6 +1544,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S3互換バケットに接続します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz z zasobnikiem zgodnym z S3."
           }
         }
       }
@@ -1091,6 +1567,12 @@
             "state" : "translated",
             "value" : "SFTPサーバーに接続します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz z serwerem SFTP."
+          }
         }
       }
     },
@@ -1106,6 +1588,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SMBファイル共有に接続します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połącz z udziałem plików SMB."
           }
         }
       }
@@ -1123,6 +1611,12 @@
             "state" : "translated",
             "value" : "接続中..."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Łączenie..."
+          }
         }
       }
     },
@@ -1138,6 +1632,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接続"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączenie"
           }
         }
       }
@@ -1155,6 +1655,12 @@
             "state" : "translated",
             "value" : "接続がキャンセルされたか、完了できませんでした。入力内容を確認して、もう一度お試しください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączenie anulowano lub nie udało się go nawiązać. Sprawdź dane i spróbuj ponownie."
+          }
         }
       }
     },
@@ -1171,6 +1677,12 @@
             "state" : "translated",
             "value" : "接続の解除前に接続が変更されました。接続は解除されていません。もう一度お試しください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Połączenia zmieniły się przed rozłączeniem. Niczego nie rozłączono. Spróbuj ponownie."
+          }
         }
       }
     },
@@ -1180,6 +1692,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "座標"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Współrzędne"
           }
         }
       }
@@ -1197,6 +1715,12 @@
             "state" : "translated",
             "value" : "サーバーに接続できませんでした。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się połączyć z serwerem."
+          }
         }
       }
     },
@@ -1212,6 +1736,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダ一覧を取得できませんでした。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się pobrać listy folderów."
           }
         }
       }
@@ -1229,6 +1759,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダを作成"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utwórz zaszyfrowany folder"
+          }
         }
       }
     },
@@ -1244,6 +1780,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規作成"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utwórz nowy"
           }
         }
       }
@@ -1261,6 +1803,12 @@
             "state" : "translated",
             "value" : "新しいボールトを作成"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utwórz nowy sejf"
+          }
         }
       }
     },
@@ -1276,6 +1824,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選択した空のフォルダに新しい%@ボールトを作成します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tworzy nowy sejf %@ w wybranym pustym folderze."
           }
         }
       }
@@ -1293,6 +1847,12 @@
             "state" : "translated",
             "value" : "作成中..."
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tworzenie..."
+          }
         }
       }
     },
@@ -1308,6 +1868,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証情報"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dane dostępu"
           }
         }
       }
@@ -1325,6 +1891,12 @@
             "state" : "translated",
             "value" : "認証情報を更新しました。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaktualizowano dane dostępu."
+          }
         }
       }
     },
@@ -1336,6 +1908,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在のキャッシュサイズ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bieżący rozmiar pamięci podręcznej"
           }
         }
       }
@@ -1353,6 +1931,12 @@
             "state" : "translated",
             "value" : "現在のフォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bieżący folder"
+          }
         }
       }
     },
@@ -1369,6 +1953,12 @@
             "state" : "translated",
             "value" : "現在のフォルダ: %@"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bieżący folder: %@"
+          }
         }
       }
     },
@@ -1378,6 +1968,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取り消しできない操作"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Strefa zagrożenia"
           }
         }
       }
@@ -1389,6 +1985,12 @@
             "state" : "translated",
             "value" : "データ管理"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dane"
+          }
         }
       }
     },
@@ -1399,6 +2001,12 @@
             "state" : "translated",
             "value" : "撮影日時"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Data wykonania"
+          }
         }
       }
     },
@@ -1408,6 +2016,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń"
           }
         }
       }
@@ -1421,6 +2035,12 @@
             "state" : "translated",
             "value" : "全て削除してリセット"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń wszystko i zresetuj"
+          }
         }
       }
     },
@@ -1430,6 +2050,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全てのデータを削除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń wszystkie dane"
           }
         }
       }
@@ -1441,6 +2067,12 @@
             "state" : "translated",
             "value" : "プレイリストを削除"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń playlistę"
+          }
         }
       }
     },
@@ -1450,6 +2082,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サムネイルを削除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń miniatury"
           }
         }
       }
@@ -1467,6 +2105,12 @@
             "state" : "translated",
             "value" : "詳細"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szczegóły"
+          }
         }
       }
     },
@@ -1476,6 +2120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "画像サイズ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wymiary"
           }
         }
       }
@@ -1493,6 +2143,12 @@
             "state" : "translated",
             "value" : "接続を解除"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozłącz"
+          }
         }
       }
     },
@@ -1508,6 +2164,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@の接続を解除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozłącz %@"
           }
         }
       }
@@ -1525,6 +2187,12 @@
             "state" : "translated",
             "value" : "このデバイスから%@の接続を解除しますか？"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozłączyć %@ z tego urządzenia?"
+          }
         }
       }
     },
@@ -1541,6 +2209,12 @@
             "state" : "translated",
             "value" : "接続を解除すると、この接続と保存されたサインイン情報がこのデバイスから削除されます。リモートストレージ上のファイルは削除されません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozłączenie usuwa z tego urządzenia połączenie i zapisane dane logowania. Pliki w zdalnym magazynie nie są usuwane."
+          }
         }
       }
     },
@@ -1550,6 +2224,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ドキュメント"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dokumenty"
           }
         }
       }
@@ -1567,6 +2247,12 @@
             "state" : "translated",
             "value" : "完了"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gotowe"
+          }
         }
       }
     },
@@ -1576,6 +2262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダウンロードをバックグラウンド実行する"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobieraj w tle"
           }
         }
       }
@@ -1598,6 +2290,12 @@
             "state" : "translated",
             "value" : "%@を編集"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Edytuj %@"
+          }
         }
       }
     },
@@ -1609,6 +2307,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "エンコード"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kodowanie"
           }
         }
       }
@@ -1626,6 +2330,12 @@
             "state" : "translated",
             "value" : "ファイル名を暗号化"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szyfruj nazwy plików"
+          }
         }
       }
     },
@@ -1641,6 +2351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化された設定ファイル"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaszyfrowany plik konfiguracyjny"
           }
         }
       }
@@ -1658,6 +2374,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaszyfrowany folder"
+          }
         }
       }
     },
@@ -1673,6 +2395,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化フォルダ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaszyfrowane foldery"
           }
         }
       }
@@ -1690,6 +2418,12 @@
             "state" : "translated",
             "value" : "暗号化形式"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Format szyfrowania"
+          }
         }
       }
     },
@@ -1705,6 +2439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいボールトでファイル名とフォルダ名を暗号化します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szyfruje nazwy plików i folderów w nowym sejfie."
           }
         }
       }
@@ -1722,6 +2462,12 @@
             "state" : "translated",
             "value" : "この場所の名前を入力してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podaj nazwę tej lokalizacji."
+          }
         }
       }
     },
@@ -1737,6 +2483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このフォルダのパスワードを入力してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podaj hasło tego folderu."
           }
         }
       }
@@ -1754,6 +2506,12 @@
             "state" : "translated",
             "value" : "この rclone 設定ファイルのパスワードを入力してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podaj hasło tego pliku konfiguracyjnego rclone."
+          }
         }
       }
     },
@@ -1770,6 +2528,12 @@
             "state" : "translated",
             "value" : "サーバーのホストを入力してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podaj adres serwera."
+          }
         }
       }
     },
@@ -1779,6 +2543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "露出補正"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Korekta ekspozycji"
           }
         }
       }
@@ -1790,6 +2560,12 @@
             "state" : "translated",
             "value" : "露出時間"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czas naświetlania"
+          }
         }
       }
     },
@@ -1800,6 +2576,12 @@
             "state" : "translated",
             "value" : "拡張子 A → Z"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozszerzenie A → Z"
+          }
         }
       }
     },
@@ -1809,6 +2591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拡張子 Z → A"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozszerzenie Z → A"
           }
         }
       }
@@ -1822,6 +2610,12 @@
             "state" : "translated",
             "value" : "デコードに失敗しました。メニューから手動でエンコーディング方式を指定してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać tekstu. Wybierz kodowanie ręcznie w menu."
+          }
         }
       }
     },
@@ -1831,6 +2625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイルサイズ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozmiar pliku"
           }
         }
       }
@@ -1843,6 +2643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイルサイズが>5MBです。先頭のみ表示しています。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plik ma ponad 5 MB. Pokazano tylko początek."
           }
         }
       }
@@ -1860,6 +2666,12 @@
             "state" : "translated",
             "value" : "ファイル名のエンコード"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kodowanie nazw plików"
+          }
         }
       }
     },
@@ -1875,6 +2687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイル名の暗号化モード"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tryb szyfrowania nazw plików"
           }
         }
       }
@@ -1892,6 +2710,12 @@
             "state" : "translated",
             "value" : "ファイル名の暗号化"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szyfrowanie nazw plików"
+          }
         }
       }
     },
@@ -1907,6 +2731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイル名のオプション"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opcje nazw plików"
           }
         }
       }
@@ -1924,6 +2754,12 @@
             "state" : "translated",
             "value" : "ファイル名の拡張子"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przyrostek nazw plików"
+          }
         }
       }
     },
@@ -1939,6 +2775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイル"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pliki"
           }
         }
       }
@@ -1956,6 +2798,12 @@
             "state" : "translated",
             "value" : "rclone.conf の crypt リモートの設定を入力します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uzupełnia ustawienia zdalnego zasobu crypt z pliku rclone.conf."
+          }
         }
       }
     },
@@ -1966,6 +2814,12 @@
             "state" : "translated",
             "value" : "フラッシュ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lampa błyskowa"
+          }
         }
       }
     },
@@ -1975,6 +2829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "焦点距離"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ogniskowa"
           }
         }
       }
@@ -1992,6 +2852,12 @@
             "state" : "translated",
             "value" : "フォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Folder"
+          }
         }
       }
     },
@@ -2008,6 +2874,28 @@
             "state" : "translated",
             "value" : "**Files** と **SMB** では、サブフォルダの中へ移動して **このフォルダを使用** をタップすることで開始フォルダを指定できます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W przypadku **Pliki** i **SMB** możesz przechodzić do podfolderów i stuknąć **Użyj tego folderu**, aby wybrać folder początkowy."
+          }
+        }
+      }
+    },
+    "For example Photos/2026. Missing folders are created." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: Photos/2026。ないフォルダは作成されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na przykład Photos/2026. Brakujące foldery zostaną utworzone."
+          }
         }
       }
     },
@@ -2019,6 +2907,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスワードを忘れた場合、全てのデータを削除してリセットできます"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie pamiętasz hasła? Zresetuj wszystkie dane"
           }
         }
       }
@@ -2036,6 +2930,12 @@
             "state" : "translated",
             "value" : "**ブラウズ**の右上ツールバーにある **+** をタップして、クラウドアカウント、サーバー、またはファイルアプリのフォルダを接続します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W **Przeglądaj** stuknij **+** na pasku w prawym górnym rogu, aby połączyć konto w chmurze, serwer lub folder z aplikacji Pliki."
+          }
         }
       }
     },
@@ -2051,6 +2951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**ブラウズ**で**新しいストレージを追加**をタップし、クラウドアカウント、サーバー、またはファイルアプリのフォルダに接続します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W **Przeglądaj** stuknij **Dodaj nowy magazyn**, aby połączyć konto w chmurze, serwer lub folder z aplikacji Pliki."
           }
         }
       }
@@ -2068,6 +2974,12 @@
             "state" : "translated",
             "value" : "ランダムなパスワードを生成"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wygeneruj losowe hasło"
+          }
         }
       }
     },
@@ -2084,6 +2996,12 @@
             "state" : "translated",
             "value" : "ランダムな salt を生成"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wygeneruj losową sól"
+          }
         }
       }
     },
@@ -2096,6 +3014,12 @@
             "state" : "translated",
             "value" : "FFmpegのプレーヤーを標準プレーヤーよりも優先する"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Najpierw używaj odtwarzacza FFmpeg, potem systemowego"
+          }
         }
       }
     },
@@ -2106,6 +3030,12 @@
             "state" : "translated",
             "value" : "グリッド（画像のサムネイル）"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siatka (miniatury obrazów)"
+          }
         }
       }
     },
@@ -2115,6 +3045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "グリッド（画像・動画・PDFのサムネイル）"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Siatka (miniatury obrazów, wideo i plików PDF)"
           }
         }
       }
@@ -2132,6 +3068,12 @@
             "state" : "translated",
             "value" : "ヘルプ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pomoc"
+          }
         }
       }
     },
@@ -2148,6 +3090,12 @@
             "state" : "translated",
             "value" : "ブラウズで非表示"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryta w Przeglądaj"
+          }
         }
       }
     },
@@ -2159,6 +3107,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隠す"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryj"
           }
         }
       }
@@ -2176,6 +3130,12 @@
             "state" : "translated",
             "value" : "%@を非表示"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryj %@"
+          }
         }
       }
     },
@@ -2191,6 +3151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "非表示にしても接続は維持されるため、その中の暗号化フォルダは引き続き使えます。接続を解除すると、リモートのファイルを削除せずにこのデバイスから場所とその暗号化フォルダを削除します。行をドラッグすると非表示の場所も含めて並び替えできます。Localは常に表示されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryta lokalizacja pozostaje połączona, więc zaszyfrowane foldery w niej nadal działają. Rozłączenie usuwa lokalizację i jej zaszyfrowane foldery z tego urządzenia bez usuwania plików zdalnych. Przeciągnij wiersze, aby zmienić kolejność, także ukrytych lokalizacji. Local jest zawsze widoczny."
           }
         }
       }
@@ -2208,6 +3174,12 @@
             "state" : "translated",
             "value" : "隠すと接続は維持され、その中の暗号化フォルダも引き続き使えます。接続を解除すると、その場所と中の暗号化フォルダがこのデバイスから削除されます。リモートのファイルは削除されません。「編集」で非表示の場所も含めて並べ替えられます。Localは常に表示されます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryta lokalizacja pozostaje połączona, więc zaszyfrowane foldery w niej nadal działają. Rozłączenie usuwa lokalizację i jej zaszyfrowane foldery z tego urządzenia bez usuwania plików zdalnych. Użyj edycji, aby zmienić kolejność, także ukrytych lokalizacji. Local jest zawsze widoczny."
+          }
         }
       }
     },
@@ -2223,6 +3195,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "非表示と接続解除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ukryj lub rozłącz"
           }
         }
       }
@@ -2240,6 +3218,12 @@
             "state" : "translated",
             "value" : "ホスト"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Host"
+          }
         }
       }
     },
@@ -2250,6 +3234,12 @@
             "state" : "translated",
             "value" : "ホストキーが変更されました"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zmienił się klucz hosta"
+          }
         }
       }
     },
@@ -2259,6 +3249,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Godz."
           }
         }
       }
@@ -2276,6 +3272,28 @@
             "state" : "translated",
             "value" : "使い方"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jak używać"
+          }
+        }
+      }
+    },
+    "If the name is taken" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同じ名前がある場合"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jeśli nazwa jest zajęta"
+          }
         }
       }
     },
@@ -2288,6 +3306,12 @@
             "state" : "translated",
             "value" : "画像"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obraz"
+          }
         }
       }
     },
@@ -2298,6 +3322,12 @@
             "state" : "translated",
             "value" : "画像の情報"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Informacje o obrazie"
+          }
         }
       }
     },
@@ -2307,6 +3337,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "焼き込み字幕の選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybór napisów graficznych"
           }
         }
       }
@@ -2324,6 +3360,12 @@
             "state" : "translated",
             "value" : "**場所を追加**で**暗号化フォルダを開く**をタップします。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W **Dodaj lokalizację** stuknij **Otwórz zaszyfrowany folder**."
+          }
         }
       }
     },
@@ -2334,6 +3376,12 @@
             "state" : "translated",
             "value" : "ISO感度"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ISO"
+          }
         }
       }
     },
@@ -2343,6 +3391,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "項目一覧"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista elementów"
+          }
+        }
+      }
+    },
+    "Keep both files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両方のファイルを残す"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zachowaj oba pliki"
           }
         }
       }
@@ -2360,6 +3430,12 @@
             "state" : "translated",
             "value" : "リモートに password2 がない場合は空のままにしてください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zostaw puste, jeśli zdalny zasób nie ma password2."
+          }
         }
       }
     },
@@ -2370,6 +3446,12 @@
             "state" : "translated",
             "value" : "レンズ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obiektyw"
+          }
         }
       }
     },
@@ -2379,6 +3461,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リスト"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lista"
           }
         }
       }
@@ -2396,6 +3484,12 @@
             "state" : "translated",
             "value" : "ファイルから設定を読み込む"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wczytaj konfigurację z pliku"
+          }
         }
       }
     },
@@ -2407,6 +3501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "読み込み中…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ładowanie..."
           }
         }
       }
@@ -2424,6 +3524,12 @@
             "state" : "translated",
             "value" : "Localの接続は解除できません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można rozłączyć Local."
+          }
         }
       }
     },
@@ -2439,6 +3545,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Localの名前は変更できません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można zmienić nazwy Local."
           }
         }
       }
@@ -2456,6 +3568,12 @@
             "state" : "translated",
             "value" : "場所"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalizacja"
+          }
         }
       }
     },
@@ -2471,6 +3589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この場所はすでに接続されていません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalizacja nie jest już połączona."
           }
         }
       }
@@ -2488,6 +3612,12 @@
             "state" : "translated",
             "value" : "場所の名前"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa lokalizacji"
+          }
         }
       }
     },
@@ -2497,6 +3627,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所の設定を読み込み、または保存できませんでした。最後に保存した表示状態と順序は維持されています。デバイスのロックを解除してから再試行してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się wczytać lub zapisać ustawień lokalizacji. Zachowano ostatnio zapisaną widoczność i kolejność. Spróbuj ponownie, gdy urządzenie będzie odblokowane."
           }
         }
       }
@@ -2508,6 +3644,12 @@
             "state" : "translated",
             "value" : "場所"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalizacje"
+          }
         }
       }
     },
@@ -2518,6 +3660,12 @@
             "state" : "translated",
             "value" : "ロック"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blokada"
+          }
         }
       }
     },
@@ -2527,6 +3675,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アプリを離れたら再びロックする"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blokuj ponownie po wyjściu z aplikacji"
           }
         }
       }
@@ -2540,6 +3694,12 @@
             "state" : "translated",
             "value" : "ログアウト"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyloguj"
+          }
         }
       }
     },
@@ -2549,6 +3709,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "管理"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zarządzaj"
           }
         }
       }
@@ -2560,6 +3726,12 @@
             "state" : "translated",
             "value" : "%@を管理"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zarządzaj %@"
+          }
         }
       }
     },
@@ -2569,6 +3741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所を管理"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zarządzaj lokalizacjami"
           }
         }
       }
@@ -2580,6 +3758,12 @@
             "state" : "translated",
             "value" : "済"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oznacz"
+          }
         }
       }
     },
@@ -2589,6 +3773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Min"
           }
         }
       }
@@ -2606,6 +3796,12 @@
             "state" : "translated",
             "value" : "モード"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tryb"
+          }
         }
       }
     },
@@ -2622,6 +3818,12 @@
             "state" : "translated",
             "value" : "フォルダ作成時の設定と一致させてください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Musi odpowiadać sposobowi, w jaki utworzono folder."
+          }
         }
       }
     },
@@ -2634,6 +3836,12 @@
             "state" : "translated",
             "value" : "名前"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa"
+          }
         }
       }
     },
@@ -2644,6 +3852,12 @@
             "state" : "translated",
             "value" : "名前 A → Z"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa A → Z"
+          }
         }
       }
     },
@@ -2653,6 +3867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名前 Z → A"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa Z → A"
           }
         }
       }
@@ -2666,6 +3886,12 @@
             "state" : "translated",
             "value" : "ネットワークキャッシュ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pamięć podręczna sieci"
+          }
         }
       }
     },
@@ -2675,6 +3901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいフォルダ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nowy folder"
           }
         }
       }
@@ -2688,6 +3920,12 @@
             "state" : "translated",
             "value" : "新しい名前"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nowa nazwa"
+          }
         }
       }
     },
@@ -2697,6 +3935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しいサーバー"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nowy serwer"
           }
         }
       }
@@ -2714,6 +3958,12 @@
             "state" : "translated",
             "value" : "次へ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dalej"
+          }
         }
       }
     },
@@ -2723,6 +3973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "次の画像"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Następny obraz"
           }
         }
       }
@@ -2740,6 +3996,12 @@
             "state" : "translated",
             "value" : "サブフォルダはありません"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Brak podfolderów"
+          }
         }
       }
     },
@@ -2749,6 +4011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "音量の正規化"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyrównuj głośność"
           }
         }
       }
@@ -2762,6 +4030,12 @@
             "state" : "translated",
             "value" : "使用しない"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie używaj"
+          }
         }
       }
     },
@@ -2771,6 +4045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オフ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wył."
           }
         }
       }
@@ -2785,6 +4065,12 @@
             "state" : "translated",
             "value" : "オン"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wł."
+          }
         }
       }
     },
@@ -2794,6 +4080,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アプリパスワードでしか、このアプリの起動時プロテクトを解除できません。再インストールしても同様です。パスワードを忘れた場合、このアプリの全データをリセットする必要があります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikację można odblokować tylko jej hasłem, także po ponownej instalacji. Jeśli je zapomnisz, trzeba będzie zresetować wszystkie dane aplikacji."
           }
         }
       }
@@ -2806,6 +4098,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開く"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz"
           }
         }
       }
@@ -2823,6 +4121,12 @@
             "state" : "translated",
             "value" : "**場所を管理**で場所の並べ替えや非表示ができます。非表示にしても接続は維持されるため、その中の暗号化フォルダも引き続き使えます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz **Zarządzaj lokalizacjami**, aby zmienić kolejność lokalizacji lub je ukryć. Ukryte lokalizacje pozostają połączone, więc zaszyfrowane foldery w nich nadal działają."
+          }
         }
       }
     },
@@ -2839,6 +4143,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダの利用"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz zaszyfrowany folder"
+          }
         }
       }
     },
@@ -2848,6 +4158,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "生データとして開く"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz jako surowe dane"
           }
         }
       }
@@ -2865,6 +4181,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダを開く"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz zaszyfrowany folder"
+          }
         }
       }
     },
@@ -2881,6 +4203,12 @@
             "state" : "translated",
             "value" : "既存を開く"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz istniejący"
+          }
         }
       }
     },
@@ -2890,6 +4218,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マップで開く"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz w Mapach"
           }
         }
       }
@@ -2907,6 +4241,12 @@
             "state" : "translated",
             "value" : "暗号化フォルダを開き、**このフォルダを使用**をタップします。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz zaszyfrowany folder i stuknij **Użyj tego folderu**."
+          }
         }
       }
     },
@@ -2922,6 +4262,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開いています..."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwieranie..."
           }
         }
       }
@@ -2939,6 +4285,12 @@
             "state" : "translated",
             "value" : "接続済みの場所、または設定中に接続した場所にある暗号化フォルダを開きます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwiera zaszyfrowany folder w lokalizacji już połączonej lub połączonej podczas konfiguracji."
+          }
         }
       }
     },
@@ -2955,6 +4307,12 @@
             "state" : "translated",
             "value" : "既存の%@ボールトを開きます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwiera istniejący sejf %@."
+          }
         }
       }
     },
@@ -2966,6 +4324,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上書き"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zastąp"
           }
         }
       }
@@ -2983,6 +4347,12 @@
             "state" : "translated",
             "value" : "上のフォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Folder nadrzędny"
+          }
         }
       }
     },
@@ -2998,6 +4368,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスワード"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasło"
           }
         }
       }
@@ -3015,6 +4391,12 @@
             "state" : "translated",
             "value" : "パスワード（任意）"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasło (opcjonalnie)"
+          }
         }
       }
     },
@@ -3029,6 +4411,12 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Password2"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
             "value" : "Password2"
           }
         }
@@ -3047,6 +4435,12 @@
             "state" : "translated",
             "value" : "パスワードが一致しません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hasła nie są takie same."
+          }
         }
       }
     },
@@ -3063,6 +4457,12 @@
             "state" : "translated",
             "value" : "パス:"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ścieżka:"
+          }
         }
       }
     },
@@ -3072,6 +4472,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "写真ライブラリ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Biblioteka zdjęć"
           }
         }
       }
@@ -3085,6 +4491,12 @@
             "state" : "translated",
             "value" : "テキスト"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zwykły tekst"
+          }
         }
       }
     },
@@ -3095,6 +4507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タップしたファイルだけを再生する（連続再生しない）"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odtwarzaj tylko stuknięty plik (bez odtwarzania ciągłego)"
           }
         }
       }
@@ -3108,6 +4526,12 @@
             "state" : "translated",
             "value" : "プレーヤー制御"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sterowanie odtwarzaczem"
+          }
         }
       }
     },
@@ -3120,6 +4544,12 @@
             "state" : "translated",
             "value" : "プレイリスト"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Playlista"
+          }
         }
       }
     },
@@ -3130,6 +4560,12 @@
             "state" : "translated",
             "value" : "プレイリストの同期"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Synchronizacja playlist"
+          }
         }
       }
     },
@@ -3139,6 +4575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プレイリスト: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Playlista: %@"
           }
         }
       }
@@ -3156,6 +4598,12 @@
             "state" : "translated",
             "value" : "ファイル名の接頭辞"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przedrostek nazwy pliku"
+          }
         }
       }
     },
@@ -3166,6 +4614,12 @@
             "state" : "translated",
             "value" : "前の画像"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Poprzedni obraz"
+          }
         }
       }
     },
@@ -3175,6 +4629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "起動時保護"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ochrona przy uruchamianiu"
           }
         }
       }
@@ -3188,6 +4648,12 @@
             "state" : "translated",
             "value" : "キャッシュを削除"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opróżnij pamięć podręczną"
+          }
         }
       }
     },
@@ -3197,6 +4663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再生済みアイテムに印をつける"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisuj oznaczenie odtworzonych plików"
           }
         }
       }
@@ -3208,6 +4680,12 @@
             "state" : "translated",
             "value" : "このプレイリストを削除しますか？"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usunąć tę playlistę?"
+          }
         }
       }
     },
@@ -3218,6 +4696,12 @@
             "state" : "translated",
             "value" : "名前の変更"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zmień nazwę"
+          }
         }
       }
     },
@@ -3227,6 +4711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "認証が必要です"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wymagane uwierzytelnienie"
           }
         }
       }
@@ -3239,6 +4729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全データを削除"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zresetuj wszystkie dane"
           }
         }
       }
@@ -3256,6 +4752,12 @@
             "state" : "translated",
             "value" : "アプリのロックを忘れてリセットすると、このデバイスのアプリデータはすべて消去されます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zresetowanie zapomnianej blokady aplikacji usuwa wszystkie jej lokalne dane."
+          }
         }
       }
     },
@@ -3268,6 +4770,12 @@
             "state" : "translated",
             "value" : "復元"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przywróć"
+          }
         }
       }
     },
@@ -3277,6 +4785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再試行"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponów"
           }
         }
       }
@@ -3291,6 +4805,12 @@
             "state" : "translated",
             "value" : "アプリを起動する"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uruchom aplikację"
+          }
         }
       }
     },
@@ -3300,6 +4820,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "同名アイテムがあります"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Znaleziono taką samą nazwę"
           }
         }
       }
@@ -3317,6 +4843,44 @@
             "state" : "translated",
             "value" : "保存"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisz"
+          }
+        }
+      }
+    },
+    "Save ${files} to ${location}" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${files}を${location}に保存"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisz ${files} w ${location}"
+          }
+        }
+      }
+    },
+    "Save files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを保存"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisz pliki"
+          }
         }
       }
     },
@@ -3333,6 +4897,12 @@
             "state" : "translated",
             "value" : "名前を保存"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisz nazwę"
+          }
         }
       }
     },
@@ -3342,6 +4912,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再生済みマークを保存"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisuj pozycję odtwarzania"
           }
         }
       }
@@ -3355,6 +4931,12 @@
             "state" : "translated",
             "value" : "検索"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szukaj"
+          }
         }
       }
     },
@@ -3367,6 +4949,12 @@
             "state" : "translated",
             "value" : "検索テキスト"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Szukany tekst"
+          }
         }
       }
     },
@@ -3376,6 +4964,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "秒"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "S"
           }
         }
       }
@@ -3388,6 +4982,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加するストレージの選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz magazyn do dodania."
           }
         }
       }
@@ -3405,6 +5005,12 @@
             "state" : "translated",
             "value" : "フォルダを選択"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz folder"
+          }
         }
       }
     },
@@ -3416,6 +5022,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このストレージを、隠すのみにするか、ログアウトして削除するかを選択"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybierz magazyn, który chcesz ukryć lub wylogować."
           }
         }
       }
@@ -3433,6 +5045,12 @@
             "state" : "translated",
             "value" : "選択中"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wybrano"
+          }
         }
       }
     },
@@ -3448,6 +5066,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバー"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serwery"
           }
         }
       }
@@ -3465,6 +5089,12 @@
             "state" : "translated",
             "value" : "**設定 > 起動時保護**でアプリのロックを設定します。**デバイスのFace ID / パスコードで解除する**もオンにできます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustaw blokadę aplikacji w **Ustawienia > Ochrona przy uruchamianiu**. Możesz też włączyć **Zezwalaj na Face ID / kod**."
+          }
         }
       }
     },
@@ -3475,6 +5105,12 @@
             "state" : "translated",
             "value" : "設定"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ustawienia"
+          }
         }
       }
     },
@@ -3484,6 +5120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "共有"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Udostępnij"
           }
         }
       }
@@ -3502,6 +5144,12 @@
             "state" : "translated",
             "value" : "購入"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sklep"
+          }
         }
       }
     },
@@ -3517,6 +5165,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "表示"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż"
           }
         }
       }
@@ -3534,6 +5188,12 @@
             "state" : "translated",
             "value" : "%@を表示"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż %@"
+          }
         }
       }
     },
@@ -3546,6 +5206,12 @@
             "state" : "translated",
             "value" : "全て表示する"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż wszystko"
+          }
         }
       }
     },
@@ -3556,6 +5222,12 @@
             "state" : "translated",
             "value" : "ブラウズでこの場所を表示または非表示にします。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż lub ukryj tę lokalizację w Przeglądaj."
+          }
         }
       }
     },
@@ -3565,6 +5237,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サインインし直す"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaloguj się ponownie"
           }
         }
       }
@@ -3582,6 +5260,12 @@
             "state" : "translated",
             "value" : "%@アカウントにサインインします。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaloguj się na swoje konto %@."
+          }
         }
       }
     },
@@ -3591,6 +5275,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サインインに失敗しました"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Logowanie nie powiodło się"
           }
         }
       }
@@ -3602,6 +5292,12 @@
             "state" : "translated",
             "value" : "サインインが必要です。保存されているサインイン情報は無効になっています。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wymagane jest logowanie. Zapisane dane logowania nie są już ważne."
+          }
         }
       }
     },
@@ -3612,6 +5308,12 @@
             "state" : "translated",
             "value" : "サイズ 0 → 9"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozmiar 0 → 9"
+          }
         }
       }
     },
@@ -3621,6 +5323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サイズ 9 → 0"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rozmiar 9 → 0"
           }
         }
       }
@@ -3634,6 +5342,12 @@
             "state" : "translated",
             "value" : "戻す時間(sec)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przewiń do tyłu (s)"
+          }
         }
       }
     },
@@ -3646,6 +5360,28 @@
             "state" : "translated",
             "value" : "進む時間(sec)"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przewiń do przodu (s)"
+          }
+        }
+      }
+    },
+    "Skip the file" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルをスキップ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pomiń plik"
+          }
         }
       }
     },
@@ -3656,6 +5392,12 @@
             "state" : "translated",
             "value" : "ソフトウェア"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oprogramowanie"
+          }
         }
       }
     },
@@ -3665,6 +5407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始する時間"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przesunięcie początku"
           }
         }
       }
@@ -3682,6 +5430,12 @@
             "state" : "translated",
             "value" : "ステップ 1/2: 場所"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krok 1 z 2: Lokalizacja"
+          }
         }
       }
     },
@@ -3698,6 +5452,12 @@
             "state" : "translated",
             "value" : "ステップ 2/2: 確認"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Krok 2 z 2: Sprawdzenie"
+          }
         }
       }
     },
@@ -3707,6 +5467,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "停止までの長さ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czas do zatrzymania"
           }
         }
       }
@@ -3719,6 +5485,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ストレージ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Magazyny"
           }
         }
       }
@@ -3736,6 +5508,12 @@
             "state" : "translated",
             "value" : "サブフォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podfoldery"
+          }
         }
       }
     },
@@ -3748,6 +5526,12 @@
             "state" : "translated",
             "value" : "対応している暗号化方法"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obsługiwane algorytmy szyfrowania"
+          }
         }
       }
     },
@@ -3757,6 +5541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloudで同期"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Synchronizuj z iCloud"
           }
         }
       }
@@ -3774,6 +5564,12 @@
             "state" : "translated",
             "value" : "場所の **編集** をタップすると、名前の変更やフォルダ・サーバー設定・サインイン・暗号化認証情報の更新ができます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stuknij **Edytuj** przy lokalizacji, aby zmienić jej nazwę, folder, ustawienia serwera, logowanie lub dane szyfrowania."
+          }
         }
       }
     },
@@ -3790,6 +5586,12 @@
             "state" : "translated",
             "value" : "目のボタンをタップすると **ブラウズ** での表示・非表示を切り替えられます。非表示にしても接続は維持されるため、中の暗号化フォルダは引き続き使えます。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stuknij przycisk z okiem, aby ukryć lub pokazać lokalizację w **Przeglądaj**. Ukryte lokalizacje pozostają połączone, więc zaszyfrowane foldery w nich nadal działają."
+          }
         }
       }
     },
@@ -3805,6 +5607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "**ブラウズ**のツールバーにあるスライダーボタンから **場所を管理** を開き、行を直接ドラッグして並び替えられます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stuknij przycisk z suwakami na pasku **Przeglądaj**, aby otworzyć **Zarządzaj lokalizacjami**, i przeciągnij wiersze, aby zmienić kolejność."
           }
         }
       }
@@ -3827,6 +5635,12 @@
             "state" : "translated",
             "value" : "%@ フォルダのロックを解除できませんでした。パスワードとオプションを確認して、もう一度お試しください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odblokować folderu %@. Sprawdź hasło i opcje, a następnie spróbuj ponownie."
+          }
         }
       }
     },
@@ -3842,6 +5656,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ボールトを作成できませんでした。フォルダの書き込み権限を確認してもう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się utworzyć sejfu %@. Sprawdź uprawnienia do zapisu w folderze i spróbuj ponownie."
           }
         }
       }
@@ -3859,6 +5679,12 @@
             "state" : "translated",
             "value" : "設定ファイルを復号できませんでした。パスワードを確認してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odszyfrować pliku konfiguracyjnego. Sprawdź jego hasło."
+          }
         }
       }
     },
@@ -3874,6 +5700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定ファイルを読み込めませんでした。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać pliku konfiguracyjnego."
           }
         }
       }
@@ -3891,6 +5723,12 @@
             "state" : "translated",
             "value" : "設定ファイルに crypt リモートがありません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plik konfiguracyjny nie zawiera zdalnego zasobu crypt."
+          }
         }
       }
     },
@@ -3906,6 +5744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暗号化された接続 %@ を読み取れなかったため、この接続に依存する接続を特定できません。接続は解除されていません。デバイスのロックを解除してから、もう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać zaszyfrowanych połączeń %@, więc nie wiadomo, które połączenia zależą od tego. Niczego nie rozłączono. Spróbuj ponownie, gdy urządzenie będzie odblokowane."
           }
         }
       }
@@ -3923,6 +5767,28 @@
             "state" : "translated",
             "value" : "暗号化フォルダは接続済みの場所の中にある必要があります。上から選ぶか、新しい場所を接続してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaszyfrowany folder musi znajdować się w połączonej lokalizacji. Wybierz ją powyżej lub połącz nową."
+          }
+        }
+      }
+    },
+    "The folder %@ could not be created." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダ%@を作成できませんでした。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się utworzyć folderu %@."
+          }
         }
       }
     },
@@ -3938,6 +5804,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フォルダを読み込めませんでした: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się odczytać folderu: %@"
           }
         }
       }
@@ -3955,6 +5827,12 @@
             "state" : "translated",
             "value" : "%@ にフォルダが見つかりませんでした。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie znaleziono folderu w %@."
+          }
         }
       }
     },
@@ -3970,6 +5848,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "場所の名前を変更できませんでした。もう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zmienić nazwy lokalizacji. Spróbuj ponownie."
           }
         }
       }
@@ -3987,6 +5871,12 @@
             "state" : "translated",
             "value" : "%@ について、保存された接続の一覧を更新できませんでした。アプリの再起動後に再び表示される場合があります。その場合は、もう一度接続を解除してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zaktualizować zapisanej listy połączeń dla %@. Mogą pojawić się znowu po ponownym uruchomieniu aplikacji; wtedy rozłącz je jeszcze raz."
+          }
         }
       }
     },
@@ -4002,6 +5892,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバーがユーザー名またはパスワードを拒否しました。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Serwer odrzucił użytkownika lub hasło."
+          }
+        }
+      }
+    },
+    "There is no location named %@." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@という名前の場所はありません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie ma lokalizacji o nazwie %@."
           }
         }
       }
@@ -4019,6 +5931,12 @@
             "state" : "translated",
             "value" : "次の暗号化された接続はこの接続上に作成されているため、同時に接続が解除されます："
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Te zaszyfrowane połączenia korzystają z niej i także zostaną rozłączone:"
+          }
         }
       }
     },
@@ -4030,6 +5948,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このアプリは無料です。全ての機能は購入無しで利用できます。アプリの改良のために作者に支援していただける場合は、メニューから購入が可能です。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta aplikacja jest bezpłatna; wszystkie funkcje są dostępne bez zakupów.\nJeśli chcesz pomóc autorowi w rozwijaniu aplikacji, możesz kupić te pozycje."
           }
         }
       }
@@ -4047,6 +5971,12 @@
             "state" : "translated",
             "value" : "このアプリのローカルフォルダ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lokalny folder tej aplikacji"
+          }
         }
       }
     },
@@ -4058,6 +5988,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このアプリはオープンソースです"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta aplikacja jest projektem Open Source."
           }
         }
       }
@@ -4075,6 +6011,12 @@
             "state" : "translated",
             "value" : "このフォルダは %@ フォルダではありません（設定ファイルがありません）。設定ファイルを含むフォルダを選択してください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To nie jest folder %@: brakuje pliku konfiguracyjnego. Wybierz folder, który go zawiera."
+          }
         }
       }
     },
@@ -4090,6 +6032,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このフォルダは空ではありません。新しい%@ボールトを作成するには空のフォルダを選択してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten folder nie jest pusty. Wybierz pusty folder, aby utworzyć nowy sejf %@."
           }
         }
       }
@@ -4107,6 +6055,12 @@
             "state" : "translated",
             "value" : "この gocryptfs フォルダはファイル名を暗号化しています。ファイル名の暗号化をオンにして、もう一度お試しください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten folder gocryptfs szyfruje nazwy plików. Włącz szyfrowanie nazw plików i spróbuj ponownie."
+          }
         }
       }
     },
@@ -4122,6 +6076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この gocryptfs フォルダはファイル名を暗号化していません。ファイル名の暗号化をオフにして、もう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten folder gocryptfs przechowuje jawne nazwy plików. Wyłącz szyfrowanie nazw plików i spróbuj ponownie."
           }
         }
       }
@@ -4139,6 +6099,12 @@
             "state" : "translated",
             "value" : "%1$@への初めての接続です。サーバーのキー:\n\n%2$@\n\nご自分のサーバーのキーであることを確認できた場合のみ、続けてください。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "To pierwsze połączenie z %1$@. Jego klucz to:\n\n%2$@\n\nKontynuuj tylko wtedy, gdy jest to klucz Twojego serwera."
+          }
         }
       }
     },
@@ -4154,6 +6120,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この場所では新しい暗号化ボールトを作成できません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W tej lokalizacji nie można utworzyć nowego zaszyfrowanego sejfu."
           }
         }
       }
@@ -4171,6 +6143,12 @@
             "state" : "translated",
             "value" : "この場所では暗号化フォルダを開けません。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "W tej lokalizacji nie można otworzyć zaszyfrowanego folderu."
+          }
         }
       }
     },
@@ -4182,6 +6160,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このバージョンは以前のバージョンとデータの互換性がありません。以前の全データを削除して、再びストレージにログインし直すことをお勧めします。アプリの全てのデータを削除しますか？"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta wersja nie jest zgodna z poprzednią. Zalecamy usunięcie wszystkich poprzednich danych i ponowne zalogowanie do wszystkich magazynów. Czy chcesz usunąć wszystkie dane aplikacji?"
           }
         }
       }
@@ -4195,6 +6179,12 @@
             "state" : "translated",
             "value" : "この操作は、アプリの起動パスワードと、アプリ内に保存された全ての認証情報、設定、キャッシュおよび、アプリLocalストレージのファイルを削除します。クラウドストレージには再ログインが必要です。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spowoduje to trwałe usunięcie wszystkich zapisanych danych logowania, ustawień, danych z pamięci podręcznej i plików w magazynie Local, w tym hasła aplikacji. Trzeba będzie zalogować się ponownie."
+          }
         }
       }
     },
@@ -4204,6 +6194,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間 新→旧"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czas od najnowszych"
           }
         }
       }
@@ -4215,6 +6211,12 @@
             "state" : "translated",
             "value" : "時間 旧→新"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Czas od najstarszych"
+          }
         }
       }
     },
@@ -4224,6 +6226,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サムネイルを作るために、画像とPDFは全体を、動画は一部（1件あたり数MB）をダウンロードします。サムネイルは暗号化してこの端末に保存されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aby utworzyć miniaturę, obraz lub plik PDF jest pobierany w całości, a wideo częściowo (po kilka MB). Miniatury są przechowywane na tym urządzeniu w postaci zaszyfrowanej."
           }
         }
       }
@@ -4241,6 +6249,12 @@
             "state" : "translated",
             "value" : "再試行"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Spróbuj ponownie"
+          }
         }
       }
     },
@@ -4256,6 +6270,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "種類"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Typ"
+          }
+        }
+      }
+    },
+    "Uploads files to a folder of a location. It fails if a file could not be saved, so the next action runs only when everything is there. Open the app before you send large files." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを場所のフォルダにアップロードします。保存できないファイルがあるとエラーになるため、次のアクションはすべて保存できたときだけ実行されます。大きなファイルを送る前にアプリを開いてください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wysyła pliki do folderu w lokalizacji. Zgłasza błąd, jeśli nie udało się zapisać któregoś pliku, więc następna czynność wykona się tylko wtedy, gdy wszystko zostało zapisane. Przed wysłaniem dużych plików otwórz aplikację."
           }
         }
       }
@@ -4278,6 +6314,12 @@
             "state" : "translated",
             "value" : "接続を解除できません"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można rozłączyć"
+          }
         }
       }
     },
@@ -4288,6 +6330,12 @@
             "state" : "translated",
             "value" : "場所の設定を保存できません"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można zapisać lokalizacji"
+          }
         }
       }
     },
@@ -4297,6 +6345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マークを消す"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usuń oznaczenie"
           }
         }
       }
@@ -4314,6 +6368,12 @@
             "state" : "translated",
             "value" : "認証情報を更新"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaktualizuj dane dostępu"
+          }
         }
       }
     },
@@ -4329,6 +6389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "サーバー設定を更新"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaktualizuj ustawienia serwera"
           }
         }
       }
@@ -4346,6 +6412,12 @@
             "state" : "translated",
             "value" : "更新しました。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zaktualizowano."
+          }
         }
       }
     },
@@ -4358,6 +6430,12 @@
             "state" : "translated",
             "value" : "アップロード失敗"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wysyłanie nie powiodło się"
+          }
         }
       }
     },
@@ -4367,6 +6445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アップロードをバックグラウンド実行する"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wysyłaj w tle"
           }
         }
       }
@@ -4380,6 +6464,12 @@
             "state" : "translated",
             "value" : "FFmpegプレーヤーを使用"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Używaj odtwarzacza FFmpeg"
+          }
         }
       }
     },
@@ -4391,6 +6481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "画像ビュワーを使用"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Używaj przeglądarki obrazów"
           }
         }
       }
@@ -4404,6 +6500,12 @@
             "state" : "translated",
             "value" : "動画プレーヤーを使用"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Używaj odtwarzacza systemowego"
+          }
         }
       }
     },
@@ -4416,6 +6518,12 @@
             "state" : "translated",
             "value" : "PDFビュワーを使用"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Używaj przeglądarki PDF"
+          }
         }
       }
     },
@@ -4426,6 +6534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スピーカーでも PiP・バックグラウンド再生を使う（マナーモードでも音が出ます）"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Używaj obrazu w obrazie i odtwarzania w tle na głośniku (dźwięk działa także w trybie cichym)"
           }
         }
       }
@@ -4443,6 +6557,12 @@
             "state" : "translated",
             "value" : "ファイルAppのフォルダを使用します。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Użyj folderu z aplikacji Pliki."
+          }
         }
       }
     },
@@ -4458,6 +6578,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このフォルダを使用"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Użyj tego folderu"
           }
         }
       }
@@ -4475,6 +6601,12 @@
             "state" : "translated",
             "value" : "ユーザー"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Użytkownik"
+          }
         }
       }
     },
@@ -4491,6 +6623,12 @@
             "state" : "translated",
             "value" : "ユーザー名（任意）"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa użytkownika (opcjonalnie)"
+          }
         }
       }
     },
@@ -4502,6 +6640,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ビュワー"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeglądarka"
           }
         }
       }
@@ -4519,6 +6663,12 @@
             "state" : "translated",
             "value" : "ブラウズに表示"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Widoczna w Przeglądaj"
+          }
         }
       }
     },
@@ -4535,6 +6685,12 @@
             "state" : "translated",
             "value" : "警告: %1$@のキーが変更されています。第三者が通信に割り込んでいるか、サーバーのキーが交換された可能性があります。\n\n保存済みのキー:\n%2$@\n\n新しいキー:\n%3$@\n\n接続を続けますか?"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uwaga: zmienił się klucz %1$@. Ktoś może podszywać się pod serwer albo jego klucz został wymieniony.\n\nZapisany klucz:\n%2$@\n\nNowy klucz:\n%3$@\n\nCzy chcesz kontynuować łączenie?"
+          }
         }
       }
     },
@@ -4544,6 +6700,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "別のアカウントでサインインしました。このストレージを追加したときのアカウントでサインインしてください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zalogowano się na inne konto. Zaloguj się na konto, z którym dodano ten magazyn."
           }
         }
       }
@@ -4561,6 +6723,12 @@
             "state" : "translated",
             "value" : "gocryptfs.conf をダウンロードできませんでした。"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się pobrać pliku gocryptfs.conf."
+          }
         }
       }
     },
@@ -4576,6 +6744,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gocryptfs.conf は有効な gocryptfs の設定ではありません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plik gocryptfs.conf nie jest prawidłową konfiguracją gocryptfs."
           }
         }
       }
@@ -4604,6 +6778,12 @@
             "state" : "translated",
             "value" : "制限サイズ"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "limit rozmiaru"
+          }
         }
       }
     },
@@ -4614,6 +6794,12 @@
             "state" : "translated",
             "value" : "変更日時"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "czas modyfikacji"
+          }
         }
       }
     },
@@ -4623,6 +6809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい名前"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nowa nazwa"
           }
         }
       }
@@ -4636,6 +6828,12 @@
             "state" : "translated",
             "value" : "使用しない"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "nie używaj"
+          }
         }
       }
     },
@@ -4645,6 +6843,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パスワード"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "hasło"
           }
         }
       }
@@ -4662,6 +6866,12 @@
             "state" : "translated",
             "value" : "salt"
           }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "sól"
+          }
         }
       }
     },
@@ -4671,6 +6881,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "解除してアプリを起動"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Odblokuj, aby uruchomić aplikację"
           }
         }
       }
