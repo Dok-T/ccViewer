@@ -2399,7 +2399,18 @@ class Secretbox {
 }
 
 class SCrypt {
+    /// The parameters can come from the vault file of a server. More than 1 GiB of memory cannot work on a phone.
+    class func isValid(cost: Int, blockSize: Int, derivedKeyLength: Int) -> Bool {
+        guard cost > 1, cost <= 1 << 24, cost & (cost - 1) == 0 else { return false }
+        guard (1...64).contains(blockSize), (16...1024).contains(derivedKeyLength) else { return false }
+        return 128 * blockSize * cost <= 1 << 30
+    }
+    
+    /// The derived key, or an empty one when the parameters are not usable.
     class func ComputeDerivedKey(key: [UInt8], salt: [UInt8], cost: Int, blockSize: Int, derivedKeyLength: Int) -> [UInt8] {
+        guard isValid(cost: cost, blockSize: blockSize, derivedKeyLength: derivedKeyLength) else {
+            return []
+        }
         let B = MFcrypt(P: key, S: salt, cost: cost, blockSize: blockSize)
         
         var result = [UInt8](repeating: 0, count: derivedKeyLength)

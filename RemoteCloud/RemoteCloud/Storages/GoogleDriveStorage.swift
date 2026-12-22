@@ -523,6 +523,7 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
                 self.storeRootItems(context: viewContext)
                 try? viewContext.save()
             }
+            noteListed(fileId)
             return
         } else if fileId == "teamdrives" {
             networkItems = await listTeamdrives(q: "", pageToken: "")
@@ -579,6 +580,7 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
             
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
     
     override func readFile(fileId: String, start: Int64? = nil, length: Int64? = nil) async throws -> Data? {

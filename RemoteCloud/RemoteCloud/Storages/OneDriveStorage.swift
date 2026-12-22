@@ -350,6 +350,7 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
             
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
     
     override func readFile(fileId: String, start: Int64? = nil, length: Int64? = nil) async throws -> Data? {

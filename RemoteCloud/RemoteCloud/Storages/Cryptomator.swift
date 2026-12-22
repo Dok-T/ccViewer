@@ -247,7 +247,8 @@ public class Cryptomator: ChildStorage {
             return false
         }
         var calculatedVersionMac = [UInt8](repeating: 0x00, count: Int(CC_SHA256_DIGEST_LENGTH))
-        let versionBytes = withUnsafeBytes(of: UInt32(version).bigEndian, Array.init)
+        guard let version32 = UInt32(exactly: version) else { return false }
+        let versionBytes = withUnsafeBytes(of: version32.bigEndian, Array.init)
         CCHmac(CCHmacAlgorithm(kCCHmacAlgSHA256), macKey, macKey.count, versionBytes, versionBytes.count, &calculatedVersionMac)
         var diff: UInt8 = 0x00
         for i in 0 ..< calculatedVersionMac.count {
@@ -424,6 +425,9 @@ public class Cryptomator: ChildStorage {
         if kek.isEmpty {
             kek = SCrypt.ComputeDerivedKey(key: [UInt8](password.data(using: .utf8)!), salt: scryptSalt, cost: scryptCostParam, blockSize: scryptBlockSize, derivedKeyLength: KEY_LEN_BYTES)
         }
+        guard kek.count == KEY_LEN_BYTES else {
+            return false
+        }
         encryptionMasterKey = unwrapKey(wrappedEncryptionMasterKey, kek: kek)
         macMasterKey = unwrapKey(wrappedMacMasterKey, kek: kek)
         return true
@@ -445,8 +449,10 @@ public class Cryptomator: ChildStorage {
         if loading {
             return success
         }
-        let items = await CloudFactory.shared.data.listData(storage: baseRootStorage, parentID: baseRootFileId)
-        if items.contains(where: { $0.name == vault_cryptomator }) || items.contains(where: { $0.name == masterkey_filename }) {
+        // no vault files can also mean that the listing failed: only a folder that is known to be empty gets a new vault
+        guard let bs = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase,
+              await bs.listConfirmed(fileId: baseRootFileId),
+              await CloudFactory.shared.data.listData(storage: baseRootStorage, parentID: baseRootFileId).isEmpty else {
             return false
         }
         guard let (json, jwt) = generateMasterKey(password: password) else {
@@ -636,7 +642,8 @@ public class Cryptomator: ChildStorage {
             return nil
         }
 
-        guard let (header, payload) = decodeJWT(String(data: token, encoding: .utf8)!) else { return nil }
+        guard let tokenString = String(data: token, encoding: .utf8) else { return nil }
+        guard let (header, payload) = decodeJWT(tokenString) else { return nil }
         guard let kid = header["kid"] as? String else { return nil }
         let name = kid.split(separator: ":")
         guard name.count == 2, name[0] == "masterkeyfile" else { return nil }
@@ -661,6 +668,7 @@ public class Cryptomator: ChildStorage {
         guard let scryptCostParam = masterkey["scryptCostParam"] as? Int else { return nil }
         guard let scryptBlockSize = masterkey["scryptBlockSize"] as? Int else { return nil }
         kek = SCrypt.ComputeDerivedKey(key: [UInt8](password.data(using: .utf8)!), salt: [UInt8](scryptSalt), cost: scryptCostParam, blockSize: scryptBlockSize, derivedKeyLength: KEY_LEN_BYTES)
+        guard kek.count == KEY_LEN_BYTES else { return nil }
         guard let encryptionMasterKeyStr = masterkey["primaryMasterKey"] as? String else { return nil }
         guard let wrappedEncryptionMasterKey = Data(base64Encoded: encryptionMasterKeyStr) else { return nil }
         guard let macMasterKeyStr = masterkey["hmacMasterKey"] as? String else { return nil }
@@ -672,7 +680,7 @@ public class Cryptomator: ChildStorage {
         guard checkVaultVersion(versionMac: versionMac, version: version, macKey: macMasterKey) else { return nil }
         let rawKey = encryptionMasterKey + macMasterKey
         guard let alg = header["alg"] as? String else { return nil }
-        guard verifyJWT(String(data: token, encoding: .utf8)!, key: rawKey, alg: alg) else { return nil }
+        guard verifyJWT(tokenString, key: rawKey, alg: alg) else { return nil }
 
         let json = masterkey.merging(payload, uniquingKeysWith: { $1 })
         let _ = await setKeyChain(key: "\(storageName ?? "")_masterKey", value: String(bytes: masterkeyContent, encoding: .utf8) ?? "")
@@ -2478,7 +2486,8 @@ func checkVaultVersion(versionMac: String, version: Int, macKey: [UInt8]) -> Boo
         return false
     }
     var calculatedVersionMac = [UInt8](repeating: 0x00, count: Int(CC_SHA256_DIGEST_LENGTH))
-    let versionBytes = withUnsafeBytes(of: UInt32(version).bigEndian, Array.init)
+    guard let version32 = UInt32(exactly: version) else { return false }
+    let versionBytes = withUnsafeBytes(of: version32.bigEndian, Array.init)
     CCHmac(CCHmacAlgorithm(kCCHmacAlgSHA256), macKey, macKey.count, versionBytes, versionBytes.count, &calculatedVersionMac)
     var diff: UInt8 = 0x00
     for i in 0 ..< calculatedVersionMac.count {

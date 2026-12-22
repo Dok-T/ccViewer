@@ -665,6 +665,15 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
             }
             try? viewContext.save()
         }
+        noteListed(fileId)
+    }
+    
+    /// What to do after a refused change. An answer about the request itself (no permission, name taken, storage full) would only repeat.
+    private func writeError(status: Int) -> RetryError {
+        if status == 507 {
+            return .Failed
+        }
+        return status == 0 || status == 423 || status == 429 || status >= 500 ? .Retry : .Failed
     }
     
     func checkAcceptRange(fileId: String) async {
@@ -924,8 +933,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                     throw RetryError.Retry
                 }
                 guard httpResponse1.statusCode == 201 else {
-                    print(httpResponse1)
-                    throw RetryError.Retry
+                    os_log("%{public}@", log: log, type: .error, "makeFolder(WebDAV:\(storageName ?? "")) status \(httpResponse1.statusCode)")
+                    throw writeError(status: httpResponse1.statusCode)
                 }
                 
                 let (data, _) = try await URLSession.shared.data(for: request2, delegate: self)
@@ -993,8 +1002,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                       let httpResponse = response as? HTTPURLResponse else {
                     throw RetryError.Retry
                 }
-                guard httpResponse.statusCode == 204 || httpResponse.statusCode == 404 else {
-                    throw RetryError.Retry
+                guard [200, 204, 404].contains(httpResponse.statusCode) else {
+                    throw writeError(status: httpResponse.statusCode)
                 }
                 
                 await viewContext.perform {
@@ -1056,6 +1065,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 var request = URLRequest(url: url)
                 request.httpMethod = "MOVE"
                 request.setValue(destURL.absoluteString, forHTTPHeaderField: "Destination")
+                // without this the server replaces an item that already has the new name (RFC 4918, 9.9.2)
+                request.setValue("F", forHTTPHeaderField: "Overwrite")
                 
                 var request2 = URLRequest(url: destURL)
                 request2.httpMethod = "PROPFIND"
@@ -1074,8 +1085,9 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                       let httpResponse1 = response1 as? HTTPURLResponse else {
                     throw RetryError.Retry
                 }
-                guard httpResponse1.statusCode == 201 else {
-                    throw RetryError.Retry
+                guard httpResponse1.statusCode == 201 || httpResponse1.statusCode == 204 else {
+                    os_log("%{public}@", log: log, type: .error, "MOVE(WebDAV:\(storageName ?? "")) status \(httpResponse1.statusCode)")
+                    throw writeError(status: httpResponse1.statusCode)
                 }
                 
                 let (data, _) = try await URLSession.shared.data(for: request2, delegate: self)
@@ -1160,6 +1172,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 var request = URLRequest(url: url)
                 request.httpMethod = "MOVE"
                 request.setValue(destURL.absoluteString, forHTTPHeaderField: "Destination")
+                // without this the server replaces an item that already has the new name (RFC 4918, 9.9.2)
+                request.setValue("F", forHTTPHeaderField: "Overwrite")
                 
                 var request2 = URLRequest(url: destURL)
                 request2.httpMethod = "PROPFIND"
@@ -1178,8 +1192,9 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                       let httpResponse1 = response1 as? HTTPURLResponse else {
                     throw RetryError.Retry
                 }
-                guard httpResponse1.statusCode == 201 else {
-                    throw RetryError.Retry
+                guard httpResponse1.statusCode == 201 || httpResponse1.statusCode == 204 else {
+                    os_log("%{public}@", log: log, type: .error, "MOVE(WebDAV:\(storageName ?? "")) status \(httpResponse1.statusCode)")
+                    throw writeError(status: httpResponse1.statusCode)
                 }
                 
                 let (data, _) = try await URLSession.shared.data(for: request2, delegate: self)
@@ -1404,8 +1419,14 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                     Task { await uploadProgressManeger.removeCallback(url: url) }
                 }
                 
-                guard (try? await URLSession.shared.upload(for: request, fromFile: target, delegate: self)) != nil else {
+                guard let (_, response) = try? await URLSession.shared.upload(for: request, fromFile: target, delegate: self) else {
                     throw RetryError.Retry
+                }
+                // a refused upload (no permission, storage full...) leaves the old file there: finding it below is no success
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard (200..<300).contains(status) else {
+                    os_log("%{public}@", log: log, type: .error, "uploadFile(WebDAV:\(storageName ?? "")) status \(status)")
+                    throw writeError(status: status)
                 }
                 
                 let (data2, _) = try await URLSession.shared.data(for: request2, delegate: self)

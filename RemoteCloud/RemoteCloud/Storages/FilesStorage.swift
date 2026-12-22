@@ -381,6 +381,7 @@ public class FilesStorage: RemoteStorageBase {
                             
                             try? viewContext.save()
                         }
+                        self.noteListed(fileId)
                         continuation.resume()
                     }
                 }

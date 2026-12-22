@@ -1399,6 +1399,7 @@ public class SftpStorage: NetworkStorage {
                         
                         try? viewContext.save()
                     }
+                    noteListed(fileId)
                 } catch {
                     print("Failed to list directory: \(error.localizedDescription)")
                     // a connection that went stale (e.g. in the background) fails once and is disconnected:

@@ -964,6 +964,26 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     func listChildren(fileId: String = "", path: String = "") async {
     }
     
+    // In the cache an empty folder and a folder that could not be read look the same.
+    // listChildren calls noteListed at the end of a listing that worked; listConfirmed looks for it.
+    private let listingLock = NSLock()
+    private var awaitedListings: [String: Bool] = [:]
+    
+    func noteListed(_ fileId: String) {
+        listingLock.withLock {
+            if awaitedListings[fileId] != nil {
+                awaitedListings[fileId] = true
+            }
+        }
+    }
+    
+    /// Lists a folder now. false when it could not be read: the cached items then say nothing about it.
+    func listConfirmed(fileId: String) async -> Bool {
+        listingLock.withLock { awaitedListings[fileId] = false }
+        await list(fileId: fileId)
+        return listingLock.withLock { awaitedListings.removeValue(forKey: fileId) ?? false }
+    }
+    
     public func list(fileId: String) async {
         if fileId == "" {
             await listChildren()

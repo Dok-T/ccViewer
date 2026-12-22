@@ -407,6 +407,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
     
     private func storeItem(item: [String: Any], existingItem: RemoteData? = nil, parentId: String, parentPath: String, context: NSManagedObjectContext) {

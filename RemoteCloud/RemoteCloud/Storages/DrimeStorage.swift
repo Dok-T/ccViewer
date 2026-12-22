@@ -517,6 +517,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
 
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
 
     /// stores the entry of an answer over the item of objectID (or over the item with the same id, or as a new one)

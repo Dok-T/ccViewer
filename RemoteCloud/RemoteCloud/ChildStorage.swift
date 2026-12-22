@@ -167,9 +167,13 @@ public class ChildStorage: RemoteStorageBase {
         guard !storage.isEmpty, storage != storageName, let s = await CloudFactory.shared.storageList.get(storage) as? RemoteStorageBase else {
             throw EncryptedFolderValidationError.missingBackingLocation
         }
-        await s.list(fileId: fileId)
+        let listed = await s.listConfirmed(fileId: fileId)
         if fileId != "", await CloudFactory.shared.data.getData(storage: storage, fileId: fileId) == nil {
             throw EncryptedFolderValidationError.unreadableFolder(String(localized: "The folder was not found on \(storage)."))
+        }
+        // a failed listing is not an empty folder: a vault created over an existing one would destroy its key
+        guard listed else {
+            throw EncryptedFolderValidationError.unreadableFolder(String(localized: "\(storage) did not answer. Check the connection and try again."))
         }
         return await CloudFactory.shared.data.listData(storage: storage, parentID: fileId)
     }

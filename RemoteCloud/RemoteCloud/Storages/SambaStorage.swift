@@ -1231,6 +1231,7 @@ public class SambaStorage: NetworkStorage {
                             }
                             try? viewContext.save()
                         }
+                        noteListed(fileId)
                     }
                     catch {
                         print(error)
@@ -1299,6 +1300,7 @@ public class SambaStorage: NetworkStorage {
                             }
                             try? viewContext.save()
                         }
+                        noteListed(fileId)
                     }
                     catch {
                         print(error)

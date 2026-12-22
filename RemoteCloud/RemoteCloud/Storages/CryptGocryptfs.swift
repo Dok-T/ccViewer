@@ -546,53 +546,10 @@ public class CryptGocryptfs: ChildStorage {
         }
     }
 
-    func saveRootConfig() async {
-        let password = await getKeyChain(key: "\(storageName ?? "")_password") ?? ""
-        if let filenameEncryption = await getKeyChain(key: "\(storageName ?? "")_namecrypt") {
-            if filenameEncryption == "off" {
-                name_encryption = false
-            }
-            else {
-                name_encryption = true
-            }
-        }
-        guard let confData = await createGocryptfsConf(password: password) else {
-            return
-        }
-        
-        guard let bs = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else {
-            return
-        }
-
-        let conftarget = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID.init().uuidString)
-        let ivtarget = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID.init().uuidString)
-        let newDirIVData = generateDirIV()
-        do {
-            try confData.write(to: conftarget)
-            guard try await bs.upload(parentId: baseRootFileId, uploadname: "gocryptfs.conf", target: conftarget) != nil else {
-                try FileManager.default.removeItem(at: conftarget)
-                return
-            }
-            if name_encryption {
-                try newDirIVData.write(to: ivtarget)
-                guard try await bs.upload(parentId: baseRootFileId, uploadname: "gocryptfs.diriv", target: ivtarget) != nil else {
-                    try FileManager.default.removeItem(at: ivtarget)
-                    return
-                }
-            }
-        }
-        catch {
-            print(error)
-            return
-        }
-    }
-    
     func loadRootConfig() async {
+        // Only createNew makes a vault. No items can also mean that the listing failed: a new
+        // gocryptfs.conf would then replace the real one, and the files could never be read again.
         let items = await findParentStorage()
-        if items.isEmpty {
-            await saveRootConfig()
-            return
-        }
         guard let confitem = items.first(where: { $0.name == "gocryptfs.conf" }), let confid = confitem.id else {
             return
         }
@@ -622,6 +579,10 @@ public class CryptGocryptfs: ChildStorage {
         guard let encryptedKeyData = Data(base64Encoded: conf.EncryptedKey), encryptedKeyData.count == 64 else {
             return nil
         }
+        // the key derivation here is for P = 1, which is all gocryptfs writes
+        guard conf.ScryptObject.P == 1 else {
+            return nil
+        }
 
         let saltBytes = [UInt8](saltData)
         let encryptedKeyBytes = [UInt8](encryptedKeyData)
@@ -634,6 +595,9 @@ public class CryptGocryptfs: ChildStorage {
             blockSize: conf.ScryptObject.R,
             derivedKeyLength: conf.ScryptObject.KeyLen
         )
+        guard !kekBytes.isEmpty else {
+            return nil
+        }
         let kekSymmetric = SymmetricKey(data: kekBytes)
 
         let dataKeyInfo = "AES-GCM file content encryption".data(using: .utf8)!

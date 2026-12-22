@@ -879,6 +879,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
     
     func listFolder(fileId: String) async -> [[String:Any]]? {

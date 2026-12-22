@@ -99,6 +99,7 @@ public class LocalStorage: RemoteStorageBase {
             // 6. 最後に1回だけセーブ
             try? viewContext.save()
         }
+        noteListed(fileId)
     }
     
     private class func storeItem(item: URL, parentFileId: String? = nil, parentPath: String? = nil, storageName: String, context: NSManagedObjectContext) {
