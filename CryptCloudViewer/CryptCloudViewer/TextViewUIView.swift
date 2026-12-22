@@ -580,7 +580,14 @@ struct TextViewUIView: View {
                                     const codeBlock = document.getElementById('code-block');
                                     codeBlock.textContent = source; 
                                     
-                                    hljs.highlightElement(codeBlock);
+                                    // the plain text shows first, so a file that is slow to colour can still be read
+                                    requestAnimationFrame(() => setTimeout(() => {
+                                        try {
+                                            hljs.highlightElement(codeBlock);
+                                        } catch (e) {
+                                            codeBlock.textContent = source;
+                                        }
+                                    }, 0));
                                 } catch (e) {
                                     document.getElementById('code-block').innerText = "Render Error: " + e.message;
                                 }
