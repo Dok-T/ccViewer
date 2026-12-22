@@ -20,6 +20,9 @@ Files are decrypted in memory. These parts are written to the storage of the dev
 
 Thumbnails are kept encrypted, with a key in the keychain. The other parts have the protection that iOS gives to every app: with a passcode set, they cannot be read after a restart until the first unlock.
 
+## Shortcuts
+The Shortcuts app has the action "Save files" of this app. It uploads files to a folder of a location, creates missing folders and never replaces a file. It fails if a file could not be saved, so a shortcut that goes on to delete the originals does so only when all of them are stored. With an automation it can back up new photos: "Find Photos", then "Save files" with a folder such as `Photos/2026/12`. If the app has a lock, the action does not list the locations, and their name has to be typed.
+
 ## Video
 [![YouTube](https://img.youtube.com/vi/BelQr_-3t7c/maxresdefault.jpg)](https://www.youtube.com/watch?v=BelQr_-3t7c)
 
