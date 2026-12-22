@@ -8,5 +8,6 @@ for name in remote cache playmark; do
   xcrun momc --sdkroot "$(xcrun --sdk macosx --show-sdk-path)" --macosx-deployment-target 14.0 \
     "$PWD/RemoteCloud/RemoteCloud/$name.xcdatamodeld" "$build_dir/$name.momd"
 done
-swiftc -swift-version 5 tests/CoreDataMigrationTests.swift -o "$build_dir/core-data-tests"
+# without -parse-as-library a single file is a script, where @main is an error
+swiftc -swift-version 5 -parse-as-library tests/CoreDataMigrationTests.swift -o "$build_dir/core-data-tests"
 "$build_dir/core-data-tests" "$build_dir"/*.momd
