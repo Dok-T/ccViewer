@@ -52,6 +52,7 @@ private func base64url(_ text: String) -> Data {
     static func main() {
         scrypt()
         rclone()
+        rcloneObfuscation()
         gocryptfs()
         cryptomator()
         print("CryptoFormatTests: ok")
@@ -119,6 +120,37 @@ private func base64url(_ text: String) -> Data {
         }
     }
     
+    /// filename_encryption = obfuscate. Compared by scalars: == takes "\u{e9}" and "e\u{301}" for the same.
+    static func rcloneObfuscation() {
+        let key = SCrypt.ComputeDerivedKey(key: [UInt8]("test password \u{e9}".utf8), salt: [UInt8]("salt".utf8), cost: 16384, blockSize: 8, derivedKeyLength: 80)
+        let nameKey = Array(key[32..<64])
+        for (plain, cipher) in [
+            ("photo1.jpg", "202.zryDy3.tzq"),
+            ("\u{e9}t\u{e9} \u{e0} No\u{eb}l.txt", "8.\u{d0}J\u{d0} \u{c7} dE\u{d2}B.JNJ"),
+            ("\u{ff} \u{fe} \u{c0}.txt", "139.\u{ab} \u{aa} \u{cc}.PTP"),
+            ("wow!!.txt", "45.zrz!!!!.wAw"),
+            ("\u{65e5}\u{672c}\u{8a9e}\u{30d5}\u{30a1}\u{30a4}\u{30eb}.mp4", "243.\u{65ef}\u{6736}\u{8aa8}\u{30df}\u{30ab}\u{30ae}\u{30f5}.nq1"),
+            ("e\u{301}te\u{301}.txt", "206.s\u{365}Hs\u{365}.HLH"),
+            ("\u{1f469}\u{200d}\u{1f469}\u{200d}\u{1f467} famille.png", "192.\u{1f4bf}\u{2063}\u{1f4bf}\u{2063}\u{1f4bd} EzLHKKD.OMF"),
+            ("Stra\u{df}e 99.doc", "212.mNLu\u{d4}y 22.xIw"),
+            (" space~{}.x", "72. xufhj~{}.C"),
+            ("\u{fb03}\u{ffff}.t", "164.\u{fb3d}\u{ff39}.P"),
+            ("\u{a0}a\u{ff}", "0.\u{df}i\u{de}"),
+            ("A\u{d}\u{a}B", "154.M\u{d}\u{a}N"),
+            ("\u{1d4b3} z", "77.\u{1d415} J"),
+        ] {
+            let encoded = RcloneObfuscation.encrypt(plain, nameKey: nameKey)
+            check(Array(encoded.unicodeScalars) == Array(cipher.unicodeScalars), "\(plain): \(encoded)")
+            let decoded = RcloneObfuscation.decrypt(cipher, nameKey: nameKey)
+            check(decoded.map { Array($0.unicodeScalars) } == Array(plain.unicodeScalars), "\(plain) back")
+        }
+        check(RcloneObfuscation.decrypt("!.\u{e9}", nameKey: nameKey) == "\u{e9}", "not rotated")
+        // names that rclone did not make: a number out of range crashed the app
+        for name in ["photo.jpg", "-300.txt", "300.txt", "9223372036854775807.txt", "no dot", ".hidden"] {
+            check(RcloneObfuscation.decrypt(name, nameKey: nameKey) == nil, name)
+        }
+    }
+
     static func gocryptfs() {
         // HKDF-SHA256 without salt: the name key from the master key
         let masterKey = hex("e1db5b47c4d8f5f0baa87c1e50109cf7d8df894f2ac67bc75ef63b77434f676f")

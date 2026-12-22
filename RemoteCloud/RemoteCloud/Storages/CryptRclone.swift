@@ -820,6 +820,10 @@ public class CryptRclone: ChildStorage {
             return nil
         }
         var inchar = Array(input.uppercased())
+        // a name with other characters is not an encrypted one
+        guard inchar.count == len, inchar.allSatisfy({ decodeMap[$0] != nil }) else {
+            return nil
+        }
         inchar.append(contentsOf: [Character](repeating: "=", count: padlen))
         
         var out = Data()
@@ -864,67 +868,7 @@ public class CryptRclone: ChildStorage {
             return ""
         }
         if name_cryptmode == .obfuscated {
-            var dir: UInt32 = 0
-            for i in plain {
-                dir += i.unicodeScalars.first!.value
-            }
-            dir = dir % 256
-            
-            var crypted = "\(dir)."
-            for i in nameKey {
-                dir += UInt32(i)
-            }
-            
-            let obfuscQuoteRune:Character = "!"
-            for runeValue in plain {
-                switch runeValue {
-                case obfuscQuoteRune:
-                    crypted += String(obfuscQuoteRune)
-                    crypted += String(obfuscQuoteRune)
-                case "0"..."9":
-                    // Number
-                    let thisdir = (dir % 9) + 1
-                    let newRune = Unicode.Scalar("0").value + (runeValue.unicodeScalars.first!.value - Unicode.Scalar("0").value + thisdir) % 10
-                    crypted += String(Unicode.Scalar(newRune)!)
-                case "A"..."Z","a"..."z":
-                    // ASCII letter.  Try to avoid trivial A->a mappings
-                    let thisdir = dir % 25 + 1
-                    // Calculate the offset of this character in A-Za-z
-                    var pos = runeValue.unicodeScalars.first!.value - Unicode.Scalar("A").value
-                    if pos >= 26 {
-                        pos -= 6 // It's lower case
-                    }
-                    // Rotate the character to the new location
-                    pos = (pos + thisdir) % 52
-                    if pos >= 26 {
-                        pos += 6 // and handle lower case offset again
-                    }
-                    crypted += String(Unicode.Scalar(Unicode.Scalar("A").value + pos)!)
-                case "\u{A0}"..."\u{FF}":
-                    // Latin 1 supplement
-                    let thisdir = (dir % 95) + 1
-                    let newRune = 0xA0 + (runeValue.unicodeScalars.first!.value - 0xA0 - thisdir) % 96
-                    crypted += String(Unicode.Scalar(newRune)!)
-                case "\u{100}"...:
-                    // Some random Unicode range; we have no good rules here
-                    let thisdir = (dir % 127) + 1
-                    let base = runeValue.unicodeScalars.first!.value - runeValue.unicodeScalars.first!.value % 256
-                    let newRune = base + (runeValue.unicodeScalars.first!.value - base + thisdir) % 256
-                    // If the new character isn't a valid UTF8 char
-                    // then don't rotate it.  Quote it instead
-                    if let rune = Unicode.Scalar(newRune) {
-                        crypted += String(rune)
-                    }
-                    else {
-                        crypted += String(obfuscQuoteRune)
-                        crypted += String(runeValue)
-                    }
-                default:
-                    // Leave character untouched
-                    crypted += String(runeValue)
-                }
-            }
-            return crypted
+            return RcloneObfuscation.encrypt(plain, nameKey: nameKey)
         }
         else if name_cryptmode == .standard {
             guard var input = plain.data(using: .utf8) else {
@@ -958,76 +902,7 @@ public class CryptRclone: ChildStorage {
         }
         
         if name_cryptmode == .obfuscated {
-            guard let range = ciphertext.range(of: ".") else {
-                return nil
-            }
-            let num = ciphertext.components(separatedBy: ".")[0]
-            let otext = ciphertext[range.upperBound...]
-            if num == "!" {
-                return String(otext)
-            }
-            guard var dir = Int(num) else {
-                return nil
-            }
-            for i in nameKey {
-                dir += Int(i)
-            }
-            var plain = ""
-            var inQuote = false
-            let obfuscQuoteRune:Character = "!"
-            for runeValue in otext {
-                if inQuote {
-                    plain += String(runeValue)
-                    inQuote = false
-                }
-                else {
-                    switch runeValue {
-                    case obfuscQuoteRune:
-                        inQuote = true
-                    case "0"..."9":
-                        // Number
-                        let thisdir = (dir % 9) + 1
-                        var newRune = runeValue.unicodeScalars.first!.value - UInt32(thisdir)
-                        if newRune < Unicode.Scalar("0").value {
-                            newRune += 10
-                        }
-                        plain += String(Unicode.Scalar(newRune)!)
-                    case "A"..."Z","a"..."z":
-                        let thisdir = dir % 25 + 1
-                        var pos = Int(runeValue.unicodeScalars.first!.value - Unicode.Scalar("A").value)
-                        if pos >= 26 {
-                            pos -= 6
-                        }
-                        pos = pos - thisdir
-                        if pos < 0 {
-                            pos += 52
-                        }
-                        if pos >= 26 {
-                            pos += 6
-                        }
-                        plain += String(Unicode.Scalar(Unicode.Scalar("A").value + UInt32(pos))!)
-                    case "\u{A0}"..."\u{FF}":
-                        let thisdir = (dir % 95) + 1
-                        var newRune = runeValue.unicodeScalars.first!.value - UInt32(thisdir)
-                        if newRune < 0xA0 {
-                            newRune += 96
-                        }
-                        plain += String(Unicode.Scalar(newRune)!)
-                    case "\u{100}"...:
-                        let thisdir = (dir % 127) + 1
-                        let base = runeValue.unicodeScalars.first!.value - runeValue.unicodeScalars.first!.value % 256
-                        var offset = Int(runeValue.unicodeScalars.first!.value - base) - thisdir
-                        if offset < 0 {
-                            offset += 256
-                        }
-                        let newRune = base + UInt32(offset)
-                        plain += String(Unicode.Scalar(newRune)!)
-                    default:
-                        plain += String(runeValue)
-                    }
-                }
-            }
-            return plain
+            return RcloneObfuscation.decrypt(ciphertext, nameKey: nameKey)
         }
         else if name_cryptmode == .standard {
             let rawcipher: Data?
@@ -1048,7 +923,7 @@ public class CryptRclone: ChildStorage {
             guard var Plaintext = name_aes?.decode(input: rawcipher) else {
                 return nil
             }
-            guard let padlen = Plaintext.last, padlen <= (128 / 8) else {
+            guard let padlen = Plaintext.last, padlen > 0, padlen <= (128 / 8) else {
                 return nil
             }
             Plaintext = Plaintext.subdata(in: 0..<Plaintext.count-Int(padlen))

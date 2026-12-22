@@ -1247,3 +1247,80 @@ class SCrypt {
         }
     }
 }
+
+/// The names of rclone's filename encryption "obfuscate": each character is rotated within its own range.
+/// It works on Unicode scalars, as rclone does: an accented letter or an emoji can be several of them.
+enum RcloneObfuscation {
+    private static let quote: Unicode.Scalar = "!"
+
+    static func encrypt(_ name: String, nameKey: [UInt8]) -> String {
+        if name.isEmpty { return "" }
+        let sum = name.unicodeScalars.reduce(0) { ($0 + Int($1.value)) % 256 }
+        let dir = nameKey.reduce(sum) { $0 + Int($1) }
+        var out = String.UnicodeScalarView()
+        for rune in name.unicodeScalars {
+            if rune == quote {
+                out.append(quote)
+                out.append(quote)
+            }
+            else if let new = rotated(rune, dir: dir, back: false) {
+                out.append(new)
+            }
+            else {
+                out.append(quote)
+                out.append(rune)
+            }
+        }
+        return "\(sum)." + String(out)
+    }
+
+    /// nil when rclone did not make this name: it starts with a number from 0 to 255 and a dot.
+    static func decrypt(_ name: String, nameKey: [UInt8]) -> String? {
+        if name.isEmpty { return "" }
+        let runes = name.unicodeScalars
+        guard let dot = runes.firstIndex(of: ".") else { return nil }
+        let number = String(runes[..<dot])
+        let rest = runes[runes.index(after: dot)...]
+        if number == "!" { return String(rest) }
+        guard let sum = UInt8(number) else { return nil }
+        let dir = nameKey.reduce(Int(sum)) { $0 + Int($1) }
+        var out = String.UnicodeScalarView()
+        var quoted = false
+        for rune in rest {
+            if quoted {
+                out.append(rune)
+                quoted = false
+            }
+            else if rune == quote {
+                quoted = true
+            }
+            else {
+                out.append(rotated(rune, dir: dir, back: true) ?? rune)
+            }
+        }
+        return String(out)
+    }
+
+    private static func rotated(_ rune: Unicode.Scalar, dir: Int, back: Bool) -> Unicode.Scalar? {
+        let value = Int(rune.value)
+        func turn(_ pos: Int, _ size: Int, _ shift: Int) -> Int {
+            (pos + (back ? size - shift : shift)) % size
+        }
+        let new: Int
+        switch value {
+        case 0x30...0x39:
+            new = 0x30 + turn(value - 0x30, 10, dir % 9 + 1)
+        case 0x41...0x5A, 0x61...0x7A:
+            // A-Z and a-z are one range of 52 letters
+            let pos = turn(value < 0x61 ? value - 0x41 : value - 0x61 + 26, 52, dir % 25 + 1)
+            new = pos < 26 ? 0x41 + pos : 0x61 + pos - 26
+        case 0xA0...0xFF:
+            new = 0xA0 + turn(value - 0xA0, 96, dir % 95 + 1)
+        case 0x100...:
+            new = value - value % 256 + turn(value % 256, 256, dir % 127 + 1)
+        default:
+            new = value
+        }
+        return Unicode.Scalar(UInt32(new))
+    }
+}
