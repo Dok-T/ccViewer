@@ -11,6 +11,7 @@ import CoreData
 import CloudKit
 import CommonCrypto
 import UIKit
+import os.log
 
 class PlaylistDocument: UIDocument {
     var userData: [(String, String, String, String)] = []
@@ -441,51 +442,87 @@ public class dataItems {
     }
     
     // MARK: - Core Data stack
-    public lazy var persistentContainer: NSPersistentContainer = {
-        /*
-         The persistent container for the application. This implementation
-         creates and returns a container, having loaded the store for the
-         application to it. This property is optional since there are legitimate
-         error conditions that could cause the creation of the store to fail.
-         */
-        let modelURL = Bundle(for: CloudFactory.self).url(forResource: "remote", withExtension: "momd")!
-        let mom = NSManagedObjectModel(contentsOf: modelURL)!
-
-        let container = NSPersistentContainer(name: "remote", managedObjectModel: mom)
-        let location = container.persistentStoreDescriptions.first!.url!
-        let description = NSPersistentStoreDescription(url: location)
-        description.shouldAddStoreAsynchronously = true
-        description.shouldInferMappingModelAutomatically = true
-        description.shouldMigrateStoreAutomatically = true
-        container.persistentStoreDescriptions = [description]
-
-        let semaphore = DispatchSemaphore(value: 0)
-        container.loadPersistentStores(completionHandler: { (storeDescription, error) in
-            defer {
-                semaphore.signal()
-            }
-            if let error = error as NSError? {
-                // Replace this implementation with code to handle the error appropriately.
-                // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                
-                /*
-                 Typical reasons for an error here include:
-                 * The parent directory does not exist, cannot be created, or disallows writing.
-                 * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                 * The device is out of space.
-                 * The store could not be migrated to the current model version.
-                 Check the error message to determine what the actual problem was.
-                 */
-                fatalError("Unresolved error \(error), \(error.userInfo)")
-            }
-        })
-        semaphore.wait()
-        return container
-    }()
+    public lazy var persistentContainer = NSPersistentContainer.opened(name: "remote", inBackup: false)
 
     public lazy var backgroundContext = {
         let context = persistentContainer.newBackgroundContext()
         context.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
         return context
     }()
+}
+
+extension NSPersistentContainer {
+    /// Opens a store of the app. The app must start whatever the state of the file:
+    /// - a damaged file, or one of an unknown version, is set aside as "<name>.unreadable" and a new one is made
+    /// - with any other error (disk full, device not unlocked since its start) the file is left alone, and the
+    ///   app works in memory until its next start
+    /// `inBackup`: false for what can be fetched again. It also keeps the decrypted names out of the backups.
+    static func opened(name: String, inBackup: Bool) -> NSPersistentContainer {
+        let modelURL = Bundle(for: CloudFactory.self).url(forResource: name, withExtension: "momd")!
+        let container = NSPersistentContainer(name: name, managedObjectModel: NSManagedObjectModel(contentsOf: modelURL)!)
+        let location = container.persistentStoreDescriptions.first!.url!
+        let log = OSLog(subsystem: Bundle.main.bundleIdentifier ?? "", category: "Database")
+        
+        if var error = container.load(NSPersistentStoreDescription(url: location)) {
+            os_log("%{public}@", log: log, type: .error, "store \(name): \(error)")
+            var opened = false
+            if error.meansUnreadableStore {
+                for suffix in ["", "-wal", "-shm"] {
+                    let file = URL(fileURLWithPath: location.path(percentEncoded: false) + suffix)
+                    let aside = file.deletingLastPathComponent().appendingPathComponent("\(name).unreadable.sqlite\(suffix)")
+                    try? FileManager.default.removeItem(at: aside)
+                    try? FileManager.default.moveItem(at: file, to: aside)
+                }
+                if let second = container.load(NSPersistentStoreDescription(url: location)) {
+                    error = second
+                    os_log("%{public}@", log: log, type: .error, "new store \(name): \(error)")
+                }
+                else {
+                    opened = true
+                }
+            }
+            if !opened {
+                let memory = NSPersistentStoreDescription()
+                memory.type = NSInMemoryStoreType
+                _ = container.load(memory)
+            }
+        }
+        if !inBackup {
+            for suffix in ["", "-wal", "-shm"] {
+                var file = URL(fileURLWithPath: location.path(percentEncoded: false) + suffix)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = true
+                try? file.setResourceValues(values)
+            }
+        }
+        return container
+    }
+    
+    private func load(_ description: NSPersistentStoreDescription) -> NSError? {
+        description.shouldInferMappingModelAutomatically = true
+        description.shouldMigrateStoreAutomatically = true
+        persistentStoreDescriptions = [description]
+        var result: NSError?
+        // synchronous: shouldAddStoreAsynchronously is false by default
+        loadPersistentStores { _, error in
+            result = error as NSError?
+        }
+        return result
+    }
+}
+
+private extension NSError {
+    var meansUnreadableStore: Bool {
+        // SQLITE_CORRUPT and SQLITE_NOTADB
+        if let code = userInfo[NSSQLiteErrorDomain] as? Int, [11, 26].contains(code) {
+            return true
+        }
+        return domain == NSCocoaErrorDomain && [
+            NSFileReadCorruptFileError,
+            NSPersistentStoreIncompatibleVersionHashError,
+            NSMigrationMissingSourceModelError,
+            NSMigrationMissingMappingModelError,
+            NSInferredMappingModelError,
+        ].contains(code)
+    }
 }

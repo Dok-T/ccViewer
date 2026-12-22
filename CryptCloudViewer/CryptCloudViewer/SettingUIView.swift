@@ -163,9 +163,13 @@ struct SettingUIView: View {
         if matchingStatus == errSecItemNotFound {
             var addDic = query
             addDic[kSecValueData as String] = _data
+            addDic[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
             itemAddStatus = SecItemAdd(addDic as CFDictionary, nil)
         } else if matchingStatus == errSecSuccess {
-            itemAddStatus = SecItemUpdate(query as CFDictionary, [kSecValueData as String: _data] as CFDictionary)
+            itemAddStatus = SecItemUpdate(query as CFDictionary, [
+                kSecValueData as String: _data,
+                kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+            ] as CFDictionary)
         } else {
             print("保存失敗: \(matchingStatus)")
             return false

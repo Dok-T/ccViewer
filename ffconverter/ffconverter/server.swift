@@ -160,12 +160,11 @@ class HTTPserver {
                     }
                 }
                 
-                guard success else {
-                    fatalError("Failed to register task with identifier: \(taskIdentifier)")
-                }
-                
-                // Submit the task request.
+                // Submit the task request. If it is refused, the server runs in a thread below.
                 do {
+                    guard success else {
+                        throw CocoaError(.featureUnsupported)
+                    }
                     try BGTaskScheduler.shared.submit(request)
                     return
                 } catch {

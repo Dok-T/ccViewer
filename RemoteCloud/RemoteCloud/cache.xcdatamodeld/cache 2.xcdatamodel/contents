@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<model type="com.apple.IDECoreDataModeler.DataModel" documentVersion="1.0" lastSavedToolsVersion="24411" systemVersion="25B78" minimumToolsVersion="Automatic" sourceLanguage="Swift" usedWithSwiftData="YES" userDefinedModelVersionIdentifier="">
+    <entity name="FileCacheItem" representedClassName="FileCacheItem" versionHashModifier="indexes" syncable="YES" codeGenerationType="class">
+        <attribute name="chunkOffset" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="chunkSize" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="filename" optional="YES" attributeType="UUID" usesScalarValueType="NO"/>
+        <attribute name="id" optional="YES" attributeType="String"/>
+        <attribute name="mdate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="orgSize" optional="YES" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <attribute name="rdate" optional="YES" attributeType="Date" usesScalarValueType="NO"/>
+        <attribute name="storage" optional="YES" attributeType="String"/>
+        <fetchIndex name="byPart">
+            <fetchIndexElement property="id" type="Binary" order="ascending"/>
+            <fetchIndexElement property="storage" type="Binary" order="ascending"/>
+            <fetchIndexElement property="chunkOffset" type="Binary" order="ascending"/>
+        </fetchIndex>
+    </entity>
+</model>

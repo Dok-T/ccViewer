@@ -165,7 +165,7 @@ struct PdfShowUIView: View {
                                         .scaleEffect(0.5)
                                 }
                             @unknown default:
-                                fatalError()
+                                Image(systemName: "text.page")
                             }
                         }
                     }

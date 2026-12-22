@@ -781,10 +781,16 @@ public class CloudFactory {
                 // 保存
                 var addDic = query
                 addDic[kSecValueData as String] = data
+                // the default (WhenUnlocked) fails while a file plays with the screen locked: a new
+                // refresh token was lost then
+                addDic[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
                 itemAddStatus = SecItemAdd(addDic as CFDictionary, nil)
             } else if matchingStatus == errSecSuccess {
                 // 更新
-                itemAddStatus = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+                itemAddStatus = SecItemUpdate(query as CFDictionary, [
+                    kSecValueData as String: data,
+                    kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+                ] as CFDictionary)
             } else {
                 print("保存失敗: \(matchingStatus)")
                 return false
@@ -1161,10 +1167,16 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
                 // 保存
                 var addDic = query
                 addDic[kSecValueData as String] = _data
+                // the default (WhenUnlocked) fails while a file plays with the screen locked: a new
+                // refresh token was lost then
+                addDic[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
                 itemAddStatus = SecItemAdd(addDic as CFDictionary, nil)
             } else if matchingStatus == errSecSuccess {
                 // 更新
-                itemAddStatus = SecItemUpdate(query as CFDictionary, [kSecValueData as String: _data] as CFDictionary)
+                itemAddStatus = SecItemUpdate(query as CFDictionary, [
+                    kSecValueData as String: _data,
+                    kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlock,
+                ] as CFDictionary)
             } else {
                 print("保存失敗: \(matchingStatus)")
                 return false

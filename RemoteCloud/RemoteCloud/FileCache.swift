@@ -93,8 +93,9 @@ public class FileCache {
                 let targetURL = try await context.perform { () -> URL? in
                     let fetchrequest = NSFetchRequest<NSFetchRequestResult>(entityName: "FileCacheItem")
                     fetchrequest.predicate = NSPredicate(format: "storage == %@ && id == %@ && chunkOffset == 0", storage, id)
-                    let items = try context.fetch(fetchrequest)
-                    guard let item = items.first as? FileCacheItem else {
+                    // parts of several sizes can start at 0: only the whole file is of use here
+                    let items = try context.fetch(fetchrequest).compactMap { $0 as? FileCacheItem }
+                    guard let item = items.first(where: { $0.orgSize == $0.chunkSize }) ?? items.first else {
                         return nil
                     }
                     
@@ -166,8 +167,9 @@ public class FileCache {
                 return try await context.perform { () -> URL? in
                     let fetchrequest = NSFetchRequest<NSFetchRequestResult>(entityName: "FileCacheItem")
                     fetchrequest.predicate = NSPredicate(format: "storage == %@ && id == %@ && chunkOffset == %lld", storage, id, offset)
-                    let items = try context.fetch(fetchrequest)
-                    guard let item = items.first as? FileCacheItem else {
+                    // parts of several sizes can start at the same place: take the one that was asked for
+                    let items = try context.fetch(fetchrequest).compactMap { $0 as? FileCacheItem }
+                    guard let item = items.first(where: { $0.chunkSize == size }) ?? items.first else {
                         return nil
                     }
                     
@@ -380,46 +382,7 @@ public class FileCache {
         }
         
         // MARK: - Core Data stack
-        public lazy var persistentContainer: NSPersistentContainer = {
-            /*
-             The persistent container for the application. This implementation
-             creates and returns a container, having loaded the store for the
-             application to it. This property is optional since there are legitimate
-             error conditions that could cause the creation of the store to fail.
-             */
-            let modelURL = Bundle(for: CloudFactory.self).url(forResource: "cache", withExtension: "momd")!
-            let mom = NSManagedObjectModel(contentsOf: modelURL)!
-
-            let container = NSPersistentContainer(name: "cache", managedObjectModel: mom)
-            let location = container.persistentStoreDescriptions.first!.url!
-            let description = NSPersistentStoreDescription(url: location)
-            description.shouldInferMappingModelAutomatically = true
-            description.shouldMigrateStoreAutomatically = true
-            container.persistentStoreDescriptions = [description]
-            
-            let semaphore = DispatchSemaphore(value: 0)
-            container.loadPersistentStores(completionHandler: { (storeDescription, error) in
-                defer {
-                    semaphore.signal()
-                }
-                if let error = error as NSError? {
-                    // Replace this implementation with code to handle the error appropriately.
-                    // fatalError() causes the application to generate a crash log and terminate. You should not use this function in a shipping application, although it may be useful during development.
-                    
-                    /*
-                     Typical reasons for an error here include:
-                     * The parent directory does not exist, cannot be created, or disallows writing.
-                     * The persistent store is not accessible, due to permissions or data protection when the device is locked.
-                     * The device is out of space.
-                     * The store could not be migrated to the current model version.
-                     Check the error message to determine what the actual problem was.
-                     */
-                    fatalError("Unresolved error \(error), \(error.userInfo)")
-                }
-            })
-            semaphore.wait()
-            return container
-        }()
+        public lazy var persistentContainer = NSPersistentContainer.opened(name: "cache", inBackup: false)
 
         public lazy var viewContext = {
             persistentContainer.newBackgroundContext()

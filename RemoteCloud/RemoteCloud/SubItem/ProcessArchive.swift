@@ -168,6 +168,19 @@ final class CancellationFlag: @unchecked Sendable {
     }
 }
 
+private func archiveEntryName(_ entry: OpaquePointer?) -> String? {
+    // nil when the name cannot be written in the character set of the C locale
+    guard let name = archive_entry_pathname(entry) ?? archive_entry_pathname_utf8(entry) else {
+        return nil
+    }
+    for encoding in [String.Encoding.utf8, .shiftJIS, .japaneseEUC] {
+        if let text = String(cString: name, encoding: encoding) {
+            return text
+        }
+    }
+    return ""
+}
+
 func processArchive(item: RemoteItem) async -> [String: (size: Int64, mdate: Date, cdata: Date)] {
     let bridge = ArchiveBridge(item: item)
     let flag = CancellationFlag()
@@ -201,18 +214,8 @@ func processArchive(item: RemoteItem) async -> [String: (size: Int64, mdate: Dat
                                 continuation.resume(returning: filelist)
                                 return
                             }
-                            guard let name = archive_entry_pathname(entry) else {
+                            guard let pathname = archiveEntryName(entry) else {
                                 continue
-                            }
-                            var pathname = ""
-                            if let utf8name = String(cString: name, encoding: .utf8) {
-                                pathname = utf8name
-                            }
-                            else if let sjisname = String(cString: name, encoding: .shiftJIS) {
-                                pathname = sjisname
-                            }
-                            else if let eucname = String(cString: name, encoding: .japaneseEUC) {
-                                pathname = eucname
                             }
                             if archive_entry_filetype(entry) & S_IFDIR > 0 {
                                 let mdate_t = Double(archive_entry_mtime(entry)) + Double(archive_entry_mtime_nsec(entry)) / 1_000_000_000.0
@@ -247,73 +250,193 @@ func processArchive(item: RemoteItem) async -> [String: (size: Int64, mdate: Dat
     }
 }
 
+/// Collects an extracted file. A small one stays in memory. A large one goes to a file which is mapped, so a
+/// small archive that expands to gigabytes does not get the app killed for its memory.
+private final class ExtractedData {
+    private static let inMemory = 16 * 1024 * 1024
+    /// stop before the device is full
+    private static let keepFree: Int64 = 200 * 1024 * 1024
+    
+    enum Failure: Error {
+        case diskFull
+    }
+    
+    private var pending = Data()
+    private var file: (url: URL, handle: FileHandle)?
+    
+    func append(_ part: UnsafeRawBufferPointer) throws {
+        pending.append(contentsOf: part)
+        if pending.count >= ExtractedData.inMemory {
+            try flush()
+        }
+    }
+    
+    private func flush() throws {
+        let folder = FileManager.default.temporaryDirectory
+        let free = try FileManager.default.attributesOfFileSystem(forPath: folder.path)[.systemFreeSize] as? NSNumber
+        guard let free, free.int64Value - Int64(pending.count) > ExtractedData.keepFree else {
+            throw Failure.diskFull
+        }
+        if file == nil {
+            let url = folder.appendingPathComponent("extract-\(UUID().uuidString)")
+            try Data().write(to: url)
+            file = (url, try FileHandle(forWritingTo: url))
+        }
+        try file?.handle.write(contentsOf: pending)
+        pending.removeAll(keepingCapacity: true)
+    }
+    
+    func finish() throws -> Data {
+        guard file != nil else {
+            return pending
+        }
+        try flush()
+        guard let file else {
+            return Data()
+        }
+        try file.handle.close()
+        // deinit removes the name at once: the mapping keeps the content until the last user is gone
+        return try Data(contentsOf: file.url, options: .alwaysMapped)
+    }
+    
+    deinit {
+        if let file {
+            try? file.handle.close()
+            try? FileManager.default.removeItem(at: file.url)
+        }
+    }
+}
+
+/// An open archive, read from the start to the end. In many formats (.tar.gz, .7z) a file can only be reached by
+/// decompressing all that is before it, so the reader stays open for the next one (the pages of a picture book).
+/// All functions block and must not run on two threads at once.
+final class ArchiveReader: @unchecked Sendable {
+    private let bridge: ArchiveBridge
+    private let archive: OpaquePointer
+    /// the files that were skipped or extracted: they are behind the read position
+    private var passed: Set<String> = []
+    
+    init?(item: RemoteItem) {
+        bridge = ArchiveBridge(item: item)
+        guard let archive = archive_read_new() else {
+            return nil
+        }
+        self.archive = archive
+        archive_read_support_format_all(archive)
+        archive_read_support_filter_all(archive)
+        archive_read_set_callback_data(archive, bridge.selfref)
+        archive_read_set_open_callback(archive, bridge.archive_open_callback)
+        archive_read_set_read_callback(archive, bridge.archive_read_callback)
+        archive_read_set_skip_callback(archive, bridge.archive_skip_callback)
+        archive_read_set_seek_callback(archive, bridge.archive_seek_callback)
+        archive_read_set_close_callback(archive, bridge.archive_close_callback)
+        guard archive_read_open1(archive) == ARCHIVE_OK else {
+            return nil
+        }
+    }
+    
+    deinit {
+        // calls the close callback, so the bridge must still be there
+        archive_read_free(archive)
+    }
+    
+    func canStillReach(_ file: String) -> Bool {
+        !passed.contains(file)
+    }
+    
+    /// nil: not found, cancelled, or an error. The reader is of no use after that.
+    func extract(_ file: String, isCancelled: () -> Bool) -> Data? {
+        var entry: OpaquePointer?
+        while ARCHIVE_WARN...ARCHIVE_OK ~= archive_read_next_header(archive, &entry) {
+            if isCancelled() {
+                return nil
+            }
+            guard let name = archiveEntryName(entry) else {
+                continue
+            }
+            passed.insert(name)
+            guard name == file else {
+                continue
+            }
+            let content = ExtractedData()
+            let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: 64 * 1024, alignment: 16)
+            defer {
+                buffer.deallocate()
+            }
+            while !isCancelled() {
+                let count = archive_read_data(archive, buffer.baseAddress, buffer.count)
+                if count == 0 {
+                    return try? content.finish()
+                }
+                guard count > 0, (try? content.append(UnsafeRawBufferPointer(rebasing: buffer[..<count]))) != nil else {
+                    return nil
+                }
+            }
+            return nil
+        }
+        return nil
+    }
+}
+
+/// Keeps the reader of the last archives for a short time
+final class ArchiveReaderPool: @unchecked Sendable {
+    static let shared = ArchiveReaderPool()
+    private static let capacity = 2
+    private static let lifetime: TimeInterval = 30
+    
+    private let lock = NSLock()
+    private var idle: [(key: String, reader: ArchiveReader, date: Date)] = []
+    
+    /// The caller owns the reader until it gives it back
+    func take(key: String, file: String) -> ArchiveReader? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard let index = idle.firstIndex(where: { $0.key == key && $0.reader.canStillReach(file) }) else {
+            return nil
+        }
+        return idle.remove(at: index).reader
+    }
+    
+    func giveBack(key: String, reader: ArchiveReader) {
+        lock.lock()
+        // freed after the unlock: closing an archive takes time
+        var dropped = idle.filter { $0.key == key }
+        idle.removeAll(where: { $0.key == key })
+        idle.append((key, reader, Date()))
+        while idle.count > ArchiveReaderPool.capacity {
+            dropped.append(idle.removeFirst())
+        }
+        lock.unlock()
+        withExtendedLifetime(dropped) {}
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + ArchiveReaderPool.lifetime + 1) {
+            self.dropOld()
+        }
+    }
+    
+    private func dropOld() {
+        lock.lock()
+        let old = idle.filter { $0.date.timeIntervalSinceNow < -ArchiveReaderPool.lifetime }
+        idle.removeAll(where: { $0.date.timeIntervalSinceNow < -ArchiveReaderPool.lifetime })
+        lock.unlock()
+        withExtendedLifetime(old) {}
+    }
+}
+
 func getDataFromArchive(item: RemoteItem, file: String) async -> Data? {
-    let bridge = ArchiveBridge(item: item)
+    let key = "\(item.storage)\n\(item.id)\n\(item.size)\n\(item.mDate?.timeIntervalSince1970 ?? 0)"
     let flag = CancellationFlag()
     return await withTaskCancellationHandler {
         return await withCheckedContinuation { continuation in
             DispatchQueue.global(qos: .userInitiated).async {
-                withExtendedLifetime(bridge) {
-                    guard let a = archive_read_new() else {
-                        continuation.resume(returning: nil)
-                        return
-                    }
-                    defer {
-                        archive_read_free(a)
-                    }
-                    archive_read_support_format_all(a)
-                    archive_read_support_filter_all(a)
-                    archive_read_set_callback_data(a, bridge.selfref)
-                    archive_read_set_open_callback(a, bridge.archive_open_callback)
-                    archive_read_set_read_callback(a, bridge.archive_read_callback)
-                    archive_read_set_skip_callback(a, bridge.archive_skip_callback)
-                    archive_read_set_seek_callback(a, bridge.archive_seek_callback)
-                    archive_read_set_close_callback(a, bridge.archive_close_callback)
-                    if archive_read_open1(a) == ARCHIVE_OK {
-                        var entry: OpaquePointer?
-                        while (ARCHIVE_WARN...ARCHIVE_OK ~= archive_read_next_header(a, &entry)) {
-                            if flag.isCancelled {
-                                continuation.resume(returning: nil)
-                                return
-                            }
-                            guard let name = archive_entry_pathname(entry) else {
-                                continue
-                            }
-                            var pathname = ""
-                            if let utf8name = String(cString: name, encoding: .utf8) {
-                                pathname = utf8name
-                            }
-                            else if let sjisname = String(cString: name, encoding: .shiftJIS) {
-                                pathname = sjisname
-                            }
-                            else if let eucname = String(cString: name, encoding: .japaneseEUC) {
-                                pathname = eucname
-                            }
-                            if file == pathname {
-                                var data = Data()
-                                var buf = [UInt8](repeating: 0, count: 16384)
-                                while true {
-                                    if flag.isCancelled {
-                                        continuation.resume(returning: nil)
-                                        return
-                                    }
-                                    let readLength = archive_read_data(a, &buf, buf.count)
-                                    if readLength == 0 {
-                                        break
-                                    }
-                                    if readLength < 0 {
-                                        continuation.resume(returning: nil)
-                                        return
-                                    }
-                                    data.append(&buf, count: readLength)
-                                }
-                                continuation.resume(returning: data)
-                                return
-                            }
-                        }
-                    }
+                guard let reader = ArchiveReaderPool.shared.take(key: key, file: file) ?? ArchiveReader(item: item) else {
                     continuation.resume(returning: nil)
+                    return
                 }
+                let data = reader.extract(file, isCancelled: { flag.isCancelled })
+                if data != nil {
+                    ArchiveReaderPool.shared.giveBack(key: key, reader: reader)
+                }
+                continuation.resume(returning: data)
             }
         }
     } onCancel: {

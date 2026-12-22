@@ -624,6 +624,28 @@ public class SlotStream: RemoteStream {
         
         func store(pos: Int64, data: Data) {
             buffer[pos] = data
+            let resumed = waiters
+            waiters = [:]
+            for waiter in resumed.values {
+                waiter.resume()
+            }
+        }
+        
+        private var waiters: [UUID: CheckedContinuation<Void, Never>] = [:]
+        
+        /// Returns when the range is there, when any other data came, or after `limit`.
+        func waitForData(pos: ClosedRange<Int64>, limit: Duration) async {
+            if dataAvailable(pos: pos) { return }
+            let id = UUID()
+            Task {
+                try? await Task.sleep(for: limit)
+                wake(id)
+            }
+            await withCheckedContinuation { waiters[id] = $0 }
+        }
+        
+        private func wake(_ id: UUID) {
+            waiters.removeValue(forKey: id)?.resume()
         }
         
         func dataAvailable(pos: ClosedRange<Int64>) -> Bool {
@@ -637,7 +659,7 @@ public class SlotStream: RemoteStream {
             }
             if buffer.count > SlotStream.slotcount {
                 let del = buffer.keys.sorted().filter({ $0 > SlotStream.bufSize*4 }).filter({ $0 < size - SlotStream.bufSize*5 })
-                let target = del.map({ ($0, max(read_start - SlotStream.bufSize - $0, $0 - read_end + SlotStream.bufSize*SlotStream.slotadvance)) }).sorted(by: { $0.1 > $1.1 })
+                let target = del.map({ ($0, max(read_start - SlotStream.bufSize - $0, $0 - read_end - SlotStream.bufSize*SlotStream.slotadvance)) }).sorted(by: { $0.1 > $1.1 })
                 for (d, dist) in target {
                     if dist < 0 {
                         break
@@ -665,6 +687,15 @@ public class SlotStream: RemoteStream {
         func done(_ pos: Int64) {
             waitlist.removeAll(where: { $0 == pos })
         }
+        
+        private var lastRead: Int64 = -1
+        
+        /// true once when the reader goes to another slot
+        func moved(to slot: Int64) -> Bool {
+            guard slot != lastRead else { return false }
+            lastRead = slot
+            return true
+        }
     }
     
     override init(size: Int64) async {
@@ -678,6 +709,7 @@ public class SlotStream: RemoteStream {
         let len1 = (position + Int64(length) < size) ? Int64(length) : size - position
         let read_start = position
         let read_end = position + len1 - 1
+        guard read_start <= read_end else { return }
         for p in read_start/SlotStream.bufSize...read_end/SlotStream.bufSize+SlotStream.slotadvance {
             Task {
                 await fillBuffer(slot: p)
@@ -721,18 +753,20 @@ public class SlotStream: RemoteStream {
     }
     
     func fillBuffer(slot: Int64) async {
-        if slot >= 0 && slot * SlotStream.bufSize < size {
-            let slot2 = min(slot+readAhead, size / SlotStream.bufSize)
-            for i in slot...slot2 {
-                let pos1 = i * SlotStream.bufSize
-                let pos2 = min(size-1, (i+1) * SlotStream.bufSize - 1)
-                if isLive, pos1 >= 0, pos1 < size, await !buffer.dataAvailable(pos: pos1...pos2) {
-                    guard await waitlist.add(pos1) else {
-                        continue
-                    }
-                    await subFillBuffer(pos: pos1...pos2)
-                    await waitlist.done(pos1)
-                }
+        let pos1 = slot * SlotStream.bufSize
+        guard isLive, slot >= 0, pos1 < size else { return }
+        let pos2 = min(size-1, pos1 + SlotStream.bufSize - 1)
+        guard await !buffer.dataAvailable(pos: pos1...pos2), await waitlist.add(pos1) else { return }
+        await subFillBuffer(pos: pos1...pos2)
+        await waitlist.done(pos1)
+    }
+    
+    /// Loads the slots after the one that is read, side by side, before the reader gets there.
+    func fillAhead(slot: Int64) async {
+        guard readAhead > 0, await waitlist.moved(to: slot) else { return }
+        for i in 1...readAhead {
+            Task.detached(priority: .medium) {
+                await self.fillBuffer(slot: slot + i)
             }
         }
     }
@@ -748,8 +782,9 @@ public class SlotStream: RemoteStream {
         let read_start = position
         let read_end = position + len1 - 1
         let start = Date()
+        await fillAhead(slot: read_end/SlotStream.bufSize)
         while !error && isLive {
-            var done = true
+            var missing: ClosedRange<Int64>?
             do {
                 for p in read_start/SlotStream.bufSize...(read_end/SlotStream.bufSize) {
                     let pos1 = p * SlotStream.bufSize
@@ -759,13 +794,14 @@ public class SlotStream: RemoteStream {
                         Task.detached(priority: .high) {
                             await self.fillBuffer(slot: p)
                         }
+                        missing = pos1...pos2
                     }
-                    done = done && slotdone
                 }
-                if done {
+                guard let missing else {
                     break
                 }
-                try await Task.sleep(for: .milliseconds(100))
+                try Task.checkCancellation()
+                await buffer.waitForData(pos: missing, limit: .milliseconds(100))
                 // Give up when the data does not come for 40 s: a 1 MiB slot at about 32 KB/s (enough for music),
                 // sharing the line with the slots read ahead. A dead line fails earlier, in the network layer.
                 if start.timeIntervalSinceNow < min(-40, Double(length) * -1e-4) {
