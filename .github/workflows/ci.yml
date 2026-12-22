@@ -47,3 +47,16 @@ jobs:
         with:
           persist-credentials: false
       - run: .github/scripts/parse-swift.sh
+
+  tests:
+    name: Encrypted formats
+    runs-on: ubuntu-24.04
+    container: swift:6.2
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: apt-get update -qq && apt-get install -y -qq libssl-dev
+      - run: tests/run-crypto-formats.sh
+      - run: tests/run-location-names.sh

@@ -25,6 +25,8 @@
 		3CA2C952223495E700481DB5 /* GoogleDriveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA2C950223495E600481DB5 /* GoogleDriveStorage.swift */; };
 		3CA2C95B2234E6F600481DB5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3CA2C95A2234E6F600481DB5 /* Assets.xcassets */; };
 		3CA2C96022355A0300481DB5 /* RemoteItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CA2C95F22355A0300481DB5 /* RemoteItem.swift */; };
+		BE7A10012F0A000100C0DE01 /* RcloneCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7A10022F0A000100C0DE01 /* RcloneCrypto.swift */; };
+		BE7A10032F0A000100C0DE01 /* CryptomatorCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7A10042F0A000100C0DE01 /* CryptomatorCrypto.swift */; };
 		3CF14614223B29360025081A /* CryptRclone.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CF14613223B29360025081A /* CryptRclone.swift */; };
 		3F3ABABB2272C707002A8D16 /* Secret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F3ABABA2272C707002A8D16 /* Secret.swift */; };
 		3F3ABABD2273119D002A8D16 /* pCloudStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F3ABABC2273119D002A8D16 /* pCloudStorage.swift */; };
@@ -50,6 +52,7 @@
 		BEEE31342EDB5A1F00760308 /* FilenStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEE31332EDB5A1F00760308 /* FilenStorage.swift */; };
 		BEEF7BFC2ECA735C000F6F3E /* cache.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = BEEF7BFA2ECA735C000F6F3E /* cache.xcdatamodeld */; };
 		BEEF7BFF2ECA74B5000F6F3E /* playmark.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = BEEF7BFD2ECA74B5000F6F3E /* playmark.xcdatamodeld */; };
+		BE7A10052F0A000100C0DE01 /* LocationNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7A10062F0A000100C0DE01 /* LocationNames.swift */; };
 		BEEF7C012ECA7544000F6F3E /* PlayMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEF7C002ECA7544000F6F3E /* PlayMark.swift */; };
 		BEEF7C042ECA7670000F6F3E /* remote.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = BEEF7C022ECA7670000F6F3E /* remote.xcdatamodeld */; };
 /* End PBXBuildFile section */
@@ -75,6 +78,8 @@
 		3CA2C950223495E600481DB5 /* GoogleDriveStorage.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GoogleDriveStorage.swift; sourceTree = "<group>"; };
 		3CA2C95A2234E6F600481DB5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3CA2C95F22355A0300481DB5 /* RemoteItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteItem.swift; sourceTree = "<group>"; };
+		BE7A10022F0A000100C0DE01 /* RcloneCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RcloneCrypto.swift; sourceTree = "<group>"; };
+		BE7A10042F0A000100C0DE01 /* CryptomatorCrypto.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptomatorCrypto.swift; sourceTree = "<group>"; };
 		3CF14613223B29360025081A /* CryptRclone.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptRclone.swift; sourceTree = "<group>"; };
 		3F3ABABA2272C707002A8D16 /* Secret.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secret.swift; sourceTree = "<group>"; };
 		3F3ABABC2273119D002A8D16 /* pCloudStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = pCloudStorage.swift; sourceTree = "<group>"; };
@@ -100,6 +105,7 @@
 		BEEF7BFE2ECA74B5000F6F3E /* playmark.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = playmark.xcdatamodel; sourceTree = "<group>"; };
 		BEEF7BFE2ECA74B5000F6F40 /* playmark 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "playmark 2.xcdatamodel"; sourceTree = "<group>"; };
 		BEEF7BFE2ECA74B5000F6F41 /* playmark 3.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "playmark 3.xcdatamodel"; sourceTree = "<group>"; };
+		BE7A10062F0A000100C0DE01 /* LocationNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNames.swift; sourceTree = "<group>"; };
 		BEEF7C002ECA7544000F6F3E /* PlayMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayMark.swift; sourceTree = "<group>"; };
 		BEEF7C032ECA7670000F6F3E /* remote.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = remote.xcdatamodel; sourceTree = "<group>"; };
 		BEEF7C032ECA7670000F6F40 /* remote 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "remote 2.xcdatamodel"; sourceTree = "<group>"; };
@@ -161,6 +167,7 @@
 				BE2D51A03129000100D51A03 /* LoopbackRedirectServer.swift */,
 				3CA2C9312234952800481DB5 /* RemoteCloud.h */,
 				3CA2C95F22355A0300481DB5 /* RemoteItem.swift */,
+				BE7A10062F0A000100C0DE01 /* LocationNames.swift */,
 				BEEF7C002ECA7544000F6F3E /* PlayMark.swift */,
 				3CA2C94F223495E600481DB5 /* RemoteStorage.swift */,
 				A10100000000000000000002 /* LocationPreferences.swift */,
@@ -183,6 +190,8 @@
 				3C0654A022384BED003BD932 /* CryptCarotDAV.swift */,
 				BE2E4C4530095461005E17A2 /* CryptGocryptfs.swift */,
 				3F987DEB2277608A0020A796 /* Cryptomator.swift */,
+				BE7A10022F0A000100C0DE01 /* RcloneCrypto.swift */,
+				BE7A10042F0A000100C0DE01 /* CryptomatorCrypto.swift */,
 				3CF14613223B29360025081A /* CryptRclone.swift */,
 				BEEE31332EDB5A1F00760308 /* FilenStorage.swift */,
 				3C14C453225DBB1A0044E4A7 /* LocalStorage.swift */,
@@ -299,6 +308,8 @@
 				3F987DEC2277608A0020A796 /* Cryptomator.swift in Sources */,
 				3F3ABABB2272C707002A8D16 /* Secret.swift in Sources */,
 				BE186E512E99FAF5002F6CC8 /* SambaStorage.swift in Sources */,
+				BE7A10012F0A000100C0DE01 /* RcloneCrypto.swift in Sources */,
+				BE7A10032F0A000100C0DE01 /* CryptomatorCrypto.swift in Sources */,
 				3CF14614223B29360025081A /* CryptRclone.swift in Sources */,
 				BE189B3B3021C2F400CA48CD /* SftpStorage.swift in Sources */,
 				BE2D51A03129000100D51A02 /* DrimeStorage.swift in Sources */,
@@ -312,6 +323,7 @@
 				A10100000000000000000005 /* LocationNameValidation.swift in Sources */,
 				A10100000000000000000007 /* EncryptedFolderConfig.swift in Sources */,
 				3C14C452225CE19E0044E4A7 /* CueSheet.swift in Sources */,
+				BE7A10052F0A000100C0DE01 /* LocationNames.swift in Sources */,
 				BEEF7C012ECA7544000F6F3E /* PlayMark.swift in Sources */,
 				3FE215882394F39300CD2A19 /* FilesStorage.swift in Sources */,
 				3C0654A122384BED003BD932 /* CryptCarotDAV.swift in Sources */,

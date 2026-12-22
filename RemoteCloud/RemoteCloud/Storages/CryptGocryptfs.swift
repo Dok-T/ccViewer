@@ -328,7 +328,11 @@ public class CryptGocryptfs: ChildStorage {
     }
     
     private func decryptFileName(cipherData: Data, diriv: [UInt8]) -> String? {
-        decryptFileName(cipherString: String(data: cipherData, encoding: .utf8)!, diriv: diriv)
+        // a .name file of the server can hold anything
+        guard let cipherString = String(data: cipherData, encoding: .utf8) else {
+            return nil
+        }
+        return decryptFileName(cipherString: cipherString, diriv: diriv)
     }
 
     private func decryptFileName(cipherString: String, diriv: [UInt8]) -> String? {

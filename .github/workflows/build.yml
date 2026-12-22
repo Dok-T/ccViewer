@@ -25,6 +25,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # the same tests run on Linux in ci.yml, there without Apple's libraries
+      - name: Encrypted formats and database updates
+        run: |
+          tests/run-crypto-formats.sh
+          tests/run-core-data-migration.sh
+
       - name: Cache key of the native libraries
         id: key
         run: |
