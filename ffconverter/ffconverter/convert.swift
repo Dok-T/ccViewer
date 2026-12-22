@@ -9,6 +9,12 @@
 import Foundation
 import RemoteCloud
 
+#if !DEBUG
+/// The lines written with print() are for development: anyone who connects the device to a computer can read the log.
+func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+}
+#endif
+
 final class FrameworkResource {
     static func getImage(name: String) -> UIImage? {
         return UIImage(named: name, in: Bundle(for: self), compatibleWith: nil)

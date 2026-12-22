@@ -270,10 +270,6 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
         let file = item["file"] as? [String: Any]
         let size = item["size"] as? Int64 ?? 0
         
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions.insert(.withFractionalSeconds)
-        let formatter2 = ISO8601DateFormatter()
-        
         let targetItem: RemoteData
         if let existing = existingItem {
             targetItem = existing
@@ -297,10 +293,10 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
         }
         
         if let ct = ctime {
-            targetItem.cdate = formatter.date(from: ct) ?? formatter2.date(from: ct)
+            targetItem.cdate = DateText.date(iso8601: ct)
         }
         if let mt = mtime {
-            targetItem.mdate = formatter.date(from: mt) ?? formatter2.date(from: mt)
+            targetItem.mdate = DateText.date(iso8601: mt)
         }
         
         targetItem.folder = (folder != nil && file == nil)

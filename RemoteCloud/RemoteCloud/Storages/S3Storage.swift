@@ -1260,13 +1260,8 @@ extension S3Storage {
         }
         
         let now = Date()
-        let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = TimeZone(identifier: "UTC")
-        dateFormatter.dateFormat = "yyyyMMdd"
-        let dateString = dateFormatter.string(from: now)
-        
-        dateFormatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
-        let amzDateString = dateFormatter.string(from: now)
+        let amzDateString = DateText.amazon.string(from: now)
+        let dateString = String(amzDateString.prefix(8))
         
         let payloadHash: String
         if let body = body, !body.isEmpty {
@@ -1371,13 +1366,8 @@ extension S3Storage {
         }
         
         let now = Date()
-        let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = TimeZone(identifier: "UTC")
-        dateFormatter.dateFormat = "yyyyMMdd"
-        let dateString = dateFormatter.string(from: now)
-        
-        dateFormatter.dateFormat = "yyyyMMdd'T'HHmmss'Z'"
-        let amzDateString = dateFormatter.string(from: now)
+        let amzDateString = DateText.amazon.string(from: now)
+        let dateString = String(amzDateString.prefix(8))
         
         let payloadHash: String
         if let body = body, !body.isEmpty {
@@ -1604,11 +1594,7 @@ class S3ListParser: NSObject, XMLParserDelegate {
                 currentItem?["size"] = Int(value) ?? 0
             case "LastModified":
                 // AWS writes fractional seconds ("2024-01-01T00:00:00.000Z"); some compatible servers do not
-                let formatter = ISO8601DateFormatter()
-                formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-                let plain = ISO8601DateFormatter()
-                plain.formatOptions = [.withInternetDateTime]
-                if let date = formatter.date(from: value) ?? plain.date(from: value) {
+                if let date = DateText.date(iso8601: value) {
                     currentItem?["lastModified"] = Int(date.timeIntervalSince1970 * 1000)
                 }
             default:

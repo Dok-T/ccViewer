@@ -55,6 +55,13 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 }
 
+#if !DEBUG
+/// The lines written with print() are for development: they hold answers of the services, names of files and
+/// links to them, and anyone who connects the device to a computer can read the log.
+nonisolated func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+}
+#endif
+
 @main
 struct CryptCloudViewerApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate

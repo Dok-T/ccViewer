@@ -142,6 +142,16 @@ struct TextViewUIView: View {
         .navigationTitle(filename.isEmpty ? "Text Viewer" : filename)
         .toolbar {
             ToolbarItem() {
+                Button {
+                    Task {
+                        await FileSharing.share(storage: storage, fileIds: [fileid])
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(Text("Share"))
+            }
+            ToolbarItem() {
                 Menu("Encode", systemImage: "character") {
                     Button("Auto detect") { reloadText(with: nil) }
                     Divider()

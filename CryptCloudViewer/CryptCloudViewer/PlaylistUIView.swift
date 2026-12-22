@@ -66,19 +66,6 @@ struct PlaylistUIView: View {
     @State var isLoopPlay = false
     @State var isShufflePlay = false
 
-    let formatString = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)!
-    var f: DateFormatter {
-        let f = DateFormatter()
-        f.dateFormat = formatString + " HH:mm:ss"
-        return f
-    }
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-
     func reload() async {
         let playitems = await CloudFactory.shared.data.getPlaylist(playlistName: playlistName)
         var newItems: [String: RemoteDataDTO] = [:]
@@ -258,7 +245,7 @@ struct PlaylistUIView: View {
                         ForEach(searchedIds, id: \.self) { id in
                             VStack(alignment: .leading) {
                                 if let item = items[id] {
-                                    ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                    ItemRowView(item: item)
                                 }
                             }
                             .draggable(PlayItem(items[id]!)) {

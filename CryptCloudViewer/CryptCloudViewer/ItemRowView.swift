@@ -19,12 +19,23 @@ extension ItemKind {
 
 struct ItemRowView: View {
     let item: RemoteDataDTO
-    let dateFormatter: DateFormatter
-    let byteFormatter: ByteCountFormatter
+
+    // one for all rows: making a formatter is slow
+    private static let dateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)! + " HH:mm:ss"
+        return formatter
+    }()
+    private static let byteFormatter = {
+        let formatter = ByteCountFormatter()
+        formatter.allowedUnits = [.useAll]
+        formatter.countStyle = .file
+        return formatter
+    }()
 
     var body: some View {
         let kind = ItemKind.classify(isFolder: item.folder, hasSubitems: item.hasSubitems, ext: item.ext, name: item.name)
-        let subtitle = ItemSubtitle.format(isFolder: item.folder, mdate: item.mdate, size: item.size, subinfo: item.subinfo, dateFormatter: dateFormatter, byteFormatter: byteFormatter)
+        let subtitle = ItemSubtitle.format(isFolder: item.folder, mdate: item.mdate, size: item.size, subinfo: item.subinfo, dateFormatter: Self.dateFormatter, byteFormatter: Self.byteFormatter)
         HStack(spacing: 12) {
             Image(systemName: kind.symbolName)
                 .font(.title3)

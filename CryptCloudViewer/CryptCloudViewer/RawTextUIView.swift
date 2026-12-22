@@ -384,6 +384,16 @@ struct RawTextUIView: View {
         }
         .toolbar {
             ToolbarItem() {
+                Button {
+                    Task {
+                        await FileSharing.share(storage: storage, fileIds: [fileid])
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel(Text("Share"))
+            }
+            ToolbarItem() {
                 NavigationLink(value: HomePath.txtopen(storage: storage, fileid: fileid)) {
                     Image(systemName: "text.document")
                 }

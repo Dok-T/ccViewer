@@ -214,8 +214,6 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
     }
 
     func storeItem(item: [String: Any], existingItem: RemoteData? = nil, parentFileId: String? = nil, context: NSManagedObjectContext) {
-        let formatter = ISO8601DateFormatter()
-        
         guard let id = item["id"] as? String,
               id != parentFileId,
               let name = item["name"] as? String,
@@ -250,8 +248,8 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
         if comp.count >= 1 {
             targetItem.ext = comp.last!.lowercased()
         }
-        targetItem.cdate = formatter.date(from: ctime ?? "")
-        targetItem.mdate = formatter.date(from: mtime ?? "")
+        targetItem.cdate = DateText.iso8601.date(from: ctime ?? "")
+        targetItem.mdate = DateText.iso8601.date(from: mtime ?? "")
         targetItem.folder = tag == "folder"
         targetItem.size = size
         targetItem.hashstr = hashstr

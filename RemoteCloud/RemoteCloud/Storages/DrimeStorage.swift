@@ -366,13 +366,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
     /// "2024-01-14T08:20:00.000000Z"
     static func parseDate(_ value: Any?) -> Date? {
         guard let str = value as? String else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        if let date = formatter.date(from: str) {
-            return date
-        }
-        formatter.formatOptions = [.withInternetDateTime]
-        return formatter.date(from: str.replacingOccurrences(of: "\\.\\d+", with: "", options: .regularExpression))
+        return DateText.date(iso8601: str) ?? DateText.iso8601.date(from: str.replacingOccurrences(of: "\\.\\d+", with: "", options: .regularExpression))
     }
 
     // MARK: - list

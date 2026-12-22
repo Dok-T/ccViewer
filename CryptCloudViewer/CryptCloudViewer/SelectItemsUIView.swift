@@ -28,19 +28,6 @@ struct SelectItemsUIView: View {
     @State var isLoading = false
     @State private var currentPath: String?
 
-    let formatString = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)!
-    var f: DateFormatter {
-        let f = DateFormatter()
-        f.dateFormat = formatString + " HH:mm:ss"
-        return f
-    }
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-
     func doSort() {
         switch sortOrder {
         case 0:
@@ -149,12 +136,12 @@ struct SelectItemsUIView: View {
                     ForEach(searchedItems, id: \.self) { item in
                         if item.folder {
                             NavigationLink(value: HomePath.select(storage: storage, fileid: item.id ?? "")) {
-                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                ItemRowView(item: item)
                             }
                             .listRowBackground(Color("FolderColor"))
                         }
                         else {
-                            ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                            ItemRowView(item: item)
                         }
                     }
                 }

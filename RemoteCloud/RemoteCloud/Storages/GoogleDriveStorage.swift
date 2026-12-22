@@ -383,9 +383,6 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
     }
 
     func storeItem(item: [String: Any], existingItem: RemoteData? = nil, parentFileId: String? = nil, parentPath: String? = nil, teamID: String? = nil, context: NSManagedObjectContext) {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions.insert(.withFractionalSeconds)
-        
         guard let id = item["id"] as? String,
               let name = item["name"] as? String,
               let ctime = item["createdTime"] as? String,
@@ -436,8 +433,8 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
         if comp.count >= 1 {
             targetItem.ext = comp.last!.lowercased()
         }
-        targetItem.cdate = formatter.date(from: ctime)
-        targetItem.mdate = formatter.date(from: mtime)
+        targetItem.cdate = DateText.date(iso8601: ctime)
+        targetItem.mdate = DateText.date(iso8601: mtime)
         targetItem.folder = mimeType == "application/vnd.google-apps.folder"
         targetItem.size = size
         targetItem.hashstr = hashstr
@@ -1102,9 +1099,7 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
             targetObjectID = (try? viewContext.fetch(fetchRequest))?.first?.objectID
         }
         
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions.insert(.withFractionalSeconds)
-        let json: [String: Any] = ["modifiedTime": formatter.string(from: newdate)]
+        let json: [String: Any] = ["modifiedTime": DateText.iso8601Fraction.string(from: newdate)]
         return await updateFile(fileId: fileId, metadata: json, objectID: targetObjectID)
     }
     

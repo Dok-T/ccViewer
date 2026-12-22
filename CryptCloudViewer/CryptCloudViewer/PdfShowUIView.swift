@@ -71,12 +71,12 @@ struct PdfShowUIView: View {
             }
         }
     }
-    var formatter2: ByteCountFormatter {
+    let formatter2 = {
         let formatter2 = ByteCountFormatter()
         formatter2.allowedUnits = [.useAll]
         formatter2.countStyle = .file
         return formatter2
-    }
+    }()
 
     func find(text: String) {
         let selections = model.pdfView?.document?.findString(text, withOptions: .caseInsensitive)
@@ -116,6 +116,16 @@ struct PdfShowUIView: View {
                                 Image(systemName: "arrowtriangle.forward.fill")
                             }
                         }
+                    }
+                    ToolbarItem(placement: .automatic) {
+                        Button {
+                            if let data = document.dataRepresentation() {
+                                FileSharing.share(data: data, name: title)
+                            }
+                        } label: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(Text("Share"))
                     }
                     ToolbarItem(placement: .automatic) {
                         Button {

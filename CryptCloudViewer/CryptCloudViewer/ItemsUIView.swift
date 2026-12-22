@@ -180,19 +180,6 @@ struct ItemsUIView: View {
     // pull to refresh in progress: cancelled when this folder is left
     @State var refreshTask: Task<Void, Never>?
 
-    let formatString = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)!
-    var f: DateFormatter {
-        let f = DateFormatter()
-        f.dateFormat = formatString + " HH:mm:ss"
-        return f
-    }
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-
     func doSort() {
         switch sortOrder {
         case 0:
@@ -289,6 +276,12 @@ struct ItemsUIView: View {
         }
     }
 
+    func shareFile(_ item: RemoteDataDTO) {
+        Task {
+            await FileSharing.share(storage: storage, fileIds: [item.id ?? ""])
+        }
+    }
+
     func toggleMark(_ item: RemoteDataDTO) {
         Task {
             isLoading = true
@@ -320,6 +313,33 @@ struct ItemsUIView: View {
         }
     }
 
+    /// what a long press on a file offers
+    @ViewBuilder
+    func fileMenu(_ item: RemoteDataDTO) -> some View {
+        Button {
+            env.path.append(HomePath.rawopen(storage: storage, fileid: item.id ?? ""))
+        } label: {
+            Label("Open as raw data", systemImage: "doc.text.magnifyingglass")
+        }
+        Button {
+            shareFile(item)
+        } label: {
+            Label("Share", systemImage: "square.and.arrow.up")
+        }
+        if !item.hasSubitems, UserDefaults.standard.bool(forKey: "savePlaypos") {
+            Button {
+                toggleMark(item)
+            } label: {
+                if itemMark[item.id ?? ""] != nil {
+                    Label("Unmark", systemImage: "eraser")
+                }
+                else {
+                    Label("Mark", systemImage: "checkmark.circle")
+                }
+            }
+        }
+    }
+
     /// the items as tiles with thumbnails (instead of the list)
     var gridView: some View {
         ScrollView {
@@ -344,26 +364,10 @@ struct ItemsUIView: View {
                             }
                             .contextMenu {
                                 if !item.folder {
-                                    // the list uses a long press and a swipe for these
-                                    Button {
-                                        env.path.append(HomePath.rawopen(storage: storage, fileid: item.id ?? ""))
-                                    } label: {
-                                        Label("Open as raw data", systemImage: "doc.text.magnifyingglass")
-                                    }
-                                    if !item.hasSubitems, UserDefaults.standard.bool(forKey: "savePlaypos") {
-                                        Button {
-                                            toggleMark(item)
-                                        } label: {
-                                            if itemMark[item.id ?? ""] != nil {
-                                                Label("Unmark", systemImage: "eraser")
-                                            }
-                                            else {
-                                                Label("Mark", systemImage: "checkmark.circle")
-                                            }
-                                        }
-                                    }
+                                    fileMenu(item)
                                 }
                             }
+                            .draggableFile(item)
                     }
                 }
             }
@@ -394,37 +398,49 @@ struct ItemsUIView: View {
                                     if item.id != nil {
                                         if item.folder {
                                             NavigationLink(value: HomePath.items(storage: storage, fileid: item.id ?? "")) {
-                                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                                ItemRowView(item: item)
                                             }
                                             .listRowBackground(Color("FolderColor"))
                                         }
                                         else if item.hasSubitems {
                                             HStack {
-                                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                                ItemRowView(item: item)
                                                 Spacer()
                                             }
                                             .contentShape(Rectangle())
                                             .onTapGesture {
                                                 env.path.append(HomePath.items(storage: storage, fileid: item.id ?? ""))
                                             }
-                                            .onLongPressGesture(minimumDuration: 1.0) {
+                                            .modifier(FileRowActions(item: item, openRaw: {
                                                 env.path.append(HomePath.rawopen(storage: storage, fileid: item.id ?? ""))
-                                            }
+                                            }, menu: {
+                                                fileMenu(item)
+                                            }))
                                             .listRowBackground(Color("CueColor"))
                                         }
                                         else {
                                             HStack {
-                                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                                ItemRowView(item: item)
                                                 Spacer()
                                             }
                                             .contentShape(Rectangle())
                                             .onTapGesture {
                                                 openFile(item)
                                             }
-                                            .onLongPressGesture(minimumDuration: 1.0) {
+                                            .modifier(FileRowActions(item: item, openRaw: {
                                                 env.path.append(HomePath.rawopen(storage: storage, fileid: item.id ?? ""))
-                                            }
+                                            }, menu: {
+                                                fileMenu(item)
+                                            }))
                                             .listRowBackground(itemMark[item.id ?? ""] != nil ? backgroundColor(item) : nil)
+                                            .swipeActions(edge: .leading) {
+                                                Button {
+                                                    shareFile(item)
+                                                } label: {
+                                                    Label("Share", systemImage: "square.and.arrow.up")
+                                                }
+                                                .tint(.blue)
+                                            }
                                             .swipeActions {
                                                 if UserDefaults.standard.bool(forKey: "savePlaypos") {
                                                     Button {

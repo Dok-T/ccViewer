@@ -13,6 +13,45 @@ import SwiftUI
 import AuthenticationServices
 import Combine
 
+#if !DEBUG
+/// The lines written with print() are for development: they hold answers of the services, names of files and
+/// links to them, and anyone who connects the device to a computer can read the log.
+func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+}
+#endif
+
+/// Dates as the services write them. Making a formatter is slow, and a listing reads two dates for each file.
+/// These formatters are not changed after they are made, so all threads can use them.
+enum DateText {
+    static let iso8601 = ISO8601DateFormatter()
+    static let iso8601Fraction = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
+    /// as in the headers of HTTP
+    static let http = fixed("EEE, dd MMM yyyy HH:mm:ss zzz")
+    /// for the signature of S3
+    static let amazon = fixed("yyyyMMdd'T'HHmmss'Z'")
+    
+    /// The locale matters: with the one of the device, a Japanese or Buddhist calendar gives another year
+    private static func fixed(_ format: String) -> DateFormatter {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = format
+        return formatter
+    }
+    
+    static func date(iso8601 text: String) -> Date? {
+        iso8601Fraction.date(from: text) ?? iso8601.date(from: text)
+    }
+    
+    static func date(http text: String) -> Date? {
+        http.date(from: text)
+    }
+}
+
 func DummyView() -> some View {
     Color.clear
 }

@@ -407,11 +407,6 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         let size = Int64(prop["getcontentlength"] ?? "0")
         let folder = prop["resourcetype"] == "collection"
         
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-        let formatter2 = ISO8601DateFormatter()
-        
         let targetItem: RemoteData
         if let existing = existingItem {
             targetItem = existing
@@ -437,8 +432,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
             targetItem.ext = ""
         }
         
-        targetItem.cdate = formatter.date(from: ctime ?? "") ?? formatter2.date(from: ctime ?? "")
-        targetItem.mdate = formatter.date(from: mtime ?? "") ?? formatter2.date(from: mtime ?? "")
+        targetItem.cdate = DateText.date(http: ctime ?? "") ?? DateText.date(iso8601: ctime ?? "")
+        targetItem.mdate = DateText.date(http: mtime ?? "") ?? DateText.date(iso8601: mtime ?? "")
         targetItem.folder = folder
         targetItem.size = size ?? 0
         
@@ -1273,11 +1268,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 let result = DAVcollectionParser.parse(data: data)
                 guard let result = result else { throw RetryError.Retry }
                 
-                let formatter = DateFormatter()
-                formatter.locale = Locale(identifier: "en_US_POSIX")
-                formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-                formatter.timeZone = TimeZone(identifier: "GMT")
-                let formatter2 = ISO8601DateFormatter()
+                let formatter = DateText.http
+                let formatter2 = DateText.iso8601
                 
                 var reqStr2: String?
                 if let item = result.first, let propstat = item["propstat"] as? [String: Any], let prop = propstat["prop"] as? [String: String] {

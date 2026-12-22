@@ -17,6 +17,12 @@ import Combine
 import AVKit
 import Accelerate
 
+#if !DEBUG
+/// The lines written with print() are for development: anyone who connects the device to a computer can read the log.
+func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
+}
+#endif
+
 public class AudioSessionManager {
     public static let shared = AudioSessionManager()
     private var isObserving = false

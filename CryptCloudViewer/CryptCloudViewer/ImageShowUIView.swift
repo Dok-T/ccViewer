@@ -9,43 +9,286 @@ import SwiftUI
 import RemoteCloud
 internal import UniformTypeIdentifiers
 
+/// The pictures of a folder, one shown at a time. Only the neighbours of the shown one are loaded, and only
+/// they stay in memory: a folder can hold thousands.
+@MainActor @Observable
+final class ImagePager {
+    struct Page {
+        let data: Data
+        let image: UIImage
+    }
+    
+    private static let window = 2
+    
+    private(set) var page: Page?
+    /// goes up with each new picture
+    private(set) var shown = 0
+    private(set) var index = 0
+    private(set) var isLoading = false
+    private(set) var progress = ""
+    private var files: [(id: String, name: String)] = []
+    /// not a picture after all, or its load failed: paging goes past it
+    private var unreadable: Set<Int> = []
+    /// the page that the user asked for, while it loads
+    private var wanted: Int?
+    @ObservationIgnored private var storage = ""
+    @ObservationIgnored private var pages: [Int: Page] = [:]
+    @ObservationIgnored private var loads: [Int: Task<Page?, Never>] = [:]
+    
+    var count: Int { files.count }
+    var name: String { files.indices.contains(index) ? files[index].name : "" }
+    
+    func start(storage: String, fileid: String) async {
+        guard page == nil, !isLoading else { return }
+        self.storage = storage
+        isLoading = true
+        defer {
+            isLoading = false
+        }
+        guard let item = await CloudFactory.shared.data.getData(storage: storage, fileId: fileid)?.getItem() else { return }
+        files = [(item.id, item.name)]
+        let total = item.size
+        let first = await ImagePager.load(storage: storage, id: fileid) { done in
+            let done = Int64(done).formatted(.byteCount(style: .file))
+            self.progress = total > 0 ? "\(done) / \(total.formatted(.byteCount(style: .file)))" : done
+        }
+        guard let first else { return }
+        show(0, first)
+        
+        let all = await CloudFactory.shared.data.listData(storage: item.storage, parentID: item.parent).filter({ other in
+            !other.folder && UTType(filenameExtension: other.ext ?? "")?.conforms(to: .image) == true
+        }).sorted(by: { ($0.name ?? "").localizedStandardCompare($1.name ?? "") == .orderedAscending })
+        guard let position = all.firstIndex(where: { $0.id == item.id }), !Task.isCancelled else { return }
+        files = all.map { ($0.id ?? "", $0.name ?? "") }
+        index = position
+        pages = [position: first]
+        preload()
+    }
+    
+    func stop() {
+        for load in loads.values {
+            load.cancel()
+        }
+        loads = [:]
+    }
+    
+    func canGo(_ step: Int) -> Bool {
+        next(from: wanted ?? index, step: step) != nil
+    }
+    
+    private func next(from start: Int, step: Int) -> Int? {
+        var target = start + step
+        while files.indices.contains(target) {
+            if !unreadable.contains(target) {
+                return target
+            }
+            target += step
+        }
+        return nil
+    }
+    
+    /// step: 1 or -1
+    func go(_ step: Int) {
+        guard let target = next(from: wanted ?? index, step: step) else { return }
+        if let ready = pages[target] {
+            show(target, ready)
+            return
+        }
+        wanted = target
+        isLoading = true
+        progress = ""
+        let load = load(target)
+        Task {
+            let loaded = await load.value
+            guard wanted == target else { return }
+            if let loaded {
+                show(target, loaded)
+                return
+            }
+            unreadable.insert(target)
+            if next(from: target, step: step) != nil {
+                go(step)
+            }
+            else {
+                wanted = nil
+                isLoading = false
+            }
+        }
+    }
+    
+    private func show(_ target: Int, _ page: Page) {
+        index = target
+        wanted = nil
+        isLoading = false
+        progress = ""
+        self.page = page
+        shown += 1
+        pages[target] = page
+        pages = pages.filter { abs($0.key - target) <= ImagePager.window }
+        for (other, load) in loads where abs(other - target) > ImagePager.window {
+            load.cancel()
+            loads[other] = nil
+        }
+        preload()
+    }
+    
+    private func preload() {
+        for near in [index + 1, index - 1, index + 2] where files.indices.contains(near) && pages[near] == nil && !unreadable.contains(near) {
+            _ = load(near)
+        }
+    }
+    
+    private func load(_ target: Int) -> Task<Page?, Never> {
+        if let running = loads[target] {
+            return running
+        }
+        let storage = storage, id = files[target].id
+        let load = Task {
+            await ImagePager.load(storage: storage, id: id)
+        }
+        loads[target] = load
+        Task {
+            let loaded = await load.value
+            guard loads[target] == load else { return }
+            loads[target] = nil
+            if let loaded, abs(target - (wanted ?? index)) <= ImagePager.window {
+                pages[target] = loaded
+            }
+        }
+        return load
+    }
+    
+    private static func load(storage: String, id: String, onProgress: ((Int) -> Void)? = nil) async -> Page? {
+        guard let item = await CloudFactory.shared.data.getData(storage: storage, fileId: id)?.getItem() else { return nil }
+        let stream = await item.open()
+        let data = try? await stream.read(onProgress: { done in
+            onProgress?(done)
+        })
+        await stream.release()
+        guard let data, let image = UIImage(data: data) else { return nil }
+        return Page(data: data, image: image)
+    }
+}
+
 struct ImageShowUIView: View {
     let storage: String
     let fileid: String
     
+    @State private var pager = ImagePager()
+    @State private var hideHeader = false
+    @State private var info: ImageInfo?
+    @State private var showInfo = false
+    
+    private var titleStr: String {
+        pager.count > 1 ? "\(pager.index + 1) / \(pager.count)" : ""
+    }
+    
+    @ViewBuilder
+    private var imageView: some View {
+        if let image = pager.page?.image {
+            if #available(iOS 18.0, *) {
+                // iOS 18以降なら元々のリッチなビューを表示
+                ZoomableImage_iOS18(image: image, shown: pager.shown, onSwipe: pager.go, onTap: { hideHeader.toggle() })
+            } else {
+                // iOS 17以前なら先ほど作った代替ビューを表示
+                ZoomableImage_iOS17(image: image, shown: pager.shown, onSwipe: pager.go, onTap: { hideHeader.toggle() })
+            }
+        }
+        else {
+            Color.clear
+        }
+    }
+    
     var body: some View {
-        if #available(iOS 18.0, *) {
-            // iOS 18以降なら元々のリッチなビューを表示
-            ImageShowUIView_iOS18(storage: storage, fileid: fileid)
-        } else {
-            // iOS 17以前なら先ほど作った代替ビューを表示
-            ImageShowUIView_iOS17(storage: storage, fileid: fileid)
+        ZStack {
+            Color.black
+                .ignoresSafeArea()
+            
+            imageView
+                .ignoresSafeArea()
+            
+            if pager.isLoading {
+                VStack {
+                    ProgressView()
+                        .tint(.white)
+                        .padding(30)
+                        .scaleEffect(3)
+                    
+                    Text(verbatim: pager.progress)
+                }
+                .background {
+                    Color(uiColor: .black)
+                        .opacity(0.9)
+                }
+                .cornerRadius(10)
+            }
+        }
+        .toolbar {
+            if pager.count > 1 {
+                ToolbarItem {
+                    Button {
+                        pager.go(-1)
+                    } label: {
+                        Image(systemName: "arrowtriangle.backward")
+                    }
+                    .disabled(!pager.canGo(-1))
+                    .accessibilityLabel(Text("Previous image"))
+                }
+                ToolbarItem {
+                    Button {
+                        pager.go(1)
+                    } label: {
+                        Image(systemName: "arrowtriangle.forward")
+                    }
+                    .disabled(!pager.canGo(1))
+                    .accessibilityLabel(Text("Next image"))
+                }
+            }
+            if let page = pager.page {
+                ToolbarItem {
+                    Button {
+                        info = ImageInfo(data: page.data)
+                        showInfo = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                    }
+                    .accessibilityLabel(Text("Image information"))
+                }
+                ToolbarItem {
+                    Button {
+                        FileSharing.share(data: page.data, name: pager.name)
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                    .accessibilityLabel(Text("Share"))
+                }
+            }
+        }
+        .sheet(isPresented: $showInfo) {
+            if let info {
+                ImageInfoUIView(name: pager.name, info: info)
+            }
+        }
+        .navigationTitle(titleStr)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar(hideHeader ? .hidden : .automatic, for: .navigationBar, .tabBar)
+        .statusBarHidden(hideHeader)
+        .task {
+            await pager.start(storage: storage, fileid: fileid)
+        }
+        .onDisappear {
+            pager.stop()
         }
     }
 }
 
 @available(iOS 18.0, *)
-struct ImageShowUIView_iOS18: View {
-    let storage: String
-    let fileid: String
-    @State var progStr = ""
-    @State var remoteItem: RemoteItem?
-    @State var image: UIImage?
-    @State var isLoading = false
-    @State var images: [UIImage] = []
-    @State var imageIdx = -1
-    @State var totalImages = 0
-    var titleStr: String {
-        if totalImages > 1 {
-            if totalImages > images.count {
-                return "\(imageIdx + 1) / \(images.count) loading... \(totalImages - images.count)"
-            }
-            else {
-                return "\(imageIdx + 1) / \(images.count)"
-            }
-        }
-        return ""
-    }
+private struct ZoomableImage_iOS18: View {
+    let image: UIImage
+    /// a new number resets the zoom
+    let shown: Int
+    let onSwipe: (Int) -> Void
+    let onTap: () -> Void
     
     @State private var currentZoom = 1.0
     @State private var totalZoom = 1.0
@@ -54,27 +297,102 @@ struct ImageShowUIView_iOS18: View {
     @State private var offset: CGPoint = .zero
     @State private var transOffset: CGPoint?
     @State private var currentOffset: CGPoint = .zero
-    @State private var hideHeader = false
-    @State private var loadingTask: Task<Void, Error>?
     
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-    
-    struct OffsetPreferenceKey: PreferenceKey {
-        static var defaultValue = CGFloat.zero
-        static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-            value += nextValue()
+    var body: some View {
+        GeometryReader { geo in
+            ScrollView([.horizontal, .vertical]) {
+                Image(uiImage: image)
+                    .id(0)
+                    .scaleEffect(currentZoom * totalZoom)
+                    .frame(width: image.size.width * (currentZoom * totalZoom), height: image.size.height * (currentZoom * totalZoom))
+                    .gesture(
+                        MagnifyGesture()
+                            .onChanged { value in
+                                if transOffset == nil {
+                                    currentOffset = value.startLocation
+                                    let offsetAnchor = CGPoint(x: value.startLocation.x - offset.x, y: value.startLocation.y - offset.y)
+                                    transOffset = offsetAnchor
+                                }
+                                currentZoom = max(minZoom / totalZoom, value.magnification)
+                                position.scrollTo(x: currentOffset.x * (currentZoom * totalZoom) / totalZoom - transOffset!.x, y: currentOffset.y * (currentZoom * totalZoom) / totalZoom - transOffset!.y)
+                            }
+                            .onEnded { value in
+                                totalZoom *= currentZoom
+                                currentZoom = 1
+                                transOffset = nil
+                            }
+                    )
+                    .accessibilityZoomAction { action in
+                        if action.direction == .zoomIn {
+                            totalZoom += 1
+                        } else {
+                            totalZoom -= 1
+                        }
+                    }
+                    .onTapGesture(count: 2) { location in
+                        let offsetAnchor = CGPoint(x: location.x - offset.x, y: location.y - offset.y)
+                        let anchor = CGPoint(x: location.x / (currentZoom * totalZoom), y: location.y / (currentZoom * totalZoom))
+                        totalZoom *= 1.5
+                        let newpos = CGPoint(x: anchor.x * (currentZoom * totalZoom), y: anchor.y * (currentZoom * totalZoom))
+                        if totalZoom > 5 {
+                            totalZoom = minZoom
+                        }
+                        position.scrollTo(x: newpos.x - offsetAnchor.x, y: newpos.y - offsetAnchor.y)
+                    }
+                    .onTapGesture(count: 1) {
+                        onTap()
+                    }
+                    .frame(minWidth: geo.size.width, minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollPosition($position)
+            .onScrollGeometryChange(for: CGPoint.self) { geometry in
+                geometry.contentOffset
+            } action: { oldValue, newValue in
+                offset = newValue
+            }
+            .onTapGesture(count: 3) {
+                totalZoom = minZoom
+                position.scrollTo(id: 0, anchor: .center)
+            }
+            .onAppear {
+                minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
+                totalZoom = minZoom
+            }
+            .onChange(of: geo.size) {
+                minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
+            }
+            .onChange(of: shown) {
+                minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
+                totalZoom = minZoom
+                position.scrollTo(id: 0, anchor: .center)
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .onEnded { value in
+                        if totalZoom == minZoom, abs(value.translation.height) > 10 {
+                            onSwipe(value.translation.height > 0 ? -1 : 1)
+                        }
+                    }
+            )
         }
     }
+}
+
+private struct ZoomableImage_iOS17: View {
+    let image: UIImage
+    /// a new number resets the zoom
+    let shown: Int
+    let onSwipe: (Int) -> Void
+    let onTap: () -> Void
     
-    @ViewBuilder
-    var imageView: some View {
-        if let image {
-            GeometryReader { geo in
+    @State private var currentZoom = 1.0
+    @State private var totalZoom = 1.0
+    @State private var minZoom = 1.0
+    
+    var body: some View {
+        GeometryReader { geo in
+            ScrollViewReader { proxy in
                 ScrollView([.horizontal, .vertical]) {
                     Image(uiImage: image)
                         .id(0)
@@ -83,18 +401,11 @@ struct ImageShowUIView_iOS18: View {
                         .gesture(
                             MagnifyGesture()
                                 .onChanged { value in
-                                    if transOffset == nil {
-                                        currentOffset = value.startLocation
-                                        let offsetAnchor = CGPoint(x: value.startLocation.x - offset.x, y: value.startLocation.y - offset.y)
-                                        transOffset = offsetAnchor
-                                    }
                                     currentZoom = max(minZoom / totalZoom, value.magnification)
-                                    position.scrollTo(x: currentOffset.x * (currentZoom * totalZoom) / totalZoom - transOffset!.x, y: currentOffset.y * (currentZoom * totalZoom) / totalZoom - transOffset!.y)
                                 }
                                 .onEnded { value in
                                     totalZoom *= currentZoom
                                     currentZoom = 1
-                                    transOffset = nil
                                 }
                         )
                         .accessibilityZoomAction { action in
@@ -105,30 +416,25 @@ struct ImageShowUIView_iOS18: View {
                             }
                         }
                         .onTapGesture(count: 2) { location in
-                            let offsetAnchor = CGPoint(x: location.x - offset.x, y: location.y - offset.y)
-                            let anchor = CGPoint(x: location.x / (currentZoom * totalZoom), y: location.y / (currentZoom * totalZoom))
                             totalZoom *= 1.5
-                            let newpos = CGPoint(x: anchor.x * (currentZoom * totalZoom), y: anchor.y * (currentZoom * totalZoom))
                             if totalZoom > 5 {
                                 totalZoom = minZoom
                             }
-                            position.scrollTo(x: newpos.x - offsetAnchor.x, y: newpos.y - offsetAnchor.y)
+                            withAnimation {
+                                proxy.scrollTo(0, anchor: .center)
+                            }
                         }
                         .onTapGesture(count: 1) {
-                            hideHeader.toggle()
+                            onTap()
                         }
                         .frame(minWidth: geo.size.width, minHeight: geo.size.height)
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .scrollPosition($position)
-                .onScrollGeometryChange(for: CGPoint.self) { geometry in
-                    geometry.contentOffset
-                } action: { oldValue, newValue in
-                    offset = newValue
-                }
                 .onTapGesture(count: 3) {
                     totalZoom = minZoom
-                    position.scrollTo(id: 0, anchor: .center)
+                    withAnimation {
+                        proxy.scrollTo(0, anchor: .center)
+                    }
                 }
                 .onAppear {
                     minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
@@ -137,614 +443,19 @@ struct ImageShowUIView_iOS18: View {
                 .onChange(of: geo.size) {
                     minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
                 }
-                .onChange(of: imageIdx) {
+                .onChange(of: shown) {
                     minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
                     totalZoom = minZoom
-                    position.scrollTo(id: 0, anchor: .center)
+                    proxy.scrollTo(0, anchor: .center)
                 }
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 0)
                         .onEnded { value in
                             if totalZoom == minZoom, abs(value.translation.height) > 10 {
-                                if value.translation.height > 0 {
-                                    if imageIdx - 1 >= 0, imageIdx - 1 < images.count {
-                                        imageIdx -= 1
-                                        self.image = images[imageIdx]
-                                    }
-                                }
-                                else {
-                                    if imageIdx + 1 < images.count {
-                                        imageIdx += 1
-                                        self.image = images[imageIdx]
-                                    }
-                                }
+                                onSwipe(value.translation.height > 0 ? -1 : 1)
                             }
                         }
                 )
-            }
-        }
-        else {
-            Color.clear
-        }
-    }
-    
-    var body: some View {
-        ZStack {
-            Color.black
-                .ignoresSafeArea()
-            
-            imageView
-                .ignoresSafeArea()
-            
-            if isLoading {
-                VStack {
-                    ProgressView()
-                        .tint(.white)
-                        .padding(30)
-                        .scaleEffect(3)
-                    
-                    Text(verbatim: progStr)
-                }
-                .background {
-                    Color(uiColor: .black)
-                        .opacity(0.9)
-                }
-                .cornerRadius(10)
-            }
-        }
-        .toolbar {
-            if images.count > 1 {
-                ToolbarItem {
-                    Button {
-                        if imageIdx - 1 >= 0, imageIdx - 1 < images.count {
-                            imageIdx -= 1
-                            image = images[imageIdx]
-                        }
-                    } label: {
-                        Image(systemName: "arrowtriangle.backward")
-                    }
-                }
-                ToolbarItem {
-                    Button {
-                        if imageIdx + 1 < images.count {
-                            imageIdx += 1
-                            image = images[imageIdx]
-                        }
-                    } label: {
-                        Image(systemName: "arrowtriangle.forward")
-                    }
-                }
-            }
-        }
-        .navigationTitle(titleStr)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbarVisibility(hideHeader ? .hidden: .automatic, for: .automatic)
-        .statusBarHidden(hideHeader)
-        .task {
-            isLoading = true
-            await Task.yield()
-            do {
-                defer {
-                    isLoading = false
-                }
-                remoteItem = await CloudFactory.shared.data.getData(storage: storage, fileId: fileid)?.getItem()
-                guard let remoteItem else { return }
-                let total = remoteItem.size
-                let remoteStream = await remoteItem.open()
-                defer {
-                    remoteStream.isLive = false
-                }
-                do {
-                    let data = try await remoteStream.read(onProgress: { p in
-                        if total > 0 {
-                            progStr = "\(formatter2.string(fromByteCount: Int64(p))) / \(formatter2.string(fromByteCount: total))"
-                        }
-                        else {
-                            progStr = "\(formatter2.string(fromByteCount: Int64(p)))"
-                        }
-                    })
-                    if let data, let im = UIImage(data: data) {
-                        images.append(im)
-                        imageIdx = 0
-                        image = im
-                    }
-                    else {
-                        return
-                    }
-                }
-                catch {
-                    print(error)
-                }
-            }
-            
-            await Task.yield()
-            guard let remoteItem else { return }
-            let files = await CloudFactory.shared.data.listData(storage: remoteItem.storage, parentID: remoteItem.parent).filter({ item in
-                if let uti = UTType(filenameExtension: item.ext ?? "") {
-                    return uti.conforms(to: .image)
-                }
-                return false
-            }).sorted(by: { ($0.name ?? "").localizedStandardCompare($1.name ?? "") == .orderedAscending })
-            totalImages = files.count
-            guard let curIdx = files.firstIndex(where: { $0.id == remoteItem.id }) else { return }
-            guard files.count > 1 else { return }
-            
-            await Task.yield()
-            loadingTask = Task {
-                var ret: [Int: UIImage] = [:]
-                ret[curIdx] = image
-                await withTaskGroup { group0 in
-                    var count = 0
-                    for k in 1..<files.count {
-                        if Task.isCancelled {
-                            break
-                        }
-                        await Task.yield()
-                        if curIdx + k < files.count {
-                            let itemData = files[curIdx + k]
-                            if let id = itemData.id {
-                                group0.addTask {
-                                    let item = await CloudFactory.shared.data.getData(storage: remoteItem.storage, fileId: id)?.getItem()
-                                    if let size = item?.size, size > 0 {
-                                        return try? await withThrowingTaskGroup { group in
-                                            group.addTask { ()->(Int, UIImage)? in
-                                                try Task.checkCancellation()
-                                                if let remoteStream = await item?.open() {
-                                                    defer {
-                                                        remoteStream.isLive = false
-                                                    }
-                                                    do {
-                                                        let data = try await remoteStream.read()
-                                                        if let data, let im = UIImage(data: data) {
-                                                            return (curIdx + k, im)
-                                                        }
-                                                    }
-                                                    catch {
-                                                        print(error)
-                                                    }
-                                                }
-                                                return nil
-                                            }
-                                            group.addTask {
-                                                try await Task.sleep(for: .seconds(max(20, Double(size)/10000)))
-                                                print("timeout")
-                                                return nil
-                                            }
-                                            let ret = try await group.next()!
-                                            group.cancelAll()
-                                            return ret
-                                        }
-                                    }
-                                    return nil
-                                }
-                                count += 1
-                            }
-                        }
-                        if curIdx - k >= 0 {
-                            let itemData = files[curIdx - k]
-                            if let id = itemData.id {
-                                group0.addTask {
-                                    let item = await CloudFactory.shared.data.getData(storage: remoteItem.storage, fileId: id)?.getItem()
-                                    if let size = item?.size, size > 0 {
-                                        return try? await withThrowingTaskGroup { group in
-                                            group.addTask { ()->(Int, UIImage)? in
-                                                try Task.checkCancellation()
-                                                if let remoteStream = await item?.open() {
-                                                    defer {
-                                                        remoteStream.isLive = false
-                                                    }
-                                                    do {
-                                                        let data = try await remoteStream.read()
-                                                        if let data, let im = UIImage(data: data) {
-                                                            return (curIdx - k, im)
-                                                        }
-                                                    }
-                                                    catch {
-                                                        print(error)
-                                                    }
-                                                }
-                                                return nil
-                                            }
-                                            group.addTask {
-                                                try await Task.sleep(for: .seconds(max(20, Double(size)/10000)))
-                                                print("timeout")
-                                                return nil
-                                            }
-                                            let ret = try await group.next()!
-                                            group.cancelAll()
-                                            return ret
-                                        }
-                                    }
-                                    return nil
-                                }
-                                count += 1
-                            }
-                        }
-                        while count > 3 {
-                            await Task.yield()
-                            if let next = await group0.next(), let (i, im) = next {
-                                ret[i] = im
-                                images = ret.sorted(by: { $0.key < $1.key }).map(\.value)
-                                if let idx = images.firstIndex(of: image!) {
-                                    imageIdx = idx
-                                }
-                            }
-                            count -= 1
-                        }
-                    }
-                    while count > 0 {
-                        if Task.isCancelled {
-                            break
-                        }
-                        if let next = await group0.next(), let (i, im) = next {
-                            ret[i] = im
-                            images = ret.sorted(by: { $0.key < $1.key }).map(\.value)
-                            if let idx = images.firstIndex(of: image!) {
-                                imageIdx = idx
-                            }
-                        }
-                        count -= 1
-                    }
-                }
-                totalImages = images.count
-            }
-        }
-        .onDisappear {
-            Task {
-                await remoteItem?.cancel()
-                loadingTask?.cancel()
-            }
-        }
-    }
-}
-
-struct ImageShowUIView_iOS17: View {
-    let storage: String
-    let fileid: String
-    @State var progStr = ""
-    @State var remoteItem: RemoteItem?
-    @State var image: UIImage?
-    @State var isLoading = false
-    @State var images: [UIImage] = []
-    @State var imageIdx = -1
-    @State var totalImages = 0
-    var titleStr: String {
-        if totalImages > 1 {
-            if totalImages > images.count {
-                return "\(imageIdx + 1) / \(images.count) loading... \(totalImages - images.count)"
-            }
-            else {
-                return "\(imageIdx + 1) / \(images.count)"
-            }
-        }
-        return ""
-    }
-    
-    @State private var currentZoom = 1.0
-    @State private var totalZoom = 1.0
-    @State private var minZoom = 1.0
-    @State private var hideHeader = false
-    @State private var loadingTask: Task<Void, Error>?
-    
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-    
-    @ViewBuilder
-    var imageView: some View {
-        if let image {
-            GeometryReader { geo in
-                ScrollViewReader { proxy in
-                    ScrollView([.horizontal, .vertical]) {
-                        Image(uiImage: image)
-                            .id(0)
-                            .scaleEffect(currentZoom * totalZoom)
-                            .frame(width: image.size.width * (currentZoom * totalZoom), height: image.size.height * (currentZoom * totalZoom))
-                            .gesture(
-                                MagnifyGesture()
-                                    .onChanged { value in
-                                        currentZoom = max(minZoom / totalZoom, value.magnification)
-                                    }
-                                    .onEnded { value in
-                                        totalZoom *= currentZoom
-                                        currentZoom = 1
-                                    }
-                            )
-                            .accessibilityZoomAction { action in
-                                if action.direction == .zoomIn {
-                                    totalZoom += 1
-                                } else {
-                                    totalZoom -= 1
-                                }
-                            }
-                            .onTapGesture(count: 2) { location in
-                                totalZoom *= 1.5
-                                if totalZoom > 5 {
-                                    totalZoom = minZoom
-                                }
-                                withAnimation {
-                                    proxy.scrollTo(0, anchor: .center)
-                                }
-                            }
-                            .onTapGesture(count: 1) {
-                                hideHeader.toggle()
-                            }
-                            .frame(minWidth: geo.size.width, minHeight: geo.size.height)
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .onTapGesture(count: 3) {
-                        totalZoom = minZoom
-                        withAnimation {
-                            proxy.scrollTo(0, anchor: .center)
-                        }
-                    }
-                    .onAppear {
-                        minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
-                        totalZoom = minZoom
-                    }
-                    .onChange(of: geo.size) {
-                        minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
-                    }
-                    .onChange(of: imageIdx) {
-                        minZoom = min(geo.size.width / image.size.width, geo.size.height / image.size.height)
-                        totalZoom = minZoom
-                        proxy.scrollTo(0, anchor: .center)
-                    }
-                    .simultaneousGesture(
-                        DragGesture(minimumDistance: 0)
-                            .onEnded { value in
-                                if totalZoom == minZoom, abs(value.translation.height) > 10 {
-                                    if value.translation.height > 0 {
-                                        if imageIdx - 1 >= 0, imageIdx - 1 < images.count {
-                                            imageIdx -= 1
-                                            self.image = images[imageIdx]
-                                        }
-                                    }
-                                    else {
-                                        if imageIdx + 1 < images.count {
-                                            imageIdx += 1
-                                            self.image = images[imageIdx]
-                                        }
-                                    }
-                                }
-                            }
-                    )
-                }
-            }
-        }
-        else {
-            Color.clear
-        }
-    }
-    
-    var body: some View {
-        ZStack {
-            Color.black
-                .ignoresSafeArea()
-            
-            imageView
-                .ignoresSafeArea()
-            
-            if isLoading {
-                VStack {
-                    ProgressView()
-                        .tint(.white)
-                        .padding(30)
-                        .scaleEffect(3)
-                    
-                    Text(verbatim: progStr)
-                }
-                .background {
-                    Color(uiColor: .black)
-                        .opacity(0.9)
-                }
-                .cornerRadius(10)
-            }
-        }
-        .toolbar {
-            if images.count > 1 {
-                ToolbarItem {
-                    Button {
-                        if imageIdx - 1 >= 0, imageIdx - 1 < images.count {
-                            imageIdx -= 1
-                            image = images[imageIdx]
-                        }
-                    } label: {
-                        Image(systemName: "arrowtriangle.backward")
-                    }
-                }
-                ToolbarItem {
-                    Button {
-                        if imageIdx + 1 < images.count {
-                            imageIdx += 1
-                            image = images[imageIdx]
-                        }
-                    } label: {
-                        Image(systemName: "arrowtriangle.forward")
-                    }
-                }
-            }
-        }
-        .navigationTitle(titleStr)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbar(hideHeader ? .hidden : .automatic, for: .navigationBar, .tabBar)
-        .statusBarHidden(hideHeader)
-        .task {
-            isLoading = true
-            await Task.yield()
-            do {
-                defer {
-                    isLoading = false
-                }
-                remoteItem = await CloudFactory.shared.data.getData(storage: storage, fileId: fileid)?.getItem()
-                guard let remoteItem else { return }
-                let total = remoteItem.size
-                let remoteStream = await remoteItem.open()
-                defer {
-                    remoteStream.isLive = false
-                }
-                do {
-                    let data = try await remoteStream.read(onProgress: { p in
-                        if total > 0 {
-                            progStr = "\(formatter2.string(fromByteCount: Int64(p))) / \(formatter2.string(fromByteCount: total))"
-                        }
-                        else {
-                            progStr = "\(formatter2.string(fromByteCount: Int64(p)))"
-                        }
-                    })
-                    if let data, let im = UIImage(data: data) {
-                        images.append(im)
-                        imageIdx = 0
-                        image = im
-                    }
-                    else {
-                        return
-                    }
-                }
-                catch {
-                    print(error)
-                }
-            }
-            
-            await Task.yield()
-            guard let remoteItem else { return }
-            let files = await CloudFactory.shared.data.listData(storage: remoteItem.storage, parentID: remoteItem.parent).filter({ item in
-                if let uti = UTType(filenameExtension: item.ext ?? "") {
-                    return uti.conforms(to: .image)
-                }
-                return false
-            }).sorted(by: { ($0.name ?? "").localizedStandardCompare($1.name ?? "") == .orderedAscending })
-            totalImages = files.count
-            guard let curIdx = files.firstIndex(where: { $0.id == remoteItem.id }) else { return }
-            guard files.count > 1 else { return }
-            
-            await Task.yield()
-            loadingTask = Task {
-                var ret: [Int: UIImage] = [:]
-                ret[curIdx] = image
-                await withTaskGroup { group0 in
-                    var count = 0
-                    for k in 1..<files.count {
-                        if Task.isCancelled {
-                            break
-                        }
-                        await Task.yield()
-                        if curIdx + k < files.count {
-                            let itemData = files[curIdx + k]
-                            if let id = itemData.id {
-                                group0.addTask {
-                                    let item = await CloudFactory.shared.data.getData(storage: remoteItem.storage, fileId: id)?.getItem()
-                                    if let size = item?.size, size > 0 {
-                                        return try? await withThrowingTaskGroup { group in
-                                            group.addTask { ()->(Int, UIImage)? in
-                                                try Task.checkCancellation()
-                                                if let remoteStream = await item?.open() {
-                                                    defer {
-                                                        remoteStream.isLive = false
-                                                    }
-                                                    do {
-                                                        let data = try await remoteStream.read()
-                                                        if let data, let im = UIImage(data: data) {
-                                                            return (curIdx + k, im)
-                                                        }
-                                                    }
-                                                    catch {
-                                                        print(error)
-                                                    }
-                                                }
-                                                return nil
-                                            }
-                                            group.addTask {
-                                                try await Task.sleep(for: .seconds(max(20, Double(size)/10000)))
-                                                print("timeout")
-                                                return nil
-                                            }
-                                            let ret = try await group.next()!
-                                            group.cancelAll()
-                                            return ret
-                                        }
-                                    }
-                                    return nil
-                                }
-                                count += 1
-                            }
-                        }
-                        if curIdx - k >= 0 {
-                            let itemData = files[curIdx - k]
-                            if let id = itemData.id {
-                                group0.addTask {
-                                    let item = await CloudFactory.shared.data.getData(storage: remoteItem.storage, fileId: id)?.getItem()
-                                    if let size = item?.size, size > 0 {
-                                        return try? await withThrowingTaskGroup { group in
-                                            group.addTask { ()->(Int, UIImage)? in
-                                                try Task.checkCancellation()
-                                                if let remoteStream = await item?.open() {
-                                                    defer {
-                                                        remoteStream.isLive = false
-                                                    }
-                                                    do {
-                                                        let data = try await remoteStream.read()
-                                                        if let data, let im = UIImage(data: data) {
-                                                            return (curIdx - k, im)
-                                                        }
-                                                    }
-                                                    catch {
-                                                        print(error)
-                                                    }
-                                                }
-                                                return nil
-                                            }
-                                            group.addTask {
-                                                try await Task.sleep(for: .seconds(max(20, Double(size)/10000)))
-                                                print("timeout")
-                                                return nil
-                                            }
-                                            let ret = try await group.next()!
-                                            group.cancelAll()
-                                            return ret
-                                        }
-                                    }
-                                    return nil
-                                }
-                                count += 1
-                            }
-                        }
-                        while count > 3 {
-                            await Task.yield()
-                            if let next = await group0.next(), let (i, im) = next {
-                                ret[i] = im
-                                images = ret.sorted(by: { $0.key < $1.key }).map(\.value)
-                                if let idx = images.firstIndex(of: image!) {
-                                    imageIdx = idx
-                                }
-                            }
-                            count -= 1
-                        }
-                    }
-                    while count > 0 {
-                        if Task.isCancelled {
-                            break
-                        }
-                        if let next = await group0.next(), let (i, im) = next {
-                            ret[i] = im
-                            images = ret.sorted(by: { $0.key < $1.key }).map(\.value)
-                            if let idx = images.firstIndex(of: image!) {
-                                imageIdx = idx
-                            }
-                        }
-                        count -= 1
-                    }
-                }
-                totalImages = images.count
-            }
-        }
-        .onDisappear {
-            Task {
-                await remoteItem?.cancel()
-                loadingTask?.cancel()
             }
         }
     }

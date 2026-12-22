@@ -32,16 +32,18 @@ struct DataFile: Transferable {
         FileRepresentation(contentType: .data) { data in
             SentTransferredFile(data.url)
         } importing: { receivedData in
-            let fileName = receivedData.file.lastPathComponent
-            let copy: URL = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
-            
-            if FileManager.default.fileExists(atPath: copy.path) {
-                try FileManager.default.removeItem(at: copy)
-            }
-            
+            // a folder of its own: two files can have the same name
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let copy = folder.appendingPathComponent(receivedData.file.lastPathComponent)
             try FileManager.default.copyItem(at: receivedData.file, to: copy)
             return .init(url: copy)
         }
+    }
+    
+    /// deletes the copy made by the import
+    func discard() {
+        try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 }
 
@@ -87,19 +89,6 @@ struct EditItemsUIView: View {
     @State private var dupName = false
     @State private var downloadList = DownloadList()
     
-    let formatString = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)!
-    var f: DateFormatter {
-        let f = DateFormatter()
-        f.dateFormat = formatString + " HH:mm:ss"
-        return f
-    }
-    var formatter2: ByteCountFormatter {
-        let formatter2 = ByteCountFormatter()
-        formatter2.allowedUnits = [.useAll]
-        formatter2.countStyle = .file
-        return formatter2
-    }
-
     func doSort() {
         switch sortOrder {
         case 0:
@@ -160,7 +149,7 @@ struct EditItemsUIView: View {
     }
     
     func downloadFile(targetFolder: URL, item: RemoteItem) async {
-        let outUrl = targetFolder.appending(path: item.name)
+        let outUrl = targetFolder.appendingPathComponent(safeFileName(item.name), isDirectory: false)
         if FileManager.default.fileExists(atPath: outUrl.path(percentEncoded: false)) {
             let ret = await withCheckedContinuation { continuation in
                 Task {
@@ -201,6 +190,14 @@ struct EditItemsUIView: View {
             }
         }
         await UploadProgressManeger.shared.upload(url: tmpurl, service: service, parentId: parentId, uploadname: newname)
+    }
+
+    /// uploads a photo or a file dropped by another app, unless the name is taken here
+    func uploadCopy(_ file: DataFile, service: RemoteStorage) async {
+        if await checkDupName(testNames: [file.url.lastPathComponent]).first ?? false {
+            await uploadFile(url: file.url, service: service, parentId: fileid, scoped: false)
+        }
+        file.discard()
     }
 
     func sortButton(key: LocalizedStringKey, idx: Int) -> some View {
@@ -368,6 +365,18 @@ struct EditItemsUIView: View {
                                 print(error.localizedDescription)
                             }
                         }
+
+                        Button {
+                            let files = items.filter { !$0.folder && selection.contains($0.id ?? "") }.compactMap { $0.id }
+                            Task {
+                                await FileSharing.share(storage: storage, fileIds: files)
+                            }
+                        } label: {
+                            Text("\(Image(systemName: "square.and.arrow.up")) Share")
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(.primary)
+                        .disabled(!items.contains { !$0.folder && selection.contains($0.id ?? "") })
 
                         Button {
                             textNewName = ""
@@ -763,7 +772,7 @@ struct EditItemsUIView: View {
                                 else {
                                     Image(systemName: "square")
                                 }
-                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                ItemRowView(item: item)
                             }
                             .onTapGesture {
                                 if selection.contains(item.id ?? "") {
@@ -783,7 +792,7 @@ struct EditItemsUIView: View {
                                 else {
                                     Image(systemName: "square")
                                 }
-                                ItemRowView(item: item, dateFormatter: f, byteFormatter: formatter2)
+                                ItemRowView(item: item)
                             }
                             .onTapGesture {
                                 if selection.contains(item.id ?? "") {
@@ -802,6 +811,25 @@ struct EditItemsUIView: View {
             .searchable(text: $searchText)
             .refreshable {
                 await reload(true)
+            }
+            // files from other apps (drag and drop)
+            .dropDestination(for: DataFile.self) { files, _ in
+                guard editable, !files.isEmpty else {
+                    files.forEach { $0.discard() }
+                    return false
+                }
+                Task {
+                    guard let service = await CloudFactory.shared.storageList.get(storage) else {
+                        files.forEach { $0.discard() }
+                        return
+                    }
+                    for file in files {
+                        await uploadCopy(file, service: service)
+                    }
+                    try? await Task.sleep(for: .seconds(5))
+                    await reload(true)
+                }
+                return true
             }
             }
 
@@ -907,12 +935,7 @@ struct EditItemsUIView: View {
                         guard let data = try await item.loadTransferable(type: DataFile.self) else {
                             continue
                         }
-                        if await checkDupName(testNames: [data.url.lastPathComponent]).first ?? false {
-                            await uploadFile(url: data.url, service: service, parentId: fileid, scoped: false)
-                        }
-                        else {
-                            try FileManager.default.removeItem(at: data.url)
-                        }
+                        await uploadCopy(data, service: service)
                     }
                     catch {
                         print(error)
