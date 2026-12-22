@@ -2096,8 +2096,9 @@ class Secretbox {
         return ret
     }
     
-    class func SalsaCore208(intext: UnsafeMutableBufferPointer<UInt32>, outtext: UnsafeMutableBufferPointer<UInt32>) {
-        let round = 8
+    /// The Salsa20 core on 16 words: 8 rounds for scrypt, 20 for the key stream
+    @inline(__always)
+    class func SalsaCore(round: Int, intext: UnsafeMutableBufferPointer<UInt32>, outtext: UnsafeMutableBufferPointer<UInt32>) {
         guard intext.count == 16, outtext.count == 16 else {
             return
         }
@@ -2250,39 +2251,50 @@ class Secretbox {
     }
     
     class func XORKeyStream(output: inout ArraySlice<UInt8>, input: ArraySlice<UInt8>, counter: [UInt8], key: [UInt8]) {
-        guard key.count == 32 else {
+        guard key.count == 32, counter.count == 16, output.count >= input.count else {
             return
         }
-        guard counter.count == 16 else {
-            return
+        // one buffer for all blocks: this runs for each 64 bytes of a file
+        let state = UnsafeMutableBufferPointer<UInt32>.allocate(capacity: 16)
+        let stream = UnsafeMutableBufferPointer<UInt32>.allocate(capacity: 16)
+        defer {
+            state.deallocate()
+            stream.deallocate()
         }
-
-        var inCounter = counter
-        var offset = 0
-        let inlen = input.endIndex - input.startIndex
-        while inlen - offset >= 64 {
-            guard let block = SalsaCore(input: inCounter, k: key, c: Sigma) else {
-                return
-            }
-            for i in 0..<64 {
-                output[output.startIndex+offset+i] = block[i] ^ input[input.startIndex+offset+i]
-            }
-            
-            var u: UInt32 = 1
-            for i in 8..<16 {
-                u += UInt32(inCounter[i])
-                inCounter[i] = UInt8(u & 0xff)
-                u >>= 8
-            }
-            
-            offset += 64
+        func word(_ bytes: [UInt8], _ offset: Int) -> UInt32 {
+            UInt32(littleEndian: bytes.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
         }
-        if inlen - offset > 0 {
-            guard let block = SalsaCore(input: inCounter, k: key, c: Sigma) else {
-                return
-            }
-            for i in 0..<inlen - offset {
-                output[output.startIndex+offset+i] = block[i] ^ input[input.startIndex+offset+i]
+        for i in 0..<4 {
+            state[5 * i] = word(Sigma, 4 * i)
+            state[1 + i] = word(key, 4 * i)
+            state[11 + i] = word(key, 16 + 4 * i)
+        }
+        state[6] = word(counter, 0)
+        state[7] = word(counter, 4)
+        var blockNo = UInt64(word(counter, 8)) | UInt64(word(counter, 12)) << 32
+        
+        input.withUnsafeBytes { source in
+            output.withUnsafeMutableBytes { target in
+                var offset = 0
+                while offset < source.count {
+                    state[8] = UInt32(truncatingIfNeeded: blockNo)
+                    state[9] = UInt32(truncatingIfNeeded: blockNo >> 32)
+                    blockNo &+= 1
+                    SalsaCore(round: 20, intext: state, outtext: stream)
+                    if source.count - offset >= 64 {
+                        for i in 0..<16 {
+                            let word = source.loadUnaligned(fromByteOffset: offset + 4 * i, as: UInt32.self) ^ stream[i].littleEndian
+                            target.storeBytes(of: word, toByteOffset: offset + 4 * i, as: UInt32.self)
+                        }
+                    }
+                    else {
+                        let bytes = UnsafeRawBufferPointer(stream)
+                        for i in 0..<source.count - offset {
+                            target[offset + i] = source[offset + i] ^ bytes[i]
+                        }
+                    }
+                    offset += 64
+                }
             }
         }
     }
@@ -2348,6 +2360,10 @@ class Secretbox {
     
     class func open(box: Data, nonce: [UInt8], key: [UInt8]) -> Data? {
         let boxmsg = [UInt8](box)
+        // a file that was cut in the middle of a tag
+        guard boxmsg.count >= Poly1305.TagSize else {
+            return nil
+        }
         guard nonce.count == 24 else {
             print("nonce error")
             return nil
@@ -2378,7 +2394,7 @@ class Secretbox {
         }
         
         let firstMessageBlock: [UInt8]
-        if boxmsg.count < 32 {
+        if boxBody.count < 32 {
             firstMessageBlock = boxBody
         }
         else {
@@ -2515,7 +2531,7 @@ class SCrypt {
             for i in 0..<sc.count {
                 sc[i] = B[k+i] ^ x[i]
             }
-            Secretbox.SalsaCore208(intext: sc, outtext: x)
+            Secretbox.SalsaCore(round: 8, intext: sc, outtext: x)
             for i in 0..<16 {
                 y[m+i] = x[i]
             }
@@ -2524,7 +2540,7 @@ class SCrypt {
             for i in 0..<sc.count {
                 sc[i] = B[k+i] ^ x[i]
             }
-            Secretbox.SalsaCore208(intext: sc, outtext: x)
+            Secretbox.SalsaCore(round: 8, intext: sc, outtext: x)
             for i in 0..<16 {
                 y[m+n+i] = x[i]
             }
