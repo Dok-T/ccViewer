@@ -688,6 +688,12 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
         return await NetworkRemoteItem(path: path)
     }
 
+    /// Where the next part starts. nextExpectedRanges holds "12345-" or "12345-55232".
+    static func nextOffset(_ object: [String: Any]?) -> Int? {
+        guard let range = (object?["nextExpectedRanges"] as? [String])?.first else { return nil }
+        return Int(range.prefix { $0.isNumber })
+    }
+    
     override func uploadFile(parentId: String, uploadname: String, target: URL, progress: ((Int64, Int64) async throws -> Void)? = nil) async throws -> String? {
         defer {
             try? FileManager.default.removeItem(at: target)
@@ -713,8 +719,42 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
                 var allowedCharacterSet = CharacterSet.alphanumerics
                 allowedCharacterSet.insert(charactersIn: "-._~")
                 let encoded_name = uploadname.addingPercentEncoding(withAllowedCharacters: allowedCharacterSet)
-                let url = "\(apiEndPoint)/\(path):/\(encoded_name!):/createUploadSession"
-                var request: URLRequest = URLRequest(url: URL(string: url)!)
+                let itemUrl = "\(apiEndPoint)/\(path):/\(encoded_name!):"
+                
+                func store(_ object: [String: Any], id: String) async throws -> String {
+                    let viewContext = CloudFactory.shared.data.backgroundContext
+                    await viewContext.perform {
+                        // rename処理でIDが変わる可能性があるため、一応フェッチする
+                        let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
+                        fetchRequest.predicate = NSPredicate(format: "id == %@ && storage == %@", id, self.storageName ?? "")
+                        fetchRequest.fetchLimit = 1
+                        let existing = (try? viewContext.fetch(fetchRequest))?.first
+                        
+                        self.storeItem(item: object, existingItem: existing, parentFileId: parentId, parentPath: parentPath, context: viewContext)
+                        try? viewContext.save()
+                    }
+                    try await progress?(Int64(fileSize), Int64(fileSize))
+                    return id
+                }
+                
+                if fileSize == 0 {
+                    // an upload session is made of parts with content: an empty file goes in one request
+                    var request = URLRequest(url: URL(string: "\(itemUrl)/content?@microsoft.graph.conflictBehavior=rename")!)
+                    request.httpMethod = "PUT"
+                    request.setValue("Bearer \(await accessToken())", forHTTPHeaderField: "Authorization")
+                    request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+                    guard let (data, urlResponse) = try? await URLSession.shared.upload(for: request, from: Data()) else {
+                        throw RetryError.Retry
+                    }
+                    try await checkResponse(urlResponse)
+                    guard let object = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                          let id = object["id"] as? String else {
+                        throw RetryError.Retry
+                    }
+                    return try await store(object, id: id)
+                }
+                
+                var request: URLRequest = URLRequest(url: URL(string: "\(itemUrl)/createUploadSession")!)
                 request.httpMethod = "POST"
                 request.setValue("Bearer \(await accessToken())", forHTTPHeaderField: "Authorization")
                 request.setValue("application/json; charset=UTF-8", forHTTPHeaderField: "Content-Type")
@@ -730,90 +770,66 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
                 guard let object = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
                     throw RetryError.Retry
                 }
-                guard let uploadUrl = object["uploadUrl"] as? String else {
+                guard let uploadUrlString = object["uploadUrl"] as? String, let uploadUrl = URL(string: uploadUrlString) else {
                     throw RetryError.Retry
                 }
                 
-                await uploadProgressManeger.setCallback(url: URL(string: uploadUrl)!, total: Int64(fileSize), callback: progress)
+                await uploadProgressManeger.setCallback(url: uploadUrl, total: Int64(fileSize), callback: progress)
                 defer {
-                    Task { await uploadProgressManeger.removeCallback(url: URL(string: uploadUrl)!) }
+                    Task { await uploadProgressManeger.removeCallback(url: uploadUrl) }
                 }
                 
                 var offset = 0
-                var eof = false
-                while !eof  {
-                    guard let srcData = try handle.read(upToCount: 100*320*1024) else {
+                var failures = 0
+                while failures < 5 {
+                    try handle.seek(toOffset: UInt64(offset))
+                    guard let srcData = try handle.read(upToCount: 100*320*1024), !srcData.isEmpty else {
                         throw RetryError.Retry
                     }
-                    if srcData.count < 100*320*1024 {
-                        eof = true
-                    }
                     
-                    var request2: URLRequest = URLRequest(url: URL(string: uploadUrl)!)
+                    var request2: URLRequest = URLRequest(url: uploadUrl)
                     request2.httpMethod = "PUT"
                     request2.setValue("bytes \(offset)-\(offset+srcData.count-1)/\(fileSize)", forHTTPHeaderField: "Content-Range")
-                    offset += srcData.count
+                    await uploadProgressManeger.setOffset(url: uploadUrl, offset: Int64(offset))
                     
-                    guard let (data2, _) = try? await URLSession.shared.upload(for: request2, from: srcData, delegate: self) else {
+                    let answer = try? await URLSession.shared.upload(for: request2, from: srcData, delegate: self)
+                    let status = (answer?.1 as? HTTPURLResponse)?.statusCode ?? 0
+                    let object = answer.flatMap { try? JSONSerialization.jsonObject(with: $0.0, options: []) as? [String: Any] }
+                    
+                    if (200..<300).contains(status), let object {
+                        if let id = object["id"] as? String {
+                            return try await store(object, id: id)
+                        }
+                        if let next = Self.nextOffset(object) {
+                            failures = next > offset ? 0 : failures + 1
+                            offset = next
+                            continue
+                        }
+                    }
+                    switch status {
+                    case 404, 410:
+                        // the session is gone: start again with a new one
                         throw RetryError.Retry
+                    case 408, 416, 429:
+                        break
+                    case 400..<500, 507:
+                        // refused (storage full...): the same part would be refused again
+                        throw RetryError.Failed
+                    default:
+                        break
                     }
-                    await uploadProgressManeger.setOffset(url: URL(string: uploadUrl)!, offset: Int64(offset))
-                    guard let object = try? JSONSerialization.jsonObject(with: data2, options: []) as? [String: Any] else {
-                        throw RetryError.Retry
-                    }
-                    if let e = object["error"] as? [String: Any] {
-                        print(e)
-                        
-                        var request3 = URLRequest(url: URL(string: uploadUrl)!)
-                        request3.httpMethod = "GET"
-                        
-                        guard let (data3, _) = try? await URLSession.shared.data(for: request3) else {
-                            throw RetryError.Retry
-                        }
-                        guard let object = try? JSONSerialization.jsonObject(with: data3, options: []) as? [String: Any] else {
-                            throw RetryError.Retry
-                        }
-                        guard let nextExpectedRanges = object["nextExpectedRanges"] as? [String] else {
-                            throw RetryError.Retry
-                        }
-                        let reqOffset = Int(nextExpectedRanges.first?.replacingOccurrences(of: #"(\d+)-\d+"#, with: "$1", options: .regularExpression) ?? "0") ?? 0
-                        
-                        print(reqOffset)
-                        
-                        if offset != reqOffset {
-                            try handle.seek(toOffset: UInt64(reqOffset))
-                            offset = reqOffset
-                        }
-                        await uploadProgressManeger.setOffset(url: URL(string: uploadUrl)!, offset: Int64(offset))
-                        eof = false
-                        continue
-                    }
-                    if let nextExpectedRanges = object["nextExpectedRanges"] as? [String] {
-                        print(nextExpectedRanges)
-                        continue
-                    }
-                    else {
-                        guard let id = object["id"] as? String else {
-                            throw RetryError.Retry
-                        }
-                        print(id)
-                        let viewContext = CloudFactory.shared.data.backgroundContext
-                        await viewContext.perform {
-                            // rename処理でIDが変わる可能性があるため、一応フェッチする
-                            let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-                            fetchRequest.predicate = NSPredicate(format: "id == %@ && storage == %@", id, self.storageName ?? "")
-                            fetchRequest.fetchLimit = 1
-                            let existing = (try? viewContext.fetch(fetchRequest))?.first
-                            
-                            self.storeItem(item: object, existingItem: existing, parentFileId: parentId, parentPath: parentPath, context: viewContext)
-                            try? viewContext.save()
-                            print("done")
-                        }
-                        try await progress?(Int64(fileSize), Int64(fileSize))
-                        return id
+                    
+                    // throws when the user has cancelled
+                    try await progress?(Int64(offset), Int64(fileSize))
+                    failures += 1
+                    try await Task.sleep(for: .seconds(failures))
+                    // the server knows which part it needs next
+                    if let (data3, _) = try? await URLSession.shared.data(from: uploadUrl),
+                       let next = Self.nextOffset(try? JSONSerialization.jsonObject(with: data3, options: []) as? [String: Any]) {
+                        offset = next
                     }
                 }
-                throw RetryError.Retry
+                throw RetryError.Failed
             }, semaphore: uploadSemaphore, maxCall: 3)
         }
         catch {

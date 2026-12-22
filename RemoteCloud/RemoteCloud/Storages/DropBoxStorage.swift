@@ -779,12 +779,8 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                 }
                 request.httpBody = postData
                 
-                await uploadProgressManeger.setCallback(url: request.url!, total: Int64(fileSize), callback: progress)
-                defer {
-                    Task { await uploadProgressManeger.removeCallback(url: request.url!) }
-                }
-                
-                guard let (data, urlResponse) = try? await URLSession.shared.data(for: request, delegate: self) else {
+                let delegate = UploadProgressDelegate(total: Int64(fileSize), callback: progress)
+                guard let (data, urlResponse) = try? await URLSession.shared.data(for: request, delegate: delegate) else {
                     throw RetryError.Retry
                 }
                 try await checkResponse(urlResponse)
@@ -806,7 +802,7 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                 }
                 try await progress?(Int64(fileSize), Int64(fileSize))
                 return id
-            }, semaphore: uploadSemaphore)
+            }, semaphore: uploadSemaphore, maxCall: 3)
         }
         catch {
             return nil
@@ -879,14 +875,10 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                         let jsondata = "{\"cursor\":{\"session_id\":\"\(session_id)\",\"offset\":\(offset)},\"commit\": {\"path\":\"\(self.convertUnicode("\(parentId)/\(uploadname)"))\",\"mode\":\"add\",\"autorename\":true,\"mute\":false,\"strict_conflict\":false}}";
                         request.setValue(jsondata, forHTTPHeaderField: "Dropbox-API-Arg")
                     }
-                    await uploadProgressManeger.setCallback(url: request.url!, total: Int64(fileSize), callback: progress)
-                    defer {
-                        Task { await uploadProgressManeger.removeCallback(url: request.url!) }
-                    }
-                    await uploadProgressManeger.setOffset(url: request.url!, offset: Int64(offset))
+                    let delegate = UploadProgressDelegate(offset: Int64(offset), total: Int64(fileSize), callback: progress)
                     offset += srcData.count
                     
-                    guard let (data, urlResponse) = try? await URLSession.shared.upload(for: request, from: srcData, delegate: self) else {
+                    guard let (data, urlResponse) = try? await URLSession.shared.upload(for: request, from: srcData, delegate: delegate) else {
                         throw RetryError.Retry
                     }
                     try await checkResponse(urlResponse)
@@ -926,6 +918,10 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                             return id
                         }
                     }
+                    if session_id == "" {
+                        // the start was refused. The next part would start a session of its own, without the first one
+                        throw RetryError.Retry
+                    }
                 }
                 throw RetryError.Retry
             }, semaphore: uploadSemaphore, maxCall: 3)
@@ -952,18 +948,5 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
             }
         }
         return ret
-    }
-
-    public func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
-        if let url = task.originalRequest?.url {
-            Task {
-                do {
-                    try await uploadProgressManeger.progress(url: url, currnt: totalBytesSent)
-                }
-                catch {
-                    task.cancel()
-                }
-            }
-        }
     }
 }

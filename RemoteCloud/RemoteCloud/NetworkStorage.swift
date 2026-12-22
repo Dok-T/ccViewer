@@ -79,6 +79,32 @@ struct WebLoginView: View {
     }
 }
 
+/// Reports what one request has sent, and stops the request when the callback throws (the user cancelled).
+/// For the services where all uploads go to the same address: URLProgressManeger, which goes by address, mixes them up.
+final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    private let offset: Int64
+    private let total: Int64
+    private let callback: ((Int64, Int64) async throws -> Void)?
+    
+    init(offset: Int64 = 0, total: Int64, callback: ((Int64, Int64) async throws -> Void)?) {
+        self.offset = offset
+        self.total = total
+        self.callback = callback
+    }
+    
+    func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+        guard let callback else { return }
+        Task { [offset, total] in
+            do {
+                try await callback(offset + totalBytesSent, total)
+            }
+            catch {
+                task.cancel()
+            }
+        }
+    }
+}
+
 public class NetworkStorage: RemoteStorageBase {
     actor URLProgressManeger {
         var callbacks: [String: ((Int64, Int64) async throws -> Void)?] = [:]
@@ -200,7 +226,12 @@ public class NetworkStorage: RemoteStorageBase {
         if cancelTime.timeIntervalSinceNow > 0 {
             throw CancellationError()
         }
-        if await semaphore.wait(timeout: .seconds(5)) == .timeout {
+        // An upload that waits for a free slot has not failed: with more uploads than slots, the later ones
+        // gave up while the first ones were still running. Other calls give up at some point, as they can be nested.
+        while semaphore !== callSemaphore, await semaphore.wait(timeout: .seconds(5)) == .timeout {
+            try Task.checkCancellation()
+        }
+        if semaphore === callSemaphore, await semaphore.wait(timeout: .seconds(5)) == .timeout {
             if cancelTime.timeIntervalSinceNow > 0 {
                 cancelTime = Date(timeIntervalSinceNow: 0.1)
                 try await Task.sleep(for: .milliseconds(100))

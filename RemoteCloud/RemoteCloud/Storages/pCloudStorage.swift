@@ -889,12 +889,8 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
                 let fileSize2 = attr2[.size] as! UInt64
                 try await progress?(0, Int64(fileSize2))
                 
-                await uploadProgressManeger.setCallback(url: request.url!, total: Int64(fileSize2), callback: progress)
-                defer {
-                    Task { await uploadProgressManeger.removeCallback(url: request.url!) }
-                }
-                
-                guard let (data, _) = try? await URLSession.shared.upload(for: request, fromFile: tmpurl, delegate: self) else {
+                let delegate = UploadProgressDelegate(total: Int64(fileSize2), callback: progress)
+                guard let (data, _) = try? await URLSession.shared.upload(for: request, fromFile: tmpurl, delegate: delegate) else {
                     throw RetryError.Retry
                 }
                 guard let object = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
@@ -903,6 +899,10 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
                 guard let result = object["result"] as? Int, result == 0 else {
                     print(object)
                     try await failIfTokenInvalid(object["result"] as? Int)
+                    if let result = object["result"] as? Int, (2000..<3000).contains(result) {
+                        // refused (storage full, folder gone, name not allowed...): sending the file again would not help
+                        throw RetryError.Failed
+                    }
                     throw RetryError.Retry
                 }
                 guard let metadatas = object["metadata"] as? [[String: Any]], var metadata = metadatas.first else {
@@ -938,17 +938,4 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
             return nil
         }
     }
-    
-    public func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
-        if let url = task.originalRequest?.url {
-            Task {
-                do {
-                    try await uploadProgressManeger.progress(url: url, currnt: totalBytesSent)
-                }
-                catch {
-                    task.cancel()
-                }
-            }
-        }
     }
-}

@@ -1377,23 +1377,18 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         guard let key = await masterKeys().first else { return nil }
         
         guard let nameHashed = await nameHash(newname) else { return nil }
-        let json1: [String: Any] = [
-            "name": newname,
-            "size": oldInfo["size"] as! Int,
-            "mime": oldInfo["mime"] as! String,
-            "lastModified": oldInfo["lastModified"] as! Int,
-            "creation": oldInfo["creation"] as! Int,
-            "hash": oldInfo["hash"] as! String,
-            "key": oldInfo["key"] as! String,
-            "chunks": oldInfo["chunks"] as! Int,
-            "region": oldInfo["region"] as! String,
-            "bucket": oldInfo["bucket"] as! String,
-            "version": oldInfo["version"] as! Int,
-        ]
+        guard let fileKey = oldInfo["key"] as? String else { return nil }
+        var json1: [String: Any] = ["name": newname]
+        // files of other clients can lack some of these
+        for field in ["size", "mime", "lastModified", "creation", "hash", "key", "chunks", "region", "bucket", "version"] {
+            if let value = oldInfo[field], !(value is NSNull) {
+                json1[field] = value
+            }
+        }
         guard let json1data = try? JSONSerialization.data(withJSONObject: json1) else { return nil }
         guard let metadataEncrypted = await encodeMetadata(key: key, metadata: String(data: json1data, encoding: .utf8)!) else { return nil }
         guard let json2data = try? JSONSerialization.data(withJSONObject: ["name": newname]) else { return nil }
-        guard let nameEncrypted = await encodeMetadata(key: oldInfo["key"] as! String, metadata: String(data: json2data, encoding: .utf8)!, fileKey: true) else { return nil }
+        guard let nameEncrypted = await encodeMetadata(key: fileKey, metadata: String(data: json2data, encoding: .utf8)!, fileKey: true) else { return nil }
         
         do {
             return try await callWithRetry(action: { [self] in
@@ -1714,7 +1709,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             var count = 0
             for chunk in 0..<chunks {
                 if Task.isCancelled { break }
-                group.addTask { ()->(Int, String)? in
+                group.addTask { ()->Int? in
                     guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
                     defer { try? handle.close() }
                     try? handle.seek(toOffset: UInt64(pos[chunk]))
@@ -1734,13 +1729,21 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
                     request.setValue("Bearer \(api_key)", forHTTPHeaderField: "Authorization")
                     request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
                     
-                    guard let (data, _) = try? await URLSession.shared.upload(for: request, from: srcData) else { return nil }
-                    return (chunk, String(data: data, encoding: .utf8)!)
+                    // the server answers 200 also when it refuses a part: the status in the answer counts
+                    for wait in [1, 3, 0] {
+                        if let (data, _) = try? await URLSession.shared.upload(for: request, from: srcData),
+                           let answer = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+                           answer["status"] as? Bool == true {
+                            return chunk
+                        }
+                        if Task.isCancelled { break }
+                        try? await Task.sleep(for: .seconds(wait))
+                    }
+                    return nil
                 }
                 count += 1
                 while count > 10 {
-                    if let next = await group.next(), let (i, str) = next {
-                        print(i, str)
+                    if let next = await group.next(), next != nil {
                         doneCount += 1
                         do { try await progress?(Int64(pos[doneCount]), Int64(pos.last!)) } catch { return }
                     }
@@ -1749,8 +1752,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             }
             while count > 0 {
                 if Task.isCancelled { break }
-                if let next = await group.next(), let (i, str) = next {
-                    print(i, str)
+                if let next = await group.next(), next != nil {
                     doneCount += 1
                     do { try await progress?(Int64(pos[doneCount]), Int64(pos.last!)) } catch { return }
                 }

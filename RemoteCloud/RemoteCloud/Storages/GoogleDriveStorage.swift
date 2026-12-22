@@ -1186,75 +1186,66 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
                 }
                 
                 var offset = 0
-                var eof = false
-                while !eof {
-                    guard let srcData = try handle.read(upToCount: 32*1024*1024) else {
-                        throw RetryError.Retry
+                var failures = 0
+                // A request without content asks the server how much it has. For an empty file that is the upload.
+                var ask = fileSize == 0
+                while failures < 5 {
+                    let srcData: Data
+                    if ask {
+                        srcData = Data()
+                        request2.setValue("bytes */\(fileSize)", forHTTPHeaderField: "Content-Range")
                     }
-                    if srcData.count < 32*1024*1024 {
-                        eof = true
+                    else {
+                        try handle.seek(toOffset: UInt64(offset))
+                        guard let part = try handle.read(upToCount: 32*1024*1024), !part.isEmpty else {
+                            throw RetryError.Retry
+                        }
+                        srcData = part
+                        request2.setValue("bytes \(offset)-\(offset+srcData.count-1)/\(fileSize)", forHTTPHeaderField: "Content-Range")
                     }
-                    request2.setValue("bytes \(offset)-\(offset+srcData.count-1)/\(fileSize)", forHTTPHeaderField: "Content-Range")
                     await uploadProgressManeger.setOffset(url: uploadUrl, offset: Int64(offset))
-                    offset += srcData.count
                     
-                    guard let (data2, response2) = try? await URLSession.shared.upload(for: request2, from: srcData, delegate: self) else {
-                        throw RetryError.Retry
-                    }
-                    guard let httpResponse = response2 as? HTTPURLResponse else {
-                        print(response2)
-                        throw RetryError.Retry
-                    }
-                    switch httpResponse.statusCode {
+                    let answer = try? await URLSession.shared.upload(for: request2, from: srcData, delegate: self)
+                    let httpResponse = answer?.1 as? HTTPURLResponse
+                    let status = httpResponse?.statusCode ?? 0
+                    switch status {
                     case 200...201:
-                        print(String(data: data2, encoding: .utf8) ?? "")
-                        guard let object = try? JSONSerialization.jsonObject(with: data2, options: []) as? [String: Any] else {
+                        guard let data2 = answer?.0,
+                              let object = try? JSONSerialization.jsonObject(with: data2, options: []) as? [String: Any],
+                              let id = object["id"] as? String else {
                             throw RetryError.Retry
                         }
-                        guard let id = object["id"] as? String else {
-                            throw RetryError.Retry
-                        }
-                        if await getFile(fileId: id, parentId: parentId, parentPath: parentPath) {
-                            try await progress?(Int64(fileSize), Int64(fileSize))
-                            return id
-                        }
+                        // the file is stored, also when its details cannot be read now: sending it again would make a second one
+                        _ = await getFile(fileId: id, parentId: parentId, parentPath: parentPath)
+                        try await progress?(Int64(fileSize), Int64(fileSize))
+                        return id
                     case 308:
-                        guard let range = httpResponse.allHeaderFields["Range"] as? String else {
-                            throw RetryError.Retry
+                        // "bytes=0-12345", or no Range when nothing has arrived
+                        let last = httpResponse?.value(forHTTPHeaderField: "Range")?.components(separatedBy: "-").last
+                        let received = last.flatMap { Int($0) }.map { $0 + 1 } ?? 0
+                        if received > offset {
+                            failures = 0
                         }
-                        print("308 resume \(range)")
-                        if Int(range.replacingOccurrences(of: #"bytes=(\d+)-\d+"#, with: "$1", options: .regularExpression)) ?? -1 != 0 {
-                            throw RetryError.Retry
+                        else if !ask {
+                            failures += 1
                         }
-                        let reqOffset = (Int(range.replacingOccurrences(of: #"bytes=\d+-(\d+)"#, with: "$1", options: .regularExpression)) ?? -1) + 1
-                        
-                        print(reqOffset)
-                        
-                        if offset != reqOffset {
-                            try handle.seek(toOffset: UInt64(reqOffset))
-                            offset = reqOffset
-                        }
-                        eof = false
-                        continue
-                    case 404:
-                        print("404 start from begining")
-                        
-                        try handle.seek(toOffset: 0)
-                        offset = 0
-                        eof = false
-                        continue
-                        
+                        offset = received
+                        ask = false
+                    case 0, 408, 429, 500...599:
+                        print("\(status) resume request")
+                        // throws when the user has cancelled
+                        try await progress?(Int64(offset), Int64(fileSize))
+                        failures += 1
+                        try await Task.sleep(for: .seconds(failures))
+                        ask = true
+                    case 403, 404, 410:
+                        // too many requests, or the session is gone: start again with a new one
+                        throw RetryError.Retry
                     default:
-                        print("\(httpResponse.statusCode) resume request")
-                        print("\(httpResponse.allHeaderFields)")
-                        
-                        try handle.seek(toOffset: 0)
-                        offset = 0
-                        eof = false
-                        continue
+                        throw RetryError.Failed
                     }
                 }
-                throw RetryError.Retry
+                throw RetryError.Failed
             }, semaphore: uploadSemaphore, maxCall: 3)
         }
         catch {

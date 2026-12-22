@@ -486,6 +486,27 @@ actor SftpConnection {
         try await ensureConnected()
         guard let sftp = sftpSession else { throw SSHError.memoryError }
         
+        // libssh renames with posix-rename, which replaces a file of the new name without a question
+        if let taken = resolve(newPath).withCString({ sftp_lstat(sftp, $0) }) {
+            defer { sftp_attributes_free(taken) }
+            // "a.txt" to "A.txt" on a server that takes them for the same name: this is the file itself
+            guard oldPath.lowercased() == newPath.lowercased(), oldPath != newPath,
+                  let old = resolve(oldPath).withCString({ sftp_lstat(sftp, $0) }) else {
+                throw SSHError.sftpError(11) // SSH_FX_FILE_ALREADY_EXISTS
+            }
+            defer { sftp_attributes_free(old) }
+            guard old.pointee.size == taken.pointee.size, old.pointee.mtime == taken.pointee.mtime else {
+                throw SSHError.sftpError(11)
+            }
+        }
+        else {
+            let code = sftp_get_error(sftp)
+            // SSH_FX_NO_SUCH_FILE, SSH_FX_NO_SUCH_PATH: the name is free
+            guard code == 2 || code == 10 else {
+                try handleSftpErrorAndThrow(code)
+            }
+        }
+        
         let rc = resolve(oldPath).withCString { oldPtr in
             resolve(newPath).withCString { newPtr in
                 sftp_rename(sftp, oldPtr, newPtr)

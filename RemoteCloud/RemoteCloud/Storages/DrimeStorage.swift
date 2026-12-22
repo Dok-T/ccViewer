@@ -783,12 +783,8 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
 
         let total = Int64((try FileManager.default.attributesOfItem(atPath: tmpurl.path)[.size] as? UInt64) ?? fileSize)
         try await progress?(0, total)
-        await uploadProgressManeger.setCallback(url: url, total: total, callback: progress)
-        defer {
-            Task { await uploadProgressManeger.removeCallback(url: url) }
-        }
-
-        let (data, response) = try await URLSession.shared.upload(for: request, fromFile: tmpurl, delegate: self)
+        let delegate = UploadProgressDelegate(total: total, callback: progress)
+        let (data, response) = try await URLSession.shared.upload(for: request, fromFile: tmpurl, delegate: delegate)
         try await checkStatus(response, data: data)
         guard let object = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
               var entry = object["fileEntry"] as? [String: Any] else {

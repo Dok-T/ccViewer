@@ -160,6 +160,8 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         return .S3
     }
     
+    let uploadSemaphore = Semaphore(value: 5)
+    
     var cache_endpoint = ""
     var cache_accessKey = ""
     var cache_secretKey = ""
@@ -728,13 +730,15 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             "Content-Type": "application/xml"
         ]
         
-        let _ = try await sendS3Request(
+        let answer = try await sendS3Request(
             method: "POST",
             path: "",
             queryItems: queryItems,
             additionalHeaders: headers,
             body: xmlData
         )
+        // the answer is 200 also when some objects could not be deleted
+        try S3ErrorParser.check(answer)
     }
     
     private func escapeXML(_ string: String) -> String {
@@ -782,6 +786,73 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         return newid
     }
     
+    /// Runs a request that can safely be sent again, up to three times while the server is busy or the connection drops.
+    private func withRetry<T>(_ request: () async throws -> T) async throws -> T {
+        for wait in [1, 3] {
+            do {
+                return try await request()
+            }
+            catch let error as NSError where (error.domain.hasPrefix("S3") && error.code >= 500) || (error.domain == NSURLErrorDomain && error.code != NSURLErrorCancelled) {
+                try await Task.sleep(for: .seconds(wait))
+            }
+        }
+        return try await request()
+    }
+    
+    /// Copies an object within the bucket. When this throws, the source must stay.
+    private func copyObject(from source: String, to key: String) async throws {
+        let copySource = "/\(await getBucket())/\(source)"
+        let headers = ["x-amz-copy-source": s3PercentEncode(copySource, isPath: true)]
+        try await withRetry {
+            let answer = try await sendS3Request(method: "PUT", path: key, additionalHeaders: headers, body: Data())
+            try S3ErrorParser.check(answer)
+        }
+    }
+    
+    /// A copy replaces an object of that name without a question: look before a rename or a move.
+    /// A key that ends with "/" is a folder, and is taken when anything is in it.
+    private func isTaken(_ key: String) async throws -> Bool {
+        let queryItems = [
+            URLQueryItem(name: "list-type", value: "2"),
+            URLQueryItem(name: "max-keys", value: "1"),
+            URLQueryItem(name: "prefix", value: key)
+        ]
+        // the keys come sorted: the key itself is the first one with this prefix
+        let parser = S3AllKeysParser(data: try await sendS3Request(method: "GET", path: "", queryItems: queryItems))
+        guard parser.parse() else {
+            throw NSError(domain: "S3Storage", code: -1, userInfo: [NSLocalizedDescriptionKey: "Invalid ListObjectsV2 response"])
+        }
+        guard let first = parser.keys.first else { return false }
+        return key.hasSuffix("/") || first == key
+    }
+    
+    /// Copies all objects of a folder, then deletes the old ones. When a copy fails, all old ones stay.
+    private func moveAll(from oldPrefix: String, to newPrefix: String) async throws {
+        guard try await !isTaken(newPrefix) else {
+            throw NSError(domain: "S3Storage", code: -1, userInfo: [NSLocalizedDescriptionKey: "A folder of this name exists"])
+        }
+        let allKeys = try await listAllKeys(prefix: oldPrefix)
+        let maxConcurrentTasks = 10
+        
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for (index, oldKey) in allKeys.enumerated() {
+                if index >= maxConcurrentTasks {
+                    try await group.next()
+                }
+                group.addTask {
+                    try await self.copyObject(from: oldKey, to: "\(newPrefix)\(oldKey.dropFirst(oldPrefix.count))")
+                }
+            }
+            try await group.waitForAll()
+        }
+        
+        let chunkSize = 1000
+        for i in stride(from: 0, to: allKeys.count, by: chunkSize) {
+            // the new folder is complete: an old object that stays is no loss
+            try? await deleteMultipleObjects(keys: Array(allKeys[i..<min(i + chunkSize, allKeys.count)]))
+        }
+    }
+    
     // MARK: rename file
     private func renameFile(fileId: String, newname: String) async -> String? {
         do {
@@ -796,13 +867,9 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
                 newPath = newname
             }
             
-            let bucket = await getBucket()
-            let copySource = "/\(bucket)/\(fileId)"
-            let encodedSource = s3PercentEncode(copySource, isPath: true)
-            let headers = ["x-amz-copy-source": encodedSource]
-            
+            guard try await !isTaken(newPath) else { return nil }
             // copy to new path
-            let _ = try await sendS3Request(method: "PUT", path: newPath, additionalHeaders: headers, body: Data())
+            try await copyObject(from: fileId, to: newPath)
             
             // delete old path
             let _ = try await sendS3Request(method: "DELETE", path: fileId)
@@ -828,54 +895,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             let parentPath = components.joined(separator: "/")
             let newPrefix = parentPath.isEmpty ? "\(newname)/" : "\(parentPath)/\(newname)/"
             
-            let allKeys = try await listAllKeys(prefix: fileId)
-            
-            let bucket = await getBucket()
-            let maxConcurrentTasks = 10
-            
-            var successfulOldKeys: [String] = []
-            
-            await withTaskGroup(of: String?.self) { group in
-                for (index, oldKey) in allKeys.enumerated() {
-                    if index >= maxConcurrentTasks {
-                        if let successKey = await group.next() as? String {
-                            successfulOldKeys.append(successKey)
-                        }
-                    }
-                    
-                    group.addTask {
-                        let suffix = oldKey.dropFirst(fileId.count)
-                        let newKey = "\(newPrefix)\(suffix)"
-                        
-                        let copySource = "/\(bucket)/\(oldKey)"
-                        let encodedSource = self.s3PercentEncode(copySource, isPath: true)
-                        let headers = ["x-amz-copy-source": encodedSource]
-                        
-                        do {
-                            let _ = try await self.sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: Data())
-                            return oldKey // return if success
-                        } catch {
-                            os_log("%{public}@", log: self.log, type: .error, "Failed to copy inner file: \(oldKey)")
-                            return nil
-                        }
-                    }
-                }
-                
-                for await result in group {
-                    if let successKey = result {
-                        successfulOldKeys.append(successKey)
-                    }
-                }
-            }
-            
-            if !successfulOldKeys.isEmpty {
-                let chunkSize = 1000
-                for i in stride(from: 0, to: successfulOldKeys.count, by: chunkSize) {
-                    let end = min(i + chunkSize, successfulOldKeys.count)
-                    let chunk = Array(successfulOldKeys[i..<end])
-                    try? await deleteMultipleObjects(keys: chunk)
-                }
-            }
+            try await moveAll(from: fileId, to: newPrefix)
             
             return newPrefix
             
@@ -935,13 +955,9 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             if !newPrefix.isEmpty && !newPrefix.hasSuffix("/") { newPrefix += "/" }
             let newKey = "\(newPrefix)\(fileName)"
             
-            let bucket = await getBucket()
-            let copySource = "/\(bucket)/\(fileId)"
-            let encodedSource = s3PercentEncode(copySource, isPath: true)
-            let headers = ["x-amz-copy-source": encodedSource]
-            
+            guard try await !isTaken(newKey) else { return nil }
             // copy new
-            let _ = try await sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: Data())
+            try await copyObject(from: fileId, to: newKey)
             
             // remove old
             let _ = try await sendS3Request(method: "DELETE", path: fileId)
@@ -968,50 +984,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             if !newParentPrefix.isEmpty && !newParentPrefix.hasSuffix("/") { newParentPrefix += "/" }
             let newPrefix = "\(newParentPrefix)\(folderName)/"
             
-            let allKeys = try await listAllKeys(prefix: fileId)
-            
-            let bucket = await getBucket()
-            let maxConcurrentTasks = 10
-            var successfulOldKeys: [String] = []
-            
-            await withTaskGroup(of: String?.self) { group in
-                for (index, oldKey) in allKeys.enumerated() {
-                    if index >= maxConcurrentTasks {
-                        if let successKey = await group.next() as? String {
-                            successfulOldKeys.append(successKey)
-                        }
-                    }
-                    
-                    group.addTask {
-                        let suffix = oldKey.dropFirst(fileId.count)
-                        let newKey = "\(newPrefix)\(suffix)"
-                        
-                        let copySource = "/\(bucket)/\(oldKey)"
-                        let encodedSource = self.s3PercentEncode(copySource, isPath: true)
-                        let headers = ["x-amz-copy-source": encodedSource]
-                        
-                        do {
-                            let _ = try await self.sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: Data())
-                            return oldKey
-                        } catch {
-                            os_log("%{public}@", log: self.log, type: .error, "Failed to copy inner file during move: \(oldKey)")
-                            return nil
-                        }
-                    }
-                }
-                for await result in group {
-                    if let successKey = result { successfulOldKeys.append(successKey) }
-                }
-            }
-            
-            if !successfulOldKeys.isEmpty {
-                let chunkSize = 1000
-                for i in stride(from: 0, to: successfulOldKeys.count, by: chunkSize) {
-                    let end = min(i + chunkSize, successfulOldKeys.count)
-                    let chunk = Array(successfulOldKeys[i..<end])
-                    try? await deleteMultipleObjects(keys: chunk)
-                }
-            }
+            try await moveAll(from: fileId, to: newPrefix)
             
             return newPrefix
             
@@ -1035,16 +1008,24 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         
         let fileAttributes = try FileManager.default.attributesOfItem(atPath: target.path)
         let fileSize = fileAttributes[.size] as? Int64 ?? 0
-        let chunkSize: Int = 5 * 1024 * 1024 // need chunk size >5MiB
+        // a part has at least 5 MiB, and an upload at most 10000 parts
+        let mib = 1024 * 1024
+        let chunkSize = max(5, Int(fileSize) / (10_000 * mib) + 1) * mib
         
         try await progress?(0, fileSize)
+        await uploadSemaphore.wait()
+        defer {
+            Task { await uploadSemaphore.signal() }
+        }
         
         var finalKey: String? = nil
         
         if fileSize <= Int64(chunkSize) {
             let fileData = try Data(contentsOf: target)
             let headers = ["Content-Type": mimeType, "Content-Length": "\(fileSize)"]
-            let _ = try await sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: fileData)
+            try await withRetry {
+                _ = try await sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: fileData)
+            }
             try await progress?(fileSize, fileSize)
             finalKey = newKey
             
@@ -1074,9 +1055,11 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
                         URLQueryItem(name: "uploadId", value: uploadId)
                     ]
                     
-                    let (_, response) = try await sendS3RequestWithResponse(method: "PUT", path: newKey, queryItems: query, body: chunkData)
+                    let (_, response) = try await withRetry {
+                        try await sendS3RequestWithResponse(method: "PUT", path: newKey, queryItems: query, body: chunkData)
+                    }
                     
-                    guard let etag = response.allHeaderFields["Etag"] as? String ?? response.allHeaderFields["ETag"] as? String else {
+                    guard let etag = response.value(forHTTPHeaderField: "ETag") else {
                         throw NSError(domain: "S3", code: -1, userInfo: [NSLocalizedDescriptionKey: "Missing ETag in response"])
                     }
                     
@@ -1085,6 +1068,10 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
                     partNumber += 1
                     
                     try await progress?(uploadedSize, fileSize)
+                }
+                
+                guard uploadedSize == fileSize else {
+                    throw CocoaError(.fileReadUnknown)
                 }
                 
                 var xmlString = "<CompleteMultipartUpload>\n"
@@ -1096,7 +1083,8 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
                 let completeQuery = [URLQueryItem(name: "uploadId", value: uploadId)]
                 guard let xmlBody = xmlString.data(using: .utf8) else { throw URLError(.badURL) }
                 
-                let _ = try await sendS3Request(method: "POST", path: newKey, queryItems: completeQuery, additionalHeaders: ["Content-Type": "application/xml"], body: xmlBody)
+                let answer = try await sendS3Request(method: "POST", path: newKey, queryItems: completeQuery, additionalHeaders: ["Content-Type": "application/xml"], body: xmlBody)
+                try S3ErrorParser.check(answer)
                 
                 finalKey = newKey
                 
@@ -1650,13 +1638,54 @@ class S3AllKeysParser: NSObject, XMLParserDelegate {
         
         switch elementName {
         case "Key":
-            keys.append(value)
+            // not trimmed: a space can be the end of a name
+            keys.append(currentValue)
         case "IsTruncated":
             isTruncated = (value.lowercased() == "true")
         case "NextContinuationToken":
             nextContinuationToken = value
         default:
             break
+        }
+    }
+}
+
+// MARK: - S3 Error Parser
+/// S3 answers 200 before it is done with a copy, a deletion or the end of a multipart upload.
+/// A failure after that stands in the body, as an Error element.
+final class S3ErrorParser: NSObject, XMLParserDelegate {
+    private var path: [String] = []
+    private var value = ""
+    private var code: String?
+    
+    static func check(_ data: Data) throws {
+        let delegate = S3ErrorParser()
+        // S3 sends spaces while it works, to keep the connection open
+        let parser = XMLParser(data: Data(data.drop { $0 <= 0x20 }))
+        parser.delegate = delegate
+        parser.parse()
+        if let code = delegate.code {
+            // like a server error: S3 asks to send these again
+            throw NSError(domain: "S3Storage", code: 500, userInfo: [NSLocalizedDescriptionKey: "S3 error \(code)"])
+        }
+    }
+    
+    func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String : String] = [:]) {
+        if elementName == "Error", code == nil {
+            code = "unknown"
+        }
+        path.append(elementName)
+        value = ""
+    }
+    
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        value += string
+    }
+    
+    func parser(_ parser: XMLParser, didEndElement elementName: String, namespaceURI: String?, qualifiedName qName: String?) {
+        path.removeLast()
+        if elementName == "Code", path.last == "Error", code == "unknown" {
+            code = value
         }
     }
 }
