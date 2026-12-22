@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/ffmpeg"
 
-cd ffmpeg
-patch -p1 <../ffmpeg_mov.patch 
+patch -N -p1 <../ffmpeg_mov.patch

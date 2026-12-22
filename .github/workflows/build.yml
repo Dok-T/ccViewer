@@ -59,7 +59,6 @@ jobs:
           command -v pkg-config || brew install pkgconf
           ./build.sh
 
-      # the build scripts go on after an error: check what they made
       - name: Check native libraries
         run: |
           for lib in library/install/lib/lib{crypto,ssl,ssh}.a work/output/ffmpeg.a; do
@@ -81,7 +80,7 @@ jobs:
       - run: git submodule update --init --depth 1 ffplayer/libebur128
 
       - name: Fetch Google Cast SDK
-        run: .github/scripts/fetch-googlecast.sh
+        run: ./chromecast.sh
 
       - name: Build app
         run: |
@@ -101,7 +100,7 @@ jobs:
           grep -c 'warning:' xcodebuild.log || true
           tail -5 xcodebuild.log
 
-      # Package.resolved is not in the repository: keep a record of what was built
+      # Package.resolved shows the versions that were built
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

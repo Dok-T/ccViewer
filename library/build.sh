@@ -1,12 +1,15 @@
 #!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
 
 install_dir=$(pwd)/install_ios
 
 (
 cd openssl
 
-export CROSS_COMPILE=`xcode-select --print-path`/Toolchains/XcodeDefault.xctoolchain/usr/bin/
-export CROSS_TOP=`xcode-select --print-path`/Platforms/iPhoneOS.platform/Developer/
+developer=$(xcode-select --print-path)
+export CROSS_COMPILE=$developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/
+export CROSS_TOP=$developer/Platforms/iPhoneOS.platform/Developer/
 export CROSS_SDK=iPhoneOS.sdk
 export __CNF_CFLAGS=-fembed-bitcode
 export CFLAGS="-miphoneos-version-min=17.0"
@@ -14,7 +17,9 @@ export CXXFLAGS="-miphoneos-version-min=17.0"
 export LDFLAGS="-miphoneos-version-min=17.0"
 
 
-./Configure --prefix=$install_dir -no-tests -no-legacy ios64-cross && make -j"$(sysctl -n hw.ncpu)" && make install_sw
+./Configure --prefix=$install_dir -no-tests -no-legacy ios64-cross
+make -j"$(sysctl -n hw.ncpu)"
+make install_sw
 make distclean
 )
 

@@ -11,6 +11,15 @@ In version 1.4.0, Chromecast support added.
 
 In version 2.0.0, rewrite for iOS26 and broken features fix. Support OS is switched to >=iOS26. Background upload, download and cast play is available in setting menu.
 
+## What stays on the device
+Files are decrypted in memory. These parts are written to the storage of the device:
+
+- The lists of files, with their decrypted names, sizes and dates. They are kept in the database of the app and are not part of the backups. "Purge cache" does not remove them; deleting the location does.
+- The network cache holds parts of files as the service sent them. Files of an encrypted folder stay encrypted there.
+- Temporary files: a file that you share, drag, copy to another location, cast or upload, and an extracted file of more than 16 MiB from an archive.
+
+Thumbnails are kept encrypted, with a key in the keychain. The other parts have the protection that iOS gives to every app: with a passcode set, they cannot be read after a restart until the first unlock.
+
 ## Video
 [![YouTube](https://img.youtube.com/vi/BelQr_-3t7c/maxresdefault.jpg)](https://www.youtube.com/watch?v=BelQr_-3t7c)
 
