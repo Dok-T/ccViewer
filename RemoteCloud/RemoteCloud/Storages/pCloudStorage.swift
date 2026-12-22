@@ -702,10 +702,20 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
         }
     }
     
+    /// renamefile replaces a file of the same name without a question: look before a rename or a move.
+    /// Also true when the folder cannot be read.
+    private func isTaken(name: String, folderId: Int, fileId: Int) async -> Bool {
+        guard let contents = await listFolder(folderId: folderId) else { return true }
+        return contents.contains { item in
+            (item["name"] as? String)?.caseInsensitiveCompare(name) == .orderedSame && item["fileid"] as? Int != fileId
+        }
+    }
+    
     override func renameItem(fileId: String, newname: String) async -> String? {
         os_log("%{public}@", log: log, type: .debug, "renameItem(pCloud:\(storageName ?? "") \(fileId) \(newname)")
         
         var targetObjectID: NSManagedObjectID? = nil
+        var parentId: String? = nil
         let viewContext = CloudFactory.shared.data.backgroundContext
         let storage = storageName ?? ""
         
@@ -713,12 +723,17 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
             let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
             fetchRequest.predicate = NSPredicate(format: "id == %@ && storage == %@", fileId, storage)
             fetchRequest.fetchLimit = 1
-            targetObjectID = (try? viewContext.fetch(fetchRequest))?.first?.objectID
+            let item = (try? viewContext.fetch(fetchRequest))?.first
+            targetObjectID = item?.objectID
+            parentId = item?.parent
         }
         
         let metadata: [String: Any]?
         if fileId.starts(with: "f") {
             let id = Int(fileId.dropFirst()) ?? 0
+            guard let parentId, await !isTaken(name: newname, folderId: Int(parentId.dropFirst()) ?? 0, fileId: id) else {
+                return nil
+            }
             metadata = await renamefile(fileId: id, toName: newname)
         } else if fileId.starts(with: "d") {
             let id = Int(fileId.dropFirst()) ?? 0
@@ -751,6 +766,7 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
         os_log("%{public}@", log: log, type: .debug, "moveItem(pCloud:\(storageName ?? "") \(fileId) \(fromParentId) \(toParentId)")
         
         var targetObjectID: NSManagedObjectID? = nil
+        var name: String? = nil
         var toParentPath: String? = nil
         let viewContext = CloudFactory.shared.data.backgroundContext
         let storage = storageName ?? ""
@@ -759,7 +775,9 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
             let fetchRequest1 = NSFetchRequest<RemoteData>(entityName: "RemoteData")
             fetchRequest1.predicate = NSPredicate(format: "id == %@ && storage == %@", fileId, storage)
             fetchRequest1.fetchLimit = 1
-            targetObjectID = (try? viewContext.fetch(fetchRequest1))?.first?.objectID
+            let item = (try? viewContext.fetch(fetchRequest1))?.first
+            targetObjectID = item?.objectID
+            name = item?.name
             
             if toParentId != "" {
                 let fetchRequest2 = NSFetchRequest<RemoteData>(entityName: "RemoteData")
@@ -775,6 +793,9 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
             metadata = await renamefolder(folderId: id, toFolderId: toId)
         } else if fileId.starts(with: "f") {
             let id = Int(fileId.dropFirst()) ?? 0
+            guard let name, await !isTaken(name: name, folderId: toId, fileId: id) else {
+                return nil
+            }
             metadata = await renamefile(fileId: id, toFolderId: toId)
         } else {
             return nil

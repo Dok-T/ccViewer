@@ -244,6 +244,13 @@ actor SftpConnection {
         guard let sshSession else {
             throw SSHError.memoryError
         }
+        // A sign-out or new settings can call disconnect() while this waits, which frees the session.
+        let id = currentSessionId
+        func checkAlive() throws {
+            guard id == currentSessionId, self.sshSession != nil else {
+                throw SSHError.connectError("Disconnected")
+            }
+        }
         
         connectionInfo.hostname.withCString { hostPtr in
             _ = ssh_options_set(sshSession, SSH_OPTIONS_HOST, hostPtr)
@@ -260,6 +267,7 @@ actor SftpConnection {
         repeat {
             rc = ssh_connect(sshSession)
             await Task.yield()
+            try checkAlive()
         } while rc == SSH_AGAIN
         if rc != SSH_OK {
             let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(sshSession)))
@@ -297,7 +305,9 @@ actor SftpConnection {
                 authRejected = true
                 throw SSHError.keyError("Server key verification failed.")
             }
-            guard await onHostKeyVerification(question) else {
+            let accepted = await onHostKeyVerification(question)
+            try checkAlive()
+            guard accepted else {
                 disconnect()
                 throw SSHError.keyError("Server key verification failed.")
             }
@@ -327,6 +337,7 @@ actor SftpConnection {
             repeat {
                 rc = ssh_userauth_publickey(sshSession, nil, privkey)
                 await Task.yield()
+                try checkAlive()
             } while rc == SSH_AGAIN
             
             if rc != SSH_AUTH_SUCCESS.rawValue {
@@ -345,6 +356,7 @@ actor SftpConnection {
                     ssh_userauth_password(sshSession, nil, passPtr)
                 }
                 await Task.yield()
+                try checkAlive()
             } while rc == SSH_AGAIN
             if rc != SSH_AUTH_SUCCESS.rawValue {
                 let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(sshSession)))
@@ -365,6 +377,7 @@ actor SftpConnection {
         repeat {
             rc = sftp_init(sftpSession)
             await Task.yield()
+            try checkAlive()
         } while rc == SSH_AGAIN
         if rc != SSH_OK {
             let sftpError = sftp_get_error(sftpSession)
@@ -656,7 +669,9 @@ actor SftpConnection {
         guard let file = targetPath.withCString({ sftp_open(sftp, $0, flags, mode) }) else {
             try handleSftpErrorAndThrow(sftp_get_error(sftp))
         }
-        defer { sftp_close(file) }
+        // not sftp_close: after a lost connection the session that the file belongs to is freed
+        let opened = SftpFileHandle(raw: file, sessionId: currentSessionId)
+        defer { closeFile(opened) }
         
         let handle = try FileHandle(forReadingFrom: target)
         defer { try? handle.close() }
@@ -678,6 +693,10 @@ actor SftpConnection {
                 eof = true
             }
             if batchData.isEmpty { break }
+            // other work can use this connection, and lose it, while progress() waits
+            guard sftpSession != nil, opened.sessionId == currentSessionId else {
+                throw SSHError.connectError("Disconnected")
+            }
             
             try batchData.withUnsafeBytes { ptr in
                 guard let baseAddress = ptr.baseAddress else { return }

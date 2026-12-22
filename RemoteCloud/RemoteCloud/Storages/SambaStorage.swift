@@ -751,6 +751,12 @@ public class SambaStorage: NetworkStorage {
                 else if session.connectedTree == nil {
                     try await session.treeConnect(path: share)
                 }
+                // Whether a rename replaces an existing file is up to a flag of the request: look first.
+                // From "a.txt" to "A.txt" this would find the file itself.
+                if fromPath.lowercased() != toPath.lowercased(),
+                   (try? await session.queryInfo(path: toPath, fileInfoClass: .fileBasicInformation)) != nil {
+                    throw CocoaError(.fileWriteFileExists)
+                }
                 try await session.move(from: fromPath, to: toPath)
                 return "\(share)/\(toPath)"
             }
