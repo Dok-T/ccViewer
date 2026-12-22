@@ -734,55 +734,52 @@ public class Cryptomator: ChildStorage {
         }
     }
     
+    private typealias ProcessedChild = (id: String, name: String, item: RemoteDataDTO, deflatedName: String, isFolder: Bool)
+    
+    /// one entry of an encrypted folder; nil when it is not a file of the vault or cannot be read
+    private func processChild(_ item: RemoteDataDTO, dirId: String, dirIdHash: String, bs: RemoteStorageBase) async -> ProcessedChild? {
+        guard let itemName = item.name, itemName != "dirid.c9r" else { return nil }
+        let isLong = itemName.hasSuffix(shortened_ext)
+        guard isLong || itemName.hasSuffix(normal_ext) else { return nil }
+        
+        var cipherName = itemName
+        var subitems: [RemoteDataDTO] = []
+        if isLong || item.folder {
+            subitems = await findParentStorage(path: [DATA_DIR_NAME, String(dirIdHash.prefix(2)), String(dirIdHash.suffix(30)), itemName])
+        }
+        if isLong {
+            guard let nameitemId = subitems.first(where: { $0.name == "name.c9s" })?.id,
+                  let namedata = try? await bs.read(fileId: nameitemId),
+                  let orgname = String(bytes: namedata, encoding: .utf8) else { return nil }
+            cipherName = orgname
+        }
+        guard let decryptedName = decryptFilename(ciphertextName: cipherName.replacingOccurrences(of: normal_ext, with: ""), dirId: dirId) else { return nil }
+        
+        if let diridItemId = subitems.first(where: { $0.name == "dir.c9r" })?.id {
+            guard let dirdata = try? await bs.read(fileId: diridItemId),
+                  let subdirId = String(bytes: dirdata, encoding: .utf8),
+                  let subdirIdHash = resolveDirectory(dirId: subdirId),
+                  let dirTargetItem = await findParentStorage(path: [DATA_DIR_NAME, String(subdirIdHash.prefix(2)), String(subdirIdHash.suffix(30))], expand: false).first else { return nil }
+            return (id: dirTargetItem.id ?? "", name: decryptedName, item: dirTargetItem, deflatedName: "\(itemName)/\(subdirId)", isFolder: true)
+        }
+        if isLong {
+            guard let contentItem = subitems.first(where: { $0.name == "contents.c9r" }) else { return nil }
+            return (id: contentItem.id ?? "", name: decryptedName, item: contentItem, deflatedName: itemName, isFolder: false)
+        }
+        guard !item.folder else { return nil }
+        return (id: item.id ?? "", name: decryptedName, item: item, deflatedName: itemName, isFolder: false)
+    }
+    
     func subListChildren(dirId: String, fileId: String, path: String) async {
         guard let dirIdHash = resolveDirectory(dirId: dirId) else { return }
         
         let items = await findParentStorage(path: [DATA_DIR_NAME, String(dirIdHash.prefix(2)), String(dirIdHash.suffix(30))])
         
-        var processedItems: [(id: String, name: String, item: RemoteDataDTO, deflatedName: String, isFolder: Bool)] = []
         guard let bs = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else { return }
         
-        for item in items {
-            guard let itemName = item.name else { continue }
-            if itemName == "dirid.c9r" { continue }
-            else if itemName.hasSuffix(shortened_ext) {
-                // long name
-                let subitems = await findParentStorage(path: [DATA_DIR_NAME, String(dirIdHash.prefix(2)), String(dirIdHash.suffix(30)), itemName])
-                guard let nameitem = subitems.first(where: { $0.name == "name.c9s" }), let nameitemId = nameitem.id else { continue }
-                guard let namedata = try? await bs.read(fileId: nameitemId) else { continue }
-                guard let orgname = String(bytes: namedata, encoding: .utf8) else { continue }
-                guard let decryptedName = decryptFilename(ciphertextName: orgname.replacingOccurrences(of: normal_ext, with: ""), dirId: dirId) else { continue }
-                
-                if let diridItem = subitems.first(where: { $0.name == "dir.c9r" }), let diridItemId = diridItem.id {
-                    guard let dirdata = try? await bs.read(fileId: diridItemId) else { continue }
-                    guard let subdirId = String(bytes: dirdata, encoding: .utf8) else { continue }
-                    guard let subdirIdHash = resolveDirectory(dirId: subdirId) else { continue }
-                    guard let dirTargetItem = await findParentStorage(path: [DATA_DIR_NAME, String(subdirIdHash.prefix(2)), String(subdirIdHash.suffix(30))], expand: false).first else { continue }
-                    
-                    processedItems.append((id: dirTargetItem.id ?? "", name: decryptedName, item: dirTargetItem, deflatedName: "\(itemName)/\(subdirId)", isFolder: true))
-                }
-                else if let contentItem = subitems.first(where: { $0.name == "contents.c9r" }) {
-                    processedItems.append((id: contentItem.id ?? "", name: decryptedName, item: contentItem, deflatedName: itemName, isFolder: false))
-                }
-            }
-            else if itemName.hasSuffix(normal_ext) {
-                guard let decryptedName = decryptFilename(ciphertextName: itemName.replacingOccurrences(of: normal_ext, with: ""), dirId: dirId) else { continue }
-                
-                if item.folder {
-                    let subitems = await findParentStorage(path: [DATA_DIR_NAME, String(dirIdHash.prefix(2)), String(dirIdHash.suffix(30)), itemName])
-                    if let diridItem = subitems.first(where: { $0.name == "dir.c9r" }), let diridItemId = diridItem.id {
-                        guard let dirdata = try? await bs.read(fileId: diridItemId) else { continue }
-                        guard let subdirId = String(bytes: dirdata, encoding: .utf8) else { continue }
-                        guard let subdirIdHash = resolveDirectory(dirId: subdirId) else { continue }
-                        guard let dirTargetItem = await findParentStorage(path: [DATA_DIR_NAME, String(subdirIdHash.prefix(2)), String(subdirIdHash.suffix(30))], expand: false).first else { continue }
-                        
-                        processedItems.append((id: dirTargetItem.id ?? "", name: decryptedName, item: dirTargetItem, deflatedName: "\(itemName)/\(subdirId)", isFolder: true))
-                    }
-                }
-                else {
-                    processedItems.append((id: item.id ?? "", name: decryptedName, item: item, deflatedName: itemName, isFolder: false))
-                }
-            }
+        // a folder and a long name each need requests of their own: several at once
+        let processedItems = await items.concurrentCompactMap(limit: 5) { [self] item in
+            await processChild(item, dirId: dirId, dirIdHash: dirIdHash, bs: bs)
         }
         
         let viewContext = CloudFactory.shared.data.backgroundContext

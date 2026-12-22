@@ -691,9 +691,12 @@ public class CloudFactory {
 
     /// Out of the list before logout: a logout that looks for other storages of its account sees only the surviving ones.
     private func remove(_ storages: [(String, RemoteStorage)]) async -> Bool {
+        var names = LocationNames()
         for (name, _) in storages {
             await storageList.remove(name)
+            names.forget(name)
         }
+        names.save()
         for (name, storage) in storages {
             await storage.logout()
             // records of older versions, "<base>_depended_<child>" holding the child's name
@@ -1237,6 +1240,32 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     }
 }
 
+extension Sequence {
+    /// Runs the transform on several elements at once, at most `limit` of them. The results keep the order of the
+    /// elements; a nil is left out.
+    func concurrentCompactMap<T>(limit: Int, _ transform: @escaping (Element) async -> T?) async -> [T] {
+        await withTaskGroup(of: (Int, T?).self) { group in
+            var results: [Int: T] = [:]
+            var iterator = enumerated().makeIterator()
+            func start() {
+                if let (index, element) = iterator.next() {
+                    group.addTask {
+                        (index, await transform(element))
+                    }
+                }
+            }
+            for _ in 0..<limit {
+                start()
+            }
+            while let (index, result) = await group.next() {
+                results[index] = result
+                start()
+            }
+            return results.sorted { $0.key < $1.key }.map { $0.value }
+        }
+    }
+}
+
 public actor Semaphore {
     private var value: Int64
     private var waiters: [UUID: CheckedContinuation<Void, Never>] = [:]
@@ -1390,6 +1419,10 @@ extension CloudFactory {
                 }
                 try? context.save()
             }
+
+            var names = LocationNames()
+            names.rename(from: oldName, to: newName)
+            names.save()
 
             (storage as? RemoteStorageBase)?.storageName = newName
             await storageList.remove(oldName)

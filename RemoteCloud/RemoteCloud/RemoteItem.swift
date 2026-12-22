@@ -159,6 +159,18 @@ public class dataItems {
         return ([plainPath] + chain).joined(separator: Self.playlistChainSeparator) + (chain.isEmpty ? Self.playlistChainSeparator : "")
     }
 
+    // The path field with the names of the locations changed: "<location>:/path", then the ids of the folder chain
+    private func playlistField(_ field: String, name: (String) -> String, id: (String) -> String) -> String {
+        var parts = field.components(separatedBy: Self.playlistChainSeparator)
+        if let end = parts[0].range(of: ":/") {
+            parts[0].replaceSubrange(..<end.lowerBound, with: name(String(parts[0][..<end.lowerBound])))
+        }
+        for i in parts.indices.dropFirst() {
+            parts[i] = id(parts[i])
+        }
+        return parts.joined(separator: Self.playlistChainSeparator)
+    }
+
     // The folder chain of an item from the parents in the local cache; nil when one of them is not cached.
     public func folderChain(storage: String, fileId: String) async -> [String]? {
         var chain: [String] = []
@@ -260,7 +272,10 @@ public class dataItems {
             currentVersion?.isResolved = true
         }
         await playlistFile.close()
-        return data
+        let names = LocationNames()
+        return data.map { item in
+            (names.current(item.0), names.currentID(item.1), playlistField(item.2, name: names.current, id: names.currentID), item.3)
+        }
     }
     
     public func setPlaylist(playlistName: String, items: [(String, String, String, String)]) async {
@@ -283,7 +298,10 @@ public class dataItems {
                 return
             }
         }
-        let playlistFile = PlaylistDocument(fileURL: url, userData: items)
+        let names = LocationNames()
+        let playlistFile = PlaylistDocument(fileURL: url, userData: items.map { item in
+            (names.stored(item.0), names.storedID(item.1), playlistField(item.2, name: names.stored, id: names.storedID), item.3)
+        })
         await playlistFile.save(to: url, for: .forOverwriting)
         if playlistFile.documentState == .inConflict {
             let currentVersion = NSFileVersion.currentVersionOfItem(at: url)

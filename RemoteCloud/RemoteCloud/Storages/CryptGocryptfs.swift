@@ -395,24 +395,20 @@ public class CryptGocryptfs: ChildStorage {
                 }
             }
             
-            for itemData in items {
-                if let id = itemData.id, let rawName = itemData.name {
-                    if rawName == "gocryptfs.conf" || rawName == "gocryptfs.diriv" { continue }
+            // a long name needs a request of its own: several at once
+            processedItems = await items.concurrentCompactMap(limit: 5) { [self, longMap] itemData -> (id: String, name: String, item: RemoteDataDTO)? in
+                guard let id = itemData.id, let rawName = itemData.name, rawName != "gocryptfs.conf", rawName != "gocryptfs.diriv" else { return nil }
+                
+                if rawName.hasPrefix("gocryptfs.longname.") {
+                    guard rawName.hasSuffix(".name"), let longid = longMap[String(rawName.dropLast(5))],
+                          let nameData = try? await bs.read(fileId: id),
+                          let bodyitem = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: longid) else { return nil }
                     
-                    if rawName.hasPrefix("gocryptfs.longname.") {
-                        if rawName.hasSuffix(".name") {
-                            guard let nameData = try? await bs.read(fileId: id) else { continue }
-                            let longRawName = String(rawName.dropLast(5))
-                            guard let longid = longMap[longRawName], let bodyitem = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: longid) else { continue }
-                            
-                            let finalName = decryptFileName(cipherData: nameData, diriv: dirIV) ?? (bodyitem.name ?? "")
-                            processedItems.append((id: longid, name: finalName, item: bodyitem))
-                        }
-                    } else {
-                        let finalName = decryptFileName(cipherData: rawName.data(using: .utf8)!, diriv: dirIV) ?? (itemData.name ?? "")
-                        processedItems.append((id: id, name: finalName, item: itemData))
-                    }
+                    let finalName = decryptFileName(cipherData: nameData, diriv: dirIV) ?? (bodyitem.name ?? "")
+                    return (id: longid, name: finalName, item: bodyitem)
                 }
+                let finalName = decryptFileName(cipherData: rawName.data(using: .utf8)!, diriv: dirIV) ?? rawName
+                return (id: id, name: finalName, item: itemData)
             }
         } else {
             for itemData in items {
