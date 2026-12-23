@@ -367,7 +367,7 @@ class Encoder {
                         break
                     }
                 }
-                sleep(1)
+                try? await Task.sleep(for: .seconds(1))
             }
             
             let m3u8file = OutputStream(url: self.dest.appendingPathComponent("stream.m3u8"), append: false)
@@ -441,6 +441,8 @@ class Encoder {
     }
     
     func encode_sound(channel: Int, pcm_data: UnsafeBufferPointer<UInt8>, pts: Double) {
+        // missing when its folder could not be made (disk full)
+        guard channel < audios.count, channel + 1 < writer.count else { return }
         let group = DispatchGroup()
         group.enter()
         audios[channel].bufferQueue.async {
@@ -456,6 +458,7 @@ class Encoder {
     }
     
     func encode_text(channel: Int, text: String, pts_start: Double, pts_end: Double) {
+        guard channel < subwriter.count else { return }
         subwriter[channel]?.write_text(caption: text, pts_start: pts_start, pts_end: pts_end)
     }
     
@@ -493,7 +496,7 @@ class Encoder {
             self.compressionSession = nil
             
             if self.audio_count >= 0 {
-                for channel in 0...self.audio_count {
+                for channel in 0...self.audio_count where channel < self.writer.count && channel <= self.audios.count {
                     if let writer = self.writer[channel], !writer.finalized {
                         if channel > 0 {
                             self.audios[channel-1].process_sound(writer: writer, final: true)
@@ -503,7 +506,7 @@ class Encoder {
                 }
             }
             if self.subtitle_count > 0 {
-                for i in 0..<self.subtitle_count {
+                for i in 0..<self.subtitle_count where i < self.subwriter.count {
                     if let writer = self.subwriter[i] {
                         writer.finalize()
                     }

@@ -15,13 +15,14 @@ extern "C" {
 void setParam(struct stream_param * param)
 {
     Player *player = new Player();
-    param->player = player;
     player->name = param->name;
     player->param = param;
 
     player->arib_to_text = param->arib_convert_text != 0;
     player->playback_rate = param->playback_rate;
     player->loudnorm = param->loudnorm != 0;
+    // last: other threads can use it from here
+    param->player = player;
 }
 
 void freeParam(struct stream_param * param)
@@ -46,10 +47,11 @@ void quitPlayer(struct stream_param * param)
 
 double load_sound(void *arg, float *buffer, int num_packets)
 {
-    if(!arg) return -1;
+    // not a number: no position yet
+    if(!arg) return std::nan("");
     struct stream_param *param = (struct stream_param *)arg;
     auto player = (Player *)param->player;
-    if(!player) return -1;
+    if(!player) return std::nan("");
     return player->load_sound(buffer, num_packets);
 }
 

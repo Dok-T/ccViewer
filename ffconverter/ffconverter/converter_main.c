@@ -100,16 +100,20 @@ int run_play(void *arg)
     return 0;
 }
 
-int run_finish(void *arg)
+int run_wait(void *arg)
 {
     struct convert_param *param = (struct convert_param *)arg;
     
-    int status = waitParseThread(param);
+    return waitParseThread(param);
+}
+
+/* after run_wait(), and only when no other thread uses arg any more */
+void run_free(void *arg)
+{
+    struct convert_param *param = (struct convert_param *)arg;
     
     freeParam(param);
     av_freep(&arg);
-    
-    return status;
 }
 
 int abort_run(void *arg)

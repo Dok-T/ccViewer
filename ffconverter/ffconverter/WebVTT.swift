@@ -131,6 +131,7 @@ class WebVTTwriter {
 
     func write_text(caption: String, pts_start: Double, pts_end: Double) {
         if caption.filter({ !$0.isWhitespace }).isEmpty { return }
+        guard pts_start.isFinite, pts_end.isFinite else { return }
         writeQueue.async {
             if self.finalized { return }
             self.cues.append(Cue(start: pts_start, end: pts_end, text: self.sanitize_str(str: caption)))

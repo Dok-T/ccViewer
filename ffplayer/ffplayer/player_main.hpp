@@ -37,7 +37,8 @@ void *make_arg(const char *name,
                void(*change_lang)(void *opaque, const char *buffer, int type, int idx));
 
 int run_play(void *arg);
-int run_finish(void *arg);
+int run_wait(void *arg);
+void run_free(void *arg);
 int run_quit(void *arg);
 
 int run_seek(void *arg, long long pos, long long bytepos);

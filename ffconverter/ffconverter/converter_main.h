@@ -31,7 +31,8 @@ void *makeconvert_arg(char *name,
                       void(*stream_select)(void *opaque, int *result, int video_count, const int video_index[], const char * const video_language[], int subtile_count, const int subtile_index[], const char * const subtitle_language[]),
                       void(*finish_stream)(void *opaque, int streamidx));
 int run_play(void *arg);
-int run_finish(void *arg);
+int run_wait(void *arg);
+void run_free(void *arg);
 
 int abort_run(void *arg);
 

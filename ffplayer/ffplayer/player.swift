@@ -111,6 +111,48 @@ public class PiPManager {
     public var stopCallback: (() -> Void)?
 }
 
+/// The player of FFmpeg that runs now. The sound callback, the buttons and the remote commands use it
+/// from their own threads, so it must not be freed while one of them is still inside.
+final class NativePlayer: @unchecked Sendable {
+    private let condition = NSCondition()
+    private var pointer: UnsafeMutableRawPointer?
+    private var users = 0
+    
+    func open(_ param: UnsafeMutableRawPointer) {
+        condition.lock()
+        pointer = param
+        condition.unlock()
+    }
+    
+    /// Does nothing when no player runs. No lock is held during `body`: it may call back or wait.
+    func use(_ body: (UnsafeMutableRawPointer) -> Void) {
+        condition.lock()
+        guard let param = pointer else {
+            condition.unlock()
+            return
+        }
+        users += 1
+        condition.unlock()
+        body(param)
+        condition.lock()
+        users -= 1
+        if users == 0 {
+            condition.broadcast()
+        }
+        condition.unlock()
+    }
+    
+    /// Nobody uses the player any more when this returns.
+    func close() {
+        condition.lock()
+        pointer = nil
+        while users > 0 {
+            condition.wait()
+        }
+        condition.unlock()
+    }
+}
+
 public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDelegate, AVPictureInPictureControllerDelegate {
     let playlist: Bool
     let playAll: Bool
@@ -175,7 +217,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
     
     var isCancel = false
     let semaphore = DispatchSemaphore(value: 1)
-    var param: UnsafeMutableRawPointer?
+    let player = NativePlayer()
     
     var userBreak = false
     // the user moved to another item (next / previous) while playing
@@ -648,7 +690,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
     public func onStop() {
         isCancel = true
         stream?.isLive = false
-        if let param {
+        player.use { param in
             run_quit(param)
         }
         sound?.stop()
@@ -659,7 +701,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
         userBreak = interactive
         isCancel = true
         stream?.isLive = false
-        if let param {
+        player.use { param in
             run_quit(param)
         }
         sound?.stop()
@@ -686,13 +728,13 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             let part = t > 0 ? min(1, max(0, (pos - tm) / t)) : 0
             let pos64: Int64 = Int64(part * Double(s)) + st
             let time64: Int64 = Int64(pos * 1000000)
-            if let param {
+            player.use { param in
                 run_seek(param, time64, pos64)
             }
         }
         else {
             let pos64: Int64 = Int64(pos * 1000000)
-            if let param {
+            player.use { param in
                 run_seek(param, pos64, -1)
             }
         }
@@ -702,7 +744,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
         if (remoteItem as? DVDRemoteItem) != nil {
             let pos64: Int64 = Int64(pos * Double(remoteItem?.size ?? 0))
             let time64: Int64 = Int64(pos * mediaDuration * 1000000)
-            if let param {
+            player.use { param in
                 run_seek(param, time64, pos64)
             }
         }
@@ -712,13 +754,13 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
     }
 
     public func onSeekBytes(_ pos: Int64) {
-        if let param {
+        player.use { param in
             run_seek(param, 0, pos)
         }
     }
 
     public func onSeekChapter(_ inc: Int) {
-        if let param {
+        player.use { param in
             if let dvdItem = remoteItem as? DVDRemoteItem {
                 var chaptDuration = 0.0
                 var currentCapter = 0
@@ -752,19 +794,19 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
     }
     
     public func onPause(_ state: Bool) async {
-        if let param {
+        player.use { param in
             run_pause(param, state ? 1 : 0)
         }
     }
 
     public func onCycleCh(_ tag: Int) {
-        if let param {
+        player.use { param in
             run_cycle_ch(param, Int32(tag))
         }
     }
     
     public func setPlaybackRate(_ rate: Double) {
-        if let param {
+        player.use { param in
             playbackRate = rate
             run_set_playback_rate(param, rate)
         }
@@ -793,7 +835,12 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             guard let self else {
                 return Double.nan
             }
-            let t = load_sound(self.param, buffer, Int32(capacity/2))
+            // silence when no player is there to fill it
+            buffer?.update(repeating: 0, count: capacity)
+            var t = Double.nan
+            self.player.use { param in
+                t = load_sound(param, buffer, Int32(capacity/2))
+            }
             if t.isFinite {
                 self.playPos = t
             }
@@ -823,6 +870,10 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             }
             curIdx = idx
             isCancel = false
+            // closed between two items (in this order: onClose sets userBreak first, then isCancel)
+            if userBreak {
+                break
+            }
             // the read retries of the previous item must not carry over
             failCount = 0
             let item = remotes[idx]
@@ -864,7 +915,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             ret = await withCheckedContinuation { continuation in
                 let latency = AVAudioSession.sharedInstance().outputLatency
                 print(latency)
-                param = make_arg(
+                let param: UnsafeMutableRawPointer = make_arg(
                     cNamePtr,
                     cPalettePtr,
                     latency,
@@ -890,6 +941,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                     initial_seek,
                     cc_draw,
                     change_lang)
+                player.open(param)
                 
                 Task {
                     defer {
@@ -899,7 +951,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                     await AudioSessionManager.shared.activateSession()
 
                     initDoneSender.send(true)
-                    run_play(param!)
+                    run_play(param)
                     sound?.play()
                     let task = Task {
                         while true {
@@ -907,9 +959,10 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                             updateMediaInfo()
                         }
                     }
-                    var ret = Int(run_finish(param!))
+                    var ret = Int(run_wait(param))
                     one_done = true
-                    param = nil
+                    player.close()
+                    run_free(param)
                     if userBreak {
                         ret = 1
                     }
@@ -1001,7 +1054,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             finishRemoteTransportControls()
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         }.value
-        return count == 0 || gaveUp
+        return (count == 0 && !userBreak) || gaveUp
     }
     
     func setObserver() {
@@ -1024,19 +1077,19 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                 case .newDeviceAvailable:
                     let latency = AVAudioSession.sharedInstance().outputLatency
                     print(latency)
-                    if let param {
+                    player.use { param in
                         set_latency(param, latency)
                     }
                     break
                 case .oldDeviceUnavailable:
                     if audioSessionPortDescription?.portType == .headphones || audioSessionPortDescription?.portType == .bluetoothA2DP {
-                        if let param {
+                        player.use { param in
                             run_pause(param, 1)
                         }
                     }
                     let latency = AVAudioSession.sharedInstance().outputLatency
                     print(latency)
-                    if let param {
+                    player.use { param in
                         set_latency(param, latency)
                     }
                     break
@@ -1060,7 +1113,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                     let wasSuspendedKey = wasSuspendedKeyValue.boolValue
                     print(wasSuspendedKey)
                     if !wasSuspendedKey {
-                        if let param {
+                        player.use { param in
                             run_pause(param, 1)
                         }
                     }
@@ -1070,7 +1123,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                     }
                     let options = AVAudioSession.InterruptionOptions(rawValue: optionsValue)
                     if options.contains(.shouldResume) {
-                        if let param {
+                        player.use { param in
                             run_pause(param, 0)
                         }
                     }
@@ -1090,7 +1143,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
         commandCenter.togglePlayPauseCommand.addTarget { [weak self] event in
             guard let self = self else {return .commandFailed}
             Task {
-                if let param = self.param {
+                self.player.use { param in
                     run_pause(param, self.pause ? 0 : 1)
                 }
             }
@@ -1103,7 +1156,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                 return .commandFailed
             }
             Task {
-                if let param = self.param {
+                self.player.use { param in
                     run_pause(param, 1)
                 }
             }
@@ -1116,7 +1169,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                 return .commandFailed
             }
             Task {
-                if let param = self.param {
+                self.player.use { param in
                     run_pause(param, 0)
                 }
             }
@@ -1222,11 +1275,11 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
 
     public func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController, skipByInterval skipInterval: CMTime) async {
         Task {
-            if let param {
+            player.use { param in
                 run_pause(param, 1)
             }
             onSeek(playPos + skipInterval.seconds)
-            if let param {
+            player.use { param in
                 run_pause(param, 0)
             }
         }

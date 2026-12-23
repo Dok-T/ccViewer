@@ -48,7 +48,7 @@ void *make_arg(const char *name,
                void(*cc_draw)(void *opaque, const char *buffer, int type),
                void(*change_lang)(void *opaque, const char *buffer, int type, int idx))
 {
-    struct stream_param *param = (struct stream_param *)av_malloc(sizeof(struct stream_param));
+    struct stream_param *param = (struct stream_param *)av_mallocz(sizeof(struct stream_param));
     param->name = name;
     param->paletteStr = paletteStr;
     param->latency = latency;
@@ -116,16 +116,20 @@ int run_play(void *arg)
     return 0;
 }
 
-int run_finish(void *arg)
+int run_wait(void *arg)
 {
     struct stream_param *param = (struct stream_param *)arg;
 
-    int status = waitParseThread(param);
+    return waitParseThread(param);
+}
+
+/* after run_wait(), and only when no other thread uses arg any more */
+void run_free(void *arg)
+{
+    struct stream_param *param = (struct stream_param *)arg;
 
     freeParam(param);
     av_freep(&arg);
-
-    return status;
 }
 
 int run_quit(void *arg)

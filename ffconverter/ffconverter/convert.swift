@@ -232,6 +232,10 @@ class convert {
                 if let r = running[randID] {
                     r.encoder.last_touch = Date()
                     r.abort()
+                    // never started: nothing else takes it out
+                    if tasks[randID] == nil {
+                        running[randID] = nil
+                    }
                 }
                 if let urlout = holdfiles[randID] {
                     do {
@@ -312,7 +316,7 @@ class convert {
 
         let item = info.item
         if let id = await args.get_items(item: item.path, sound_only: sound_only) {
-            return URL(string: "http://\(fixedHost):\(port)/\(id)/stream.m3u8")!
+            return URL(string: "http://\(fixedHost):\(port)/\(id)/stream.m3u8")
         }
         
         let randID = UUID().uuidString
@@ -328,8 +332,10 @@ class convert {
         guard let encoder = Encoder(dest: urlout, soundDevice: sound_only) else {
             return nil
         }
+        guard let playURL = URL(string: "http://\(fixedHost):\(port)/\(randID)/stream.m3u8") else {
+            return nil
+        }
         await args.set_item(item: item.path, sound_only: sound_only, randID: randID)
-        let playURL = URL(string: "http://\(fixedHost):\(port)/\(randID)/stream.m3u8")!
         //print(playURL)
         let bridge = await StreamBridgeConvert(info: info, name: item.name, encoder: encoder)
         await args.set_running(randID: randID, bridge: bridge, urlout: urlout)
@@ -345,7 +351,9 @@ class StreamBridgeConvert {
     var selfref: UnsafeMutableRawPointer!
     let semaphore = DispatchSemaphore(value: 1)
     var isCancel = false
-    var sdlparam: UnsafeMutableRawPointer!
+    /// the running converter. abort() comes from another thread: it must not find a freed one.
+    private let paramLock = NSLock()
+    private var sdlparam: UnsafeMutableRawPointer?
     var playing = 0
     var position: Int64 = 0
     var mediaDuration = 0.0
@@ -646,7 +654,11 @@ class StreamBridgeConvert {
     func abort() {
         isCancel = true
         stream.isLive = false
-        abort_run(sdlparam)
+        paramLock.withLock {
+            if let sdlparam {
+                abort_run(sdlparam)
+            }
+        }
     }
     
     func run() async -> Bool {
@@ -675,7 +687,7 @@ class StreamBridgeConvert {
                 free(pNamePtr)
                 free(pPalettePtr)
             }
-            sdlparam = makeconvert_arg(pNamePtr, pPalettePtr,
+            let param: UnsafeMutableRawPointer = makeconvert_arg(pNamePtr, pPalettePtr,
                                        selfref,
                                        start, duration,
                                        UserDefaults.standard.bool(forKey: "ARIB_subtitle_convert_to_text_cast") ? 1: 0,
@@ -684,8 +696,19 @@ class StreamBridgeConvert {
                                        read_packet, seek, cancel,
                                        encode, encode_sound, encode_text, finish,
                                        stream_count, select_stream, finish_stream)
-            run_play(sdlparam)
-            let ret = run_finish(self.sdlparam) == 0 ? true : false
+            run_play(param)
+            paramLock.withLock {
+                sdlparam = param
+                // aborted before it started
+                if isCancel {
+                    abort_run(param)
+                }
+            }
+            let ret = run_wait(param) == 0 ? true : false
+            paramLock.withLock {
+                sdlparam = nil
+            }
+            run_free(param)
             self.encoder.finish_encode()
             continuation.resume(returning: ret)
         }
