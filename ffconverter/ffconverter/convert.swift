@@ -340,7 +340,7 @@ class convert {
 class StreamBridgeConvert {
     let encoder: Encoder
     let remote: RemoteItem
-    let stream: RemoteStream
+    var stream: RemoteStream
     let name: String
     var selfref: UnsafeMutableRawPointer!
     let semaphore = DispatchSemaphore(value: 1)
@@ -505,20 +505,41 @@ class StreamBridgeConvert {
                 defer {
                     semaphore.signal()
                 }
-                let data = try? await stream.stream.read(position: stream.position, length: Int(buf_size))
-                if stream.isCancel {
-                    return
-                }
-                assert(data?.count ?? 0 <= Int(buf_size))
-                if let data, data.count > 0 {
-                    count = data.copyBytes(to: buf_array)
-                    stream.position += Int64(count)
+                let start = Date()
+                while true {
+                    let data = try? await stream.stream.read(position: stream.position, length: Int(buf_size))
+                    if stream.isCancel {
+                        return
+                    }
+                    assert(data?.count ?? 0 <= Int(buf_size))
+                    if let data, data.count > 0 {
+                        count = data.copyBytes(to: buf_array)
+                        stream.position += Int64(count)
+                        return
+                    }
+                    
+                    // as in the player: the network can come back, so try again for a while with a new stream
+                    guard start.timeIntervalSinceNow > -30 else {
+                        return
+                    }
+                    print("read reopen stream")
+                    stream.stream.isLive = false
+                    try? await Task.sleep(for: .seconds(2))
+                    if stream.isCancel {
+                        return
+                    }
+                    stream.stream = await stream.remote.open()
+                    if stream.isCancel {
+                        stream.stream.isLive = false
+                        return
+                    }
                 }
             }
             semaphore.wait()
         }
         //print("read count \(count)")
-        return Int32(count)
+        // FFmpeg does not allow 0 here: it is neither an error nor the end, and the video goes on damaged
+        return count > 0 ? Int32(count) : averror_exit
     }
     
     let seek: @convention(c) (UnsafeMutableRawPointer?, Int64, Int32) -> Int64 = {
@@ -585,7 +606,10 @@ class StreamBridgeConvert {
                 else if UserDefaults.standard.integer(forKey: "Cast_text_image_idx") == 0 {
                 }
                 else {
-                    result[1] = subtitle_index[min(UserDefaults.standard.integer(forKey: "Cast_text_image_idx"), Int(sub_count))]
+                    // 1 is the first one
+                    if sub_count > 0 {
+                        result[1] = subtitle_index[min(UserDefaults.standard.integer(forKey: "Cast_text_image_idx"), Int(sub_count)) - 1]
+                    }
                 }
             }
         }

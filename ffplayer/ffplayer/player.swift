@@ -322,7 +322,8 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
                 }
             }
             semaphore.wait()
-            if stream.failCount < stream.maxFailCount {
+            // FFmpeg does not allow 0 here: it is neither an error nor the end, and the video goes on damaged
+            if count > 0 {
                 return Int32(count)
             }
         }
@@ -667,7 +668,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
     }
     
     public func onSeek(_ pos: Double) {
-        if let dvdItem = remoteItem as? DVDRemoteItem {
+        if let dvdItem = remoteItem as? DVDRemoteItem, !dvdItem.chapters.isEmpty {
             var chaptDuration = 0.0
             var currentCapter = 0
             for (c, (_, _, t, _)) in dvdItem.chapters.enumerated() {
@@ -681,7 +682,9 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
             let tm = dvdItem.chapters[0..<currentCapter].map({ $0.2 }).reduce(0, +)
             let s = dvdItem.chapters[currentCapter].1
             let t = dvdItem.chapters[currentCapter].2
-            let pos64: Int64 = Int64((pos - tm) / t * Double(s)) + st
+            // a chapter without duration: go to its start
+            let part = t > 0 ? min(1, max(0, (pos - tm) / t)) : 0
+            let pos64: Int64 = Int64(part * Double(s)) + st
             let time64: Int64 = Int64(pos * 1000000)
             if let param {
                 run_seek(param, time64, pos64)
@@ -1015,7 +1018,7 @@ public class StreamBridge: NSObject, AVPictureInPictureSampleBufferPlaybackDeleg
         if let userInfo = notification.userInfo {
             if let raw = userInfo[AVAudioSessionRouteChangeReasonKey] as? UInt, let audioSessionRouteChangeReason = AVAudioSession.RouteChangeReason.init(rawValue: raw) {
                 let audioSessionRouteDescription = userInfo[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription
-                let audioSessionPortDescription = audioSessionRouteDescription?.outputs[0];
+                let audioSessionPortDescription = audioSessionRouteDescription?.outputs.first
 
                 switch (audioSessionRouteChangeReason) {
                 case .newDeviceAvailable:
