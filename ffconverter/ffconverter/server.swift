@@ -14,18 +14,35 @@ class HTTPserver {
     let port: UInt16
     let sockfd: Int32
     var isRunning = true
-    actor Connections {
-        var connfds = [Int32]()
+    final class Connections: @unchecked Sendable {
+        private let lock = NSLock()
+        private var connfds = [Int32]()
         
-        func add(_ fd: Int32) {
-            connfds.append(fd)
+        /// false: too many are open already
+        func add(_ fd: Int32) -> Bool {
+            lock.withLock {
+                guard connfds.count < 64 else { return false }
+                connfds.append(fd)
+                return true
+            }
         }
         
         func remove(_ fd: Int32) {
-            connfds.removeAll { $0 == fd }
+            lock.withLock {
+                connfds.removeAll { $0 == fd }
+            }
+        }
+        
+        /// ends the read or write that each connection waits in
+        func shutdownAll() {
+            lock.withLock {
+                for fd in connfds {
+                    shutdown(fd, SHUT_RDWR)
+                }
+            }
         }
     }
-    var connections = Connections()
+    let connections = Connections()
     
     init?(baseUrl: URL, port: UInt16) {
         let bundleId = Bundle.main.bundleIdentifier!
@@ -128,14 +145,8 @@ class HTTPserver {
                             var noSigPipe: Int32 = 1
                             setsockopt(newsockfd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
                             
-                            Task {
-                                await connections.add(newsockfd)
-                            }
-                            
                             Thread.detachNewThread { [self] in
-                                Task {
-                                    await processConnection(connSockfd: newsockfd)
-                                }
+                                processConnection(connSockfd: newsockfd)
                             }
                         }
                         progress.completedUnitCount = progress.totalUnitCount
@@ -194,14 +205,8 @@ class HTTPserver {
                 var noSigPipe: Int32 = 1
                 setsockopt(newsockfd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
                 
-                Task {
-                    await connections.add(newsockfd)
-                }
-                
                 Thread.detachNewThread { [self] in
-                    Task {
-                        await processConnection(connSockfd: newsockfd)
-                    }
+                    processConnection(connSockfd: newsockfd)
                 }
             }
         }
@@ -226,7 +231,13 @@ class HTTPserver {
         }
     }
 
-    func processConnection(connSockfd: Int32) async {
+    /// Runs on a thread of its own: it waits for the other side, and the threads that all Tasks share
+    /// (one for each core) must not wait. A few idle connections stopped the whole app.
+    func processConnection(connSockfd: Int32) {
+        guard connections.add(connSockfd) else {
+            close(connSockfd)
+            return
+        }
         var request = [String]()
         var tmpBuffer = [UInt8]()
         var requestDone = false
@@ -264,7 +275,7 @@ class HTTPserver {
                 let currentRequest = request
                 request.removeAll()
                 requestDone = false
-                let ok = await parseRequest(request: currentRequest) { response in
+                let ok = parseRequest(request: currentRequest) { response in
                     Self.writeAll(fd: connSockfd, bytes: response)
                 }
                 guard ok else {
@@ -272,11 +283,12 @@ class HTTPserver {
                 }
             }
         }
+        // in this order: a number in the list is always an open connection
+        connections.remove(connSockfd)
         close(connSockfd)
-        await connections.remove(connSockfd)
     }
     
-    func parseRequest(request: [String], writer: ([UInt8])->Bool) async -> Bool {
+    func parseRequest(request: [String], writer: ([UInt8])->Bool) -> Bool {
         print(request)
         let errorRes = Array("HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\nConnection: Close\r\n\r\n".utf8)
         let notImpl = Array("HTTP/1.1 501 Not Implemented\r\nContent-Length: 0\r\nConnection: Close\r\n\r\n".utf8)
@@ -379,7 +391,12 @@ class HTTPserver {
                 let randID = String(reqfile.prefix(36))
                 let streamID = Int(reqfile.dropLast(18).dropFirst(37)) ?? -1
                 print(randID, streamID, segment)
-                await Converter.touch(randID: randID, segment: segment, streamID: streamID)
+                let touched = DispatchSemaphore(value: 0)
+                Task.detached {
+                    await Converter.touch(randID: randID, segment: segment, streamID: streamID)
+                    touched.signal()
+                }
+                touched.wait()
             }
 
             guard let attr = try? FileManager.default.attributesOfItem(atPath: target.path(percentEncoded: false)),
@@ -464,13 +481,8 @@ class HTTPserver {
             isRunning = false
             shutdown(sockfd, SHUT_RDWR)
             close(sockfd)
-            Task {
-                for fd in await connections.connfds {
-                    shutdown(fd, SHUT_RDWR)
-                    close(fd)
-                    await connections.remove(fd)
-                }
-            }
+            // each connection closes its own number: closed twice, it could be another file of the app
+            connections.shutdownAll()
         }
     }
     
@@ -486,6 +498,8 @@ class HTTPserver {
         // For each interface ...
         for ifptr in sequence(first: firstAddr, next: { $0.pointee.ifa_next }) {
             let interface = ifptr.pointee
+            // an interface without an address
+            guard interface.ifa_addr != nil else { continue }
             
             // Check for IPv4 or IPv6 interface:
             let addrFamily = interface.ifa_addr.pointee.sa_family
