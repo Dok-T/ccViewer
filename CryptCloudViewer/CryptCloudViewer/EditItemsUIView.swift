@@ -13,15 +13,35 @@ internal import UniformTypeIdentifiers
 import RemoteCloud
 import Combine
 
+/// The names in a folder that files are copied or moved to. Some services replace a file of the same name without a question.
+actor TakenNames {
+    private var names: Set<String>
+    
+    init(_ names: [String]) {
+        self.names = Set(names.map { $0.lowercased() })
+    }
+    
+    /// false: the name is taken. A server can take "a.txt" and "A.txt" for the same name.
+    func claim(_ name: String) -> Bool {
+        names.insert(name.lowercased()).inserted
+    }
+}
+
 func downloadAndUpload(item: RemoteItem, service: RemoteStorage, parentId: String) async {
-    if item.isFolder { return }
+    if item.isFolder {
+        await UploadProgressManeger.shared.reportFailure(name: item.name)
+        return
+    }
     let newname = item.name
     let tmpurl = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent(UUID().uuidString, conformingTo: .data)
     defer {
         try? FileManager.default.removeItem(at: tmpurl)
     }
     await DownloadProgressManeger.shared.download(outUrl: tmpurl, item: item)
-    guard FileManager.default.fileExists(atPath: tmpurl.path(percentEncoded: false)) else { return }
+    guard FileManager.default.fileExists(atPath: tmpurl.path(percentEncoded: false)) else {
+        await UploadProgressManeger.shared.reportFailure(name: newname)
+        return
+    }
     await UploadProgressManeger.shared.upload(url: tmpurl, service: service, parentId: parentId, uploadname: newname)
 }
 
@@ -129,18 +149,9 @@ struct EditItemsUIView: View {
     func checkDupName(testNames: [String]) async -> [Bool] {
         await reload(true)
         
-        var ret: [Bool] = []
-        for testName in testNames {
-            var pass = true
-            for item in items {
-                if item.name == testName {
-                    pass = false
-                    break
-                }
-            }
-            ret += [pass]
-        }
-        return ret
+        // also false for the second one of two files with the same name
+        var taken = Set(items.compactMap(\.name))
+        return testNames.map { taken.insert($0).inserted }
     }
 
     func addContinuation(url: URL, cont: CheckedContinuation<Bool, Never>) async {
@@ -170,6 +181,7 @@ struct EditItemsUIView: View {
 
         do {
             guard !scoped || url.startAccessingSecurityScopedResource() else {
+                await UploadProgressManeger.shared.reportFailure(name: newname)
                 return
             }
             defer {
@@ -186,6 +198,7 @@ struct EditItemsUIView: View {
             }
             catch let error {
                 print(error)
+                await UploadProgressManeger.shared.reportFailure(name: newname)
                 return
             }
         }
@@ -194,8 +207,12 @@ struct EditItemsUIView: View {
 
     /// uploads a photo or a file dropped by another app, unless the name is taken here
     func uploadCopy(_ file: DataFile, service: RemoteStorage) async {
-        if await checkDupName(testNames: [file.url.lastPathComponent]).first ?? false {
+        let name = file.url.lastPathComponent
+        if await checkDupName(testNames: [name]).first ?? false {
             await uploadFile(url: file.url, service: service, parentId: fileid, scoped: false)
+        }
+        else {
+            await UploadProgressManeger.shared.reportTakenName(name)
         }
         file.discard()
     }
@@ -310,10 +327,15 @@ struct EditItemsUIView: View {
                                     guard let service = await CloudFactory.shared.storageList.get(storage) else {
                                         return
                                     }
-                                    let passUrl = zip(urls, await checkDupName(testNames: urls.map({ $0.lastPathComponent }))).filter{ $0.1 }.map{ $0.0 }
+                                    let free = await checkDupName(testNames: urls.map({ $0.lastPathComponent }))
 
-                                    for url in passUrl {
-                                        await uploadFile(url: url, service: service, parentId: fileid, scoped: true)
+                                    for (url, isFree) in zip(urls, free) {
+                                        if isFree {
+                                            await uploadFile(url: url, service: service, parentId: fileid, scoped: true)
+                                        }
+                                        else {
+                                            await UploadProgressManeger.shared.reportTakenName(url.lastPathComponent)
+                                        }
                                     }
                                     try? await Task.sleep(for: .seconds(5))
                                     await reload(true)
@@ -626,6 +648,11 @@ struct EditItemsUIView: View {
                                 guard let toRemoteStrage = await CloudFactory.shared.storageList.get(toStorage) else {
                                     return
                                 }
+                                // already there
+                                if toStorage == storage, toFileId == fileid {
+                                    return
+                                }
+                                let taken = TakenNames(await CloudFactory.shared.data.list(storage: toStorage, targetID: toFileId, force: true).compactMap(\.name))
                                 let maxConcurrentTasks = 5
                                 await withTaskGroup(of: Void.self) { group in
                                     for (index,fid) in selection.enumerated() {
@@ -637,6 +664,10 @@ struct EditItemsUIView: View {
                                         }
                                         group.addTask {
                                             guard let item = await CloudFactory.shared.storageList.get(storage)?.get(fileId: fid) else {
+                                                return
+                                            }
+                                            guard await taken.claim(item.name) else {
+                                                await UploadProgressManeger.shared.reportTakenName(item.name)
                                                 return
                                             }
                                             if toStorage == storage, await toRemoteStrage.targetIsMovable(srcFileId: fid, dstFileId: toFileId) {
@@ -933,12 +964,14 @@ struct EditItemsUIView: View {
                 for item in selectedPhotoItems {
                     do {
                         guard let data = try await item.loadTransferable(type: DataFile.self) else {
+                            await UploadProgressManeger.shared.reportFailure(name: String(localized: "A photo that could not be read"))
                             continue
                         }
                         await uploadCopy(data, service: service)
                     }
                     catch {
                         print(error)
+                        await UploadProgressManeger.shared.reportFailure(name: String(localized: "A photo that could not be read"))
                     }
                 }
                 try? await Task.sleep(for: .seconds(5))

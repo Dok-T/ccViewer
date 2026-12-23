@@ -464,6 +464,22 @@
         }
       }
     },
+    "%@: this name is taken" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 同じ名前の項目があります"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@: ta nazwa jest już zajęta"
+          }
+        }
+      }
+    },
     "(Optional)" : {
       "localizations" : {
         "ja" : {
@@ -574,6 +590,22 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lokalizacja o nazwie „%@” już istnieje. Wybierz inną nazwę."
+          }
+        }
+      }
+    },
+    "A photo that could not be read" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込めなかった写真"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zdjęcie, którego nie udało się odczytać"
           }
         }
       }

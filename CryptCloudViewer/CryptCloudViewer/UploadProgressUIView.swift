@@ -96,6 +96,8 @@ struct UploadProgressUIView: View {
                     }
                 }
                 .store(in: &cancellables)
+            // this view appears after the first event: a failure can be the only one
+            (urls, errors, names, progress) = await UploadProgressManeger.shared.progressManeger.get()
         }
     }
 }
@@ -187,6 +189,19 @@ class UploadProgressManeger {
     func remove(url: URL) async {
         await progressManeger.delete(url: url)
         await subject.send(progressManeger.count)
+    }
+    
+    /// Shows a file under "Upload failed" that was not even sent. Without this it would look stored,
+    /// and the user could delete the original.
+    func reportFailure(name: String) async {
+        let id = URL(fileURLWithPath: "/\(UUID().uuidString)")
+        await progressManeger.add(url: id, name: name)
+        await progressManeger.error(url: id)
+        await subject.send(progressManeger.count)
+    }
+    
+    func reportTakenName(_ name: String) async {
+        await reportFailure(name: String(localized: "\(name): this name is taken"))
     }
     
     @concurrent
