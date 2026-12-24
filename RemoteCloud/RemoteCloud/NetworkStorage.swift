@@ -275,7 +275,7 @@ public class NetworkStorage: RemoteStorageBase {
     }
 
     func signIn(_: URL) async throws -> Bool {
-        fatalError("signIn not implemented")
+        false
     }
 
     public override func auth(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void,  webAuthenticationSession: WebAuthenticationSession, selectItem: @escaping () async -> (String, String)?) async -> Bool {

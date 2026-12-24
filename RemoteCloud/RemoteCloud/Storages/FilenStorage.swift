@@ -353,7 +353,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         return data
     }
     
-    func pbkdf2(password: String, salt: Data, iterations: UInt32) -> Data {
+    func pbkdf2(password: String, salt: Data, iterations: UInt32) -> Data? {
         let passwordArray = Array(password.utf8)
         let saltBuffer = [UInt8](salt)
         var hashed = [UInt8](repeating: 0, count: Int(CC_SHA512_DIGEST_LENGTH))
@@ -367,11 +367,11 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             &hashed, hashed.count
         )
         
-        guard result == kCCSuccess else { fatalError("pbkdf2 error") }
+        guard result == kCCSuccess else { return nil }
         return Data(hashed)
     }
     
-    func pbkdf2(key: String) -> Data {
+    func pbkdf2(key: String) -> Data? {
         let keyArray = Array(key.utf8)
         let saltBuffer = keyArray
         let hashedLen = Int(CC_SHA256_DIGEST_LENGTH)
@@ -386,7 +386,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             &hashed, hashedLen
         )
         
-        guard result == kCCSuccess else { fatalError("pbkdf2 error") }
+        guard result == kCCSuccess else { return nil }
         return Data(hashed)
     }
     
@@ -446,9 +446,10 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
     func decodeMetadata(key: String, metadata: String) async -> String? {
         if metadata.prefix(3) == "002" {
             guard metadata.count > 15+16 else { return nil }
-            let keyBuffer = pbkdf2(key: key)
+            guard let keyBuffer = pbkdf2(key: key) else { return nil }
             guard let ivBuffer = metadata.dropFirst(3).prefix(12).data(using: .utf8) else { return nil }
             guard let encrypted = Data(base64Encoded: String(metadata.dropFirst(15))) else { return nil }
+            guard encrypted.count >= 16 else { return nil }
             let authTag = encrypted.suffix(16)
             let cipherText = encrypted[0..<encrypted.count-16]
             guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: ivBuffer), ciphertext: cipherText, tag: authTag) else { return nil }
@@ -461,6 +462,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             let keyBuffer = str2Data(key)
             let ivBuffer = str2Data(metadata.dropFirst(3).prefix(24))
             guard let encrypted = Data(base64Encoded: String(metadata.dropFirst(27))) else { return nil }
+            guard encrypted.count >= 16 else { return nil }
             let authTag = encrypted.suffix(16)
             let cipherText = encrypted[0..<encrypted.count-16]
             guard let decipher = try? AES.GCM.SealedBox(nonce: .init(data: ivBuffer), ciphertext: cipherText, tag: authTag) else { return nil }
@@ -486,7 +488,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         if (version == 2) {
             let iv = generateRandomString(12)
             let ivBuffer = iv.data(using: .utf8)!
-            let keyBuffer = pbkdf2(key: key)
+            guard let keyBuffer = pbkdf2(key: key) else { return nil }
             let dataBuffer = metadata.data(using: .utf8)!
             guard let cipher = try? AES.GCM.seal(dataBuffer, using: .init(data: keyBuffer), nonce: .init(data: ivBuffer)) else { return nil }
             let ciphertext = cipher.ciphertext + cipher.tag
@@ -529,7 +531,9 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         let loginPassword: String
         if authVersion == 2 {
             let saltData = salt.data(using: .utf8)!
-            let derivedKey = pbkdf2(password: pass, salt: saltData, iterations: 200000)
+            guard let derivedKey = pbkdf2(password: pass, salt: saltData, iterations: 200000) else {
+                return "password derivation error"
+            }
             derivedMasterKeys = data2hex(derivedKey[0..<derivedKey.count/2])
             let derivedPassword = derivedKey[derivedKey.count/2..<derivedKey.count]
             loginPassword = data2hex(sha512(data2hex(derivedPassword)))

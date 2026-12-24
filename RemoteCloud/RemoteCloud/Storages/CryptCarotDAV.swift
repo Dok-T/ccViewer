@@ -192,7 +192,7 @@ public class CryptCarotDAV: ChildStorage {
     let CryptHeaderByte = 64
     let CryptFooterByte = 64
 
-    func pbkdf2(password: String, salt: Data, iterations: UInt32) -> Data {
+    func pbkdf2(password: String, salt: Data, iterations: UInt32) -> Data? {
         let hashedcount = (BlockSize+KeySize)/8
         var hashed = [UInt8](repeating: 0, count: hashedcount)
         let saltBuffer = [UInt8](salt)
@@ -206,7 +206,7 @@ public class CryptCarotDAV: ChildStorage {
             &hashed, hashedcount
         )
         
-        guard result == kCCSuccess else { fatalError("pbkdf2 error") }
+        guard result == kCCSuccess else { return nil }
         
         return Data(hashed)
     }
@@ -218,7 +218,12 @@ public class CryptCarotDAV: ChildStorage {
 
     func deriveKey(pass: String, header: String) {
         header_str = header
-        let key = pbkdf2(password: pass, salt: salt, iterations: 0x400)
+        guard let key = pbkdf2(password: pass, salt: salt, iterations: 0x400) else {
+            // no key: every cipher call refuses it, so nothing is read or written with a wrong one
+            self.key = Data()
+            self.IV = Data(count: BlockSizeByte)
+            return
+        }
         self.key = key.subdata(in: 0..<KeySize/8)
         self.IV = key.subdata(in: KeySize/8..<(KeySize+BlockSize)/8)
     }
@@ -401,6 +406,10 @@ public class CryptCarotDAV: ChildStorage {
             if len < 0 {
                 print(input.streamError ?? "")
                 return nil
+            }
+            // an empty file, or one that ended with the last full buffer: there is no block left
+            if len == 0 {
+                break
             }
             bodylen += len
             

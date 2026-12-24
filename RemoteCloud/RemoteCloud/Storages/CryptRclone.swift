@@ -623,16 +623,12 @@ public class CryptRclone: ChildStorage {
             var decodeMap = [UInt16](repeating: 0xFFFD, count: 2048)
             for i in 0..<encodeA.count {
                 let idx = Int(encodeA[i] >> blockBit)
-                if decodeMap[idx] != 0xFFFD {
-                    fatalError("encoding alphabet have repeating character")
-                }
+                assert(decodeMap[idx] == 0xFFFD, "encoding alphabet have repeating character")
                 decodeMap[idx] = UInt16(i) << blockBit
             }
             for i in 0..<encodeB.count {
                 let idx = Int(encodeB[i] >> blockBit)
-                if decodeMap[idx] != 0xFFFD {
-                    fatalError("encoding alphabet have repeating character")
-                }
+                assert(decodeMap[idx] == 0xFFFD, "encoding alphabet have repeating character")
                 decodeMap[idx] = UInt16(i) << blockBit
             }
             self.decodeMap = decodeMap

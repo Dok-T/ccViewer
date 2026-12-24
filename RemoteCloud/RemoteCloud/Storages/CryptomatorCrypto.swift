@@ -602,41 +602,27 @@ class AES_CMAC {
 }
 
 func HMACSign(_ message: [UInt8], key: [UInt8], alg: String) -> [UInt8] {
-    guard ["HS256", "HS384", "HS512"].contains(alg) else {
+    let algorithm: CCHmacAlgorithm
+    let digestLength: Int32
+    switch alg {
+    case "HS256":
+        algorithm = CCHmacAlgorithm(kCCHmacAlgSHA256)
+        digestLength = CC_SHA256_DIGEST_LENGTH
+    case "HS384":
+        algorithm = CCHmacAlgorithm(kCCHmacAlgSHA384)
+        digestLength = CC_SHA384_DIGEST_LENGTH
+    case "HS512":
+        algorithm = CCHmacAlgorithm(kCCHmacAlgSHA512)
+        digestLength = CC_SHA512_DIGEST_LENGTH
+    default:
         return []
-    }
-    
-    var commonCryptoAlgorithm: CCHmacAlgorithm {
-        switch alg {
-        case "HS256":
-            return CCHmacAlgorithm(kCCHmacAlgSHA256)
-        case "HS384":
-            return CCHmacAlgorithm(kCCHmacAlgSHA384)
-        case "HS512":
-            return CCHmacAlgorithm(kCCHmacAlgSHA512)
-        default:
-            fatalError()
-        }
-    }
-
-    var commonCryptoDigestLength: Int32 {
-        switch alg {
-        case "HS256":
-            return CC_SHA256_DIGEST_LENGTH
-        case "HS384":
-            return CC_SHA384_DIGEST_LENGTH
-        case "HS512":
-            return CC_SHA512_DIGEST_LENGTH
-        default:
-            fatalError()
-        }
     }
     
     var context = CCHmacContext()
 
-    CCHmacInit(&context, commonCryptoAlgorithm, key, size_t(key.count))
+    CCHmacInit(&context, algorithm, key, size_t(key.count))
     CCHmacUpdate(&context, message, size_t(message.count))
-    var hmac = [UInt8](repeating: 0, count: Int(commonCryptoDigestLength))
+    var hmac = [UInt8](repeating: 0, count: Int(digestLength))
     CCHmacFinal(&context, &hmac)
 
     return hmac
