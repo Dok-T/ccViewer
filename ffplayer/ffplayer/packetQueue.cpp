@@ -18,11 +18,27 @@ PacketQueue::~PacketQueue()
     clear();
 }
 
+bool PacketQueue::isAborted()
+{
+    std::lock_guard<std::mutex> lk(mutex);
+    return aborted;
+}
+
+bool PacketQueue::finish(std::atomic_bool &fin)
+{
+    std::lock_guard<std::mutex> lk(mutex);
+    if(!queue.empty()) {
+        return false;
+    }
+    fin = true;
+    return true;
+}
+
 void PacketQueue::AbortQueue()
 {
-    aborted = true;
     {
         std::lock_guard<std::mutex> lk(mutex);
+        aborted = true;
 
         while(!queue.empty()) {
             auto pkt = queue.front();
@@ -43,6 +59,9 @@ int PacketQueue::putEOF()
 {
     {
         std::lock_guard<std::mutex> lk(mutex);
+        if(aborted) {
+            return -1;
+        }
 
         queue.push_back(av_packet_clone(&eof_pkt));
     }
@@ -53,12 +72,11 @@ int PacketQueue::putEOF()
 
 int PacketQueue::put(AVPacket *pkt)
 {
-    if(aborted) {
-        return -1;
-    }
-
     {
         std::lock_guard<std::mutex> lk(mutex);
+        if(aborted) {
+            return -1;
+        }
 
         queue.push_back(av_packet_clone(pkt));
     }
@@ -81,6 +99,7 @@ int PacketQueue::get(AVPacket *pkt, int block)
         }
 
         if(!queue.empty()) {
+            av_packet_unref(pkt);
             av_packet_move_ref(pkt, queue.front());
             av_packet_unref(queue.front());
             av_packet_free(&queue.front());
@@ -100,10 +119,17 @@ int PacketQueue::get(AVPacket *pkt, int block)
     return ret;
 }
 
-void PacketQueue::flush()
+void PacketQueue::flush(std::atomic_bool *fin)
 {
     {
         std::lock_guard<std::mutex> lk(mutex);
+        // the thread that reads this queue is asked to end: do not take that packet away from it
+        if(aborted) {
+            return;
+        }
+        if(fin) {
+            *fin = false;
+        }
 
         while(!queue.empty()) {
             auto pkt = queue.front();

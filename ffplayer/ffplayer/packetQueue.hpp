@@ -10,6 +10,7 @@
 #define packetQueue_hpp
 
 
+#include <atomic>
 #include <mutex>
 #include <deque>
 #include <condition_variable>
@@ -38,7 +39,11 @@ public:
     int putEOF();
     int put(AVPacket *pkt);
     int get(AVPacket *pkt, int block);
-    void flush();
+    // empties the queue and puts the flush packet; fin is set to false in the same step
+    void flush(std::atomic_bool *fin = nullptr);
+    // sets fin to true, unless something waits in the queue (a seek): returns false then
+    bool finish(std::atomic_bool &fin);
+    bool isAborted();
     void clear();
     size_t size();
 };
