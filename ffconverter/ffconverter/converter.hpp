@@ -45,8 +45,8 @@ extern "C" {
 
 class Converter {
 public:
-    bool   quit = false;
-    bool   failed = false;
+    std::atomic_bool quit{false};
+    std::atomic_bool failed{false};
     
     AVFormatContext *pFormatCtx = NULL;
     
@@ -86,7 +86,7 @@ public:
         AVStream        *audio_st = NULL;
         std::string     language;
         PacketQueue     audioq;
-        audio_eof_enum  audio_eof = playing;
+        std::atomic<audio_eof_enum> audio_eof{playing};
         AudioParams audio_filter_src = {};
         std::shared_ptr<AVCodecContext> audio_ctx;
         int64_t         audio_last_pts_t = AV_NOPTS_VALUE;
@@ -94,13 +94,15 @@ public:
         double          audio_clock_start = NAN;
         int64_t         audio_start_pts = AV_NOPTS_VALUE;
         uint64_t        frame_count = 0;
-        bool            absent = false;
-        bool            main_audio = false;
-        bool            present = false;
-        bool            invalid_pts = false;
-        bool            audio_fin = false;
+        std::atomic_bool absent{false};
+        std::atomic_bool main_audio{false};
+        std::atomic_bool present{false};
+        std::atomic_bool audio_fin{false};
 
         AudioStreamInfo(Converter *parent): audioq(parent) {
+        }
+        ~AudioStreamInfo() {
+            av_channel_layout_uninit(&audio_filter_src.channel_layout);
         }
     };
     std::vector<std::shared_ptr<AudioStreamInfo> >  audio_info;
@@ -109,8 +111,8 @@ public:
     public:
         AVStream        *subtitle_st = NULL;
         std::string     language;
-        bool            isText;
-        int             textIndex;
+        bool            isText = false;
+        int             textIndex = -1;
         std::shared_ptr<AVCodecContext> subtitle_ctx;
         PacketQueue     subtitleq;
         SubtitlePictureQueue subpictq;
@@ -132,8 +134,8 @@ public:
         PacketQueue     videoq;
         std::shared_ptr<SwsContext>     sws_ctx;
         int64_t         video_current_pts_time = -1;  ///<time (av_gettime) at which we updated video_current_pts - used to have running video pts
-        bool            video_eof = false;
-        bool            video_fin = false;
+        std::atomic_bool video_eof{false};
+        std::atomic_bool video_fin{false};
         bool            video_only = false;
         int             video_width = -1;
         int             video_height = -1;
@@ -143,7 +145,7 @@ public:
         double          video_aspect = 1.0;
         bool            deinterlace = false;
 
-        double          video_clock_start = NAN;
+        std::atomic<double> video_clock_start{NAN};
         int64_t         video_start_pts = AV_NOPTS_VALUE;
         int64_t         video_prev_pts = AV_NOPTS_VALUE;
 
@@ -165,7 +167,12 @@ public:
     void *param = NULL;
     
     int stream_component_open(int stream_index);
-    void stream_component_close(int stream_index);
+    // the threads use the lists of streams: they start when all the streams are in them
+    void start_threads();
+    bool audio_finished();
+    // the asked duration is reached: ends the conversion when every stream is there
+    void check_duration_end();
+    void join_threads();
     
     bool Configure_VideoFilter(AVFilterContext **filt_in, AVFilterContext **filt_out, AVFrame *frame, AVFilterGraph *graph, const VideoStreamInfo *video);
     bool configure_audio_filters(AVFilterContext **filt_in, AVFilterContext **filt_out, AVFilterGraph *graph, const AudioParams &audio_filter_src, int audio_out_sample_rate, const AVChannelLayout &audio_out_channel_layout);

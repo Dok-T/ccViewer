@@ -581,7 +581,7 @@ class StreamBridgeConvert {
                     count = -1
                 }
             case SEEK_END:
-                let offset2 = stream.remote.size - offset
+                let offset2 = stream.remote.size + offset
                 if offset2 >= 0 && offset2 <= stream.remote.size {
                     stream.position = offset2
                     count = offset2
