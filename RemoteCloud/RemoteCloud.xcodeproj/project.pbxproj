@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BEDDEFFBD5A32AECD8718390 /* RemoteData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */; };
+		BE7D3DD87E9849EE94736C90 /* SealedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7D3DD87E9849EE94736C9B /* SealedNames.swift */; };
 		A10100000000000000000001 /* LocationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000002 /* LocationPreferences.swift */; };
 		A10100000000000000000003 /* DisconnectPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000004 /* DisconnectPlan.swift */; };
 		A10100000000000000000005 /* LocationNameValidation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000006 /* LocationNameValidation.swift */; };
@@ -58,6 +60,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteData.swift; sourceTree = "<group>"; };
+		BE7D3DD87E9849EE94736C9B /* SealedNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SealedNames.swift; sourceTree = "<group>"; };
 		A10100000000000000000002 /* LocationPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPreferences.swift; sourceTree = "<group>"; };
 		A10100000000000000000004 /* DisconnectPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisconnectPlan.swift; sourceTree = "<group>"; };
 		A10100000000000000000006 /* LocationNameValidation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationNameValidation.swift; sourceTree = "<group>"; };
@@ -156,6 +160,8 @@
 		3CA2C9302234952800481DB5 /* RemoteCloud */ = {
 			isa = PBXGroup;
 			children = (
+				BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */,
+				BE7D3DD87E9849EE94736C9B /* SealedNames.swift */,
 				BE0C16B82EC89E1400C78FEC /* archive.h */,
 				BE0C16B92EC89E1400C78FEC /* archive_entry.h */,
 				3CA2C95A2234E6F600481DB5 /* Assets.xcassets */,
@@ -317,6 +323,8 @@
 				BEEF7C042ECA7670000F6F3E /* remote.xcdatamodeld in Sources */,
 				BEEE31342EDB5A1F00760308 /* FilenStorage.swift in Sources */,
 				BEEF7BFC2ECA735C000F6F3E /* cache.xcdatamodeld in Sources */,
+				BE7D3DD87E9849EE94736C90 /* SealedNames.swift in Sources */,
+				BEDDEFFBD5A32AECD8718390 /* RemoteData.swift in Sources */,
 				3CA2C951223495E700481DB5 /* RemoteStorage.swift in Sources */,
 				A10100000000000000000001 /* LocationPreferences.swift in Sources */,
 				A10100000000000000000003 /* DisconnectPlan.swift in Sources */,

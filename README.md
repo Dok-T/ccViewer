@@ -14,7 +14,7 @@ In version 2.0.0, rewrite for iOS26 and broken features fix. Support OS is switc
 ## What stays on the device
 Files are decrypted in memory. These parts are written to the storage of the device:
 
-- The lists of files, with their decrypted names, sizes and dates. They are kept in the database of the app and are not part of the backups. "Purge cache" does not remove them; deleting the location does.
+- The lists of files, with their names, sizes and dates. They are kept in the database of the app and are not part of the backups. The decrypted names of encrypted folders are sealed in it with a key in the keychain; sizes and dates are not, nor are the names inside an archive (zip, iso) that was opened. "Purge cache" does not remove the lists; deleting the location does.
 - The network cache holds parts of files as the service sent them. Files of an encrypted folder stay encrypted there.
 - Temporary files: a file that you share, drag, copy to another location, cast or upload, and an extracted file of more than 16 MiB from an archive.
 

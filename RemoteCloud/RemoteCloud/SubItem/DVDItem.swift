@@ -57,11 +57,7 @@ public class DVDRemoteItem: RemoteSubItem {
         while curOffset < maxoffset {
             let vob_file = "VTS_\(String(format: "%02d", title_set_num))_\(i).VOB"
             let vobdata = await context.perform { () -> RemoteDataDTO? in
-                let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-                fetchRequest.predicate = NSPredicate(format: "parent == %@ && storage == %@ && name == %@", parent, storage, vob_file)
-                fetchRequest.fetchLimit = 1
-                
-                guard let result = (try? context.fetch(fetchRequest))?.first else {
+                guard let result = (try? RemoteData.items(in: context, parent: parent, storage: storage, name: vob_file))?.first else {
                     return nil
                 }
                 return RemoteDataDTO(
@@ -165,11 +161,7 @@ public class DVDRemoteItem: RemoteSubItem {
             print("VTS: \(vts_ifo)")
             let itemparent = item.parent
             let ifodata = await context.perform { () -> RemoteDataDTO? in
-                let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-                fetchRequest.predicate = NSPredicate(format: "parent == %@ && storage == %@ && name == %@", itemparent, storage, vts_ifo)
-                fetchRequest.fetchLimit = 1
-                
-                guard let result = (try? context.fetch(fetchRequest))?.first else {
+                guard let result = (try? RemoteData.items(in: context, parent: itemparent, storage: storage, name: vts_ifo))?.first else {
                     return nil
                 }
                 return RemoteDataDTO(

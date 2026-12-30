@@ -66,10 +66,7 @@ public class CueSheetRemoteItem: RemoteSubItem {
         
         let itemparent = item.parent
         let wavId = await context.perform { () -> String? in
-            let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-            fetchRequest.predicate = NSPredicate(format: "parent == %@ && storage == %@ && name == %@", itemparent, storage, wavname)
-            fetchRequest.fetchLimit = 1
-            guard let results = try? context.fetch(fetchRequest), let wavdata = results.first else {
+            guard let wavdata = (try? RemoteData.items(in: context, parent: itemparent, storage: storage, name: wavname))?.first else {
                 return nil
             }
             return wavdata.id

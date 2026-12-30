@@ -112,7 +112,7 @@ public class dataItems {
             do {
                 let results = try viewContext.fetch(fetchRequest)
                 
-                return results.map { result in
+                let items = results.map { result in
                     RemoteDataDTO(
                         cdate: result.cdate,
                         ext: result.ext,
@@ -134,6 +134,9 @@ public class dataItems {
                         baseId: result.baseId,
                     )
                 }
+                guard NameSealer.shared.protects(storage) else { return items }
+                // the database sorted these by the sealed name
+                return items.sorted { ($0.folder ? 0 : 1, $0.name ?? "") < ($1.folder ? 0 : 1, $1.name ?? "") }
             } catch {
                 print("Failed to fetch listData: \(error)")
                 return []
@@ -337,10 +340,7 @@ public class dataItems {
     public func getImage(storage: String, parentId: String, baseName: String) async -> RemoteDataDTO? {
         let viewContext = self.backgroundContext
         return await viewContext.perform {
-            let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-            fetchRequest.predicate = NSPredicate(format: "parent == %@ && storage == %@ && name BEGINSWITH %@", parentId, storage, baseName)
-            
-            guard let results = try? viewContext.fetch(fetchRequest) else {
+            guard let results = try? RemoteData.items(in: viewContext, parent: parentId, storage: storage, name: baseName, orStartingWith: true) else {
                 return nil
             }
             
@@ -416,7 +416,7 @@ public class dataItems {
         let context = self.backgroundContext
         return await context.perform {
             let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-            fetchRequest.predicate = NSPredicate(format: "path == %@", path)
+            fetchRequest.predicate = RemoteData.predicate(path: path)
             fetchRequest.fetchLimit = 1
             if let result = (try? context.fetch(fetchRequest))?.first {
                 return RemoteDataDTO(
@@ -459,6 +459,23 @@ public class dataItems {
         }
     }
     
+    /// To be called at the start of the app, when the locations are known.
+    func sealNames(of locations: [String]) async {
+        let context = self.backgroundContext
+        let isNewKey = NameSealer.shared.makeKeyIfMissing()
+        if isNewKey {
+            await context.perform {
+                try? RemoteData.deleteSealed(in: context)
+            }
+        }
+        guard !locations.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            await context.perform {
+                try? RemoteData.sealPlain(of: locations, in: context)
+            }
+        }
+    }
+
     // MARK: - Core Data stack
     public lazy var persistentContainer = NSPersistentContainer.opened(name: "remote", inBackup: false)
 
@@ -517,6 +534,10 @@ extension NSPersistentContainer {
     }
     
     private func load(_ description: NSPersistentStoreDescription) -> NSError? {
+        // overwrites what is deleted or replaced: names saved in the clear before do not stay in the file
+        if description.type == NSSQLiteStoreType {
+            description.setValue("ON" as NSString, forPragmaNamed: "secure_delete")
+        }
         description.shouldInferMappingModelAutomatically = true
         description.shouldMigrateStoreAutomatically = true
         persistentStoreDescriptions = [description]

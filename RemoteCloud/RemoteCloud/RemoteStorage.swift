@@ -401,6 +401,7 @@ public class CloudFactory {
             }
         }
         await storageList.add("Local", await newStorage(service: .Local, tagname: "Local"))
+        await data.sealNames(of: storageList.keys.filter { NameSealer.shared.protects($0) })
     }
     
     public let data = dataItems()
@@ -557,6 +558,9 @@ public class CloudFactory {
     }
     
     class func createInstance(service: CloudStorages, tagname: String) async -> RemoteStorage {
+        if service.isEncryptedFolder {
+            NameSealer.shared.protect(tagname)
+        }
         switch service {
         case .GoogleDrive:
             return GoogleDriveStorage(name: tagname)
@@ -1071,7 +1075,7 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
             let context = CloudFactory.shared.data.backgroundContext
             await context.perform {
                 let fetchRequest = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-                fetchRequest.predicate = NSPredicate(format: "path == %@", path)
+                fetchRequest.predicate = RemoteData.predicate(path: path)
                 if let results = try? context.fetch(fetchRequest) {
                     ids = results.filter { $0.id != nil && $0.folder }.map { $0.id! }
                 }
@@ -1397,6 +1401,9 @@ extension CloudFactory {
                 dependents.append(otherName)
             }
 
+            if NameSealer.shared.protects(oldName) {
+                NameSealer.shared.protect(newName)
+            }
             let context = data.backgroundContext
             await context.perform {
                 let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
