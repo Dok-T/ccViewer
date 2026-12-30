@@ -1161,6 +1161,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         }
         var result = Data(capacity: Int(end - first))
         for chunk in first / chunkSize ... (end - 1) / chunkSize {
+            try Task.checkCancellation()
             guard let data = await downloadChunk(fileinfo: info, chunk: Int(chunk)), let plain = decodeChunk(key: key, data: data) else {
                 return nil
             }
