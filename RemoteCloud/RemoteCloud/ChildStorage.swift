@@ -26,8 +26,30 @@ public class ChildStorage: RemoteStorageBase {
     var baseRootUnreadable = false
 
     func disconnectBackingState() -> DisconnectBackingState {
-        if !baseRootStorage.isEmpty { return .registered(parent: baseRootStorage) }
+        if !baseStorages.isEmpty { return .registered(parents: baseStorages) }
         return baseRootUnreadable ? .unreadableMetadata : .unfinishedSetup
+    }
+
+    /// the storages this one is made on
+    var baseStorages: [String] {
+        baseRootStorage.isEmpty ? [] : [baseRootStorage]
+    }
+
+    /// Takes over the new name of a storage below this one, directly or further down.
+    func baseWasRenamed(from old: String, to new: String) async {
+        guard let name = storageName, !baseRootStorage.isEmpty else { return }
+        if baseRootStorage == old {
+            baseRootStorage = new
+            _ = await setKeyChain(key: "\(name)_rootStorage", value: new)
+        }
+        // on a storage made on another one, the ids hold the names of the storages below
+        let fileId = BaseID.renaming(baseRootFileId, from: old, to: new)
+        if fileId != baseRootFileId {
+            baseRootFileId = fileId
+            _ = await setKeyChain(key: "\(name)_rootFileId", value: fileId)
+            baseRootFileChain = BaseID.joinChain(BaseID.splitChain(baseRootFileChain).map { BaseID.renaming($0, from: old, to: new) })
+            _ = await setKeyChain(key: "\(name)_rootFileChain", value: baseRootFileChain)
+        }
     }
 
     public func backingLocation() async -> BackingLocation? {
@@ -86,15 +108,15 @@ public class ChildStorage: RemoteStorageBase {
         return await s.reauth(callback: callback, webAuthenticationSession: webAuthenticationSession)
     }
     
-    private func traceRoot() async -> String {
-        guard var b = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: baseRootFileId) else {
+    static func traceRoot(storage: String, fileId: String) async -> String {
+        guard var b = await CloudFactory.shared.data.getData(storage: storage, fileId: fileId) else {
             return ""
         }
         var rootChain: [String] = []
         while b.id != "" {
             if b.id == nil { break }
             rootChain.append(b.id!)
-            if let b2 = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: b.parent ?? "") {
+            if let b2 = await CloudFactory.shared.data.getData(storage: storage, fileId: b.parent ?? "") {
                 b = b2
             }
             else {
@@ -102,35 +124,33 @@ public class ChildStorage: RemoteStorageBase {
             }
         }
         rootChain.append("")
-        return rootChain.reversed().joined(separator: "\n")
+        return BaseID.joinChain(rootChain.reversed())
     }
     
     func recoverBaseRootIfNeeded() async {
         if await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: baseRootFileId) != nil {
             if baseRootFileChain.isEmpty {
-                baseRootFileChain = await traceRoot()
+                baseRootFileChain = await Self.traceRoot(storage: baseRootStorage, fileId: baseRootFileId)
                 let _ = await setKeyChain(key: "\(storageName!)_rootFileChain", value: baseRootFileChain)
             }
             return
         }
-        let pathIds = baseRootFileChain.split(separator: "\n").map { String($0) }
-        
-        guard let baseService = await CloudFactory.shared.storageList.get(baseRootStorage) else { return }
+        await Self.recover(storage: baseRootStorage, chain: baseRootFileChain)
+    }
+    
+    /// The local database does not know the folder a storage is made on (any more): lists the way down to it.
+    static func recover(storage: String, chain: String) async {
+        guard let baseService = await CloudFactory.shared.storageList.get(storage) else { return }
         var currentId = ""
 
-        for id in pathIds {
+        for id in BaseID.splitChain(chain) {
             await baseService.list(fileId: currentId)
-            let children = await CloudFactory.shared.data.listData(storage: baseRootStorage, parentID: currentId)
-            guard let nextFolder = children.first(where: { $0.id == id }), let nextId = nextFolder.id else {
+            let children = await CloudFactory.shared.data.listData(storage: storage, parentID: currentId)
+            guard children.contains(where: { $0.id == id }) else {
                 print("Recovery failed: \(id) not found.")
-                break
+                return
             }
-            
-            currentId = nextId
-        }
-        
-        if currentId == baseRootFileId {
-            print("Successfully recovered baseRoot path!")
+            currentId = id
         }
     }
 
@@ -153,7 +173,7 @@ public class ChildStorage: RemoteStorageBase {
     func saveBacking(storage: String, fileId: String) async {
         baseRootStorage = storage
         baseRootFileId = fileId
-        baseRootFileChain = await traceRoot()
+        baseRootFileChain = await Self.traceRoot(storage: storage, fileId: fileId)
 
         os_log("%{public}@", log: self.log, type: .info, "saveInfo")
         let _ = await setKeyChain(key: "\(storageName!)_rootStorage", value: baseRootStorage)
@@ -251,9 +271,7 @@ public class ChildStorage: RemoteStorageBase {
     override func listChildren(fileId: String, path: String) async {
         await recoverBaseRootIfNeeded()
         let fixFileId = (fileId == "") ? "\(baseRootStorage)\n\(baseRootFileId)" : fileId
-        let array = fixFileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fixFileId)
         
         guard let s = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else {
             return
@@ -335,9 +353,7 @@ public class ChildStorage: RemoteStorageBase {
     }
 
     public override func makeFolder(parentId: String, parentPath: String, newname: String) async -> String? {
-        let array = (parentId == "") ? [baseRootStorage, baseRootFileId] : parentId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = parentId == "" ? (baseRootStorage, baseRootFileId) : BaseID.split(parentId)
         if baseStorage == "" {
             return nil
         }
@@ -403,8 +419,8 @@ public class ChildStorage: RemoteStorageBase {
                     targetItem.path = "\(parentPath)/\(newname)"
                 }
 
-                targetItem.baseStorage = storage
-                targetItem.baseId = id
+                targetItem.baseStorage = item.storage
+                targetItem.baseId = item.id
 
                 ret = newid
                 try? viewContext.save()
@@ -418,9 +434,7 @@ public class ChildStorage: RemoteStorageBase {
             return false
         }
         
-        let array = fileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fileId)
         if baseFileId == "" || baseStorage == "" {
             return false
         }
@@ -457,9 +471,7 @@ public class ChildStorage: RemoteStorageBase {
             return nil
         }
         
-        let array = fileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fileId)
         if baseFileId == "" || baseStorage == "" {
             return nil
         }
@@ -535,8 +547,8 @@ public class ChildStorage: RemoteStorageBase {
                     targetItem.path = "\(parentPath)/\(decryptedName)"
                 }
                 
-                targetItem.baseStorage = storage
-                targetItem.baseId = id
+                targetItem.baseStorage = item.storage
+                targetItem.baseId = item.id
 
                 ret = newid
             }
@@ -550,9 +562,7 @@ public class ChildStorage: RemoteStorageBase {
             return nil
         }
         
-        let array = fileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fileId)
         if baseFileId == "" || baseStorage == "" {
             return nil
         }
@@ -628,8 +638,8 @@ public class ChildStorage: RemoteStorageBase {
                     targetItem.path = "\(parentPath)/\(decryptedName)"
                 }
                 
-                targetItem.baseStorage = storage
-                targetItem.baseId = id
+                targetItem.baseStorage = item.storage
+                targetItem.baseId = item.id
 
                 ret = newid
             }
@@ -643,16 +653,12 @@ public class ChildStorage: RemoteStorageBase {
             return nil
         }
         
-        let array = fileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fileId)
         if baseFileId == "" || baseStorage == "" {
             return nil
         }
         
-        let array3 = (toParentId == "") ? [baseRootStorage, baseRootFileId] : toParentId.components(separatedBy: .newlines)
-        let tobaseStorage = array3[0]
-        let tobaseFileId = array3[1]
+        let (tobaseStorage, tobaseFileId) = toParentId == "" ? (baseRootStorage, baseRootFileId) : BaseID.split(toParentId)
         if tobaseStorage == "" {
             return nil
         }
@@ -730,8 +736,8 @@ public class ChildStorage: RemoteStorageBase {
                     targetItem.path = "\(toParentPath)/\(decryptedName)"
                 }
                 
-                targetItem.baseStorage = storage
-                targetItem.baseId = id
+                targetItem.baseStorage = item.storage
+                targetItem.baseId = item.id
 
                 ret = newid
             }
@@ -746,9 +752,7 @@ public class ChildStorage: RemoteStorageBase {
             try? FileManager.default.removeItem(at: target)
         }
         
-        let array = (parentId == "") ? [baseRootStorage, baseRootFileId] : parentId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = parentId == "" ? (baseRootStorage, baseRootFileId) : BaseID.split(parentId)
         if baseStorage == "" {
             return nil
         }
@@ -829,9 +833,7 @@ public class ChildStorage: RemoteStorageBase {
     }
     
     override func readFile(fileId: String, start: Int64?, length: Int64?) async throws -> Data? {
-        let array = fileId.components(separatedBy: .newlines)
-        let baseStorage = array[0]
-        let baseFileId = array[1]
+        let (baseStorage, baseFileId) = BaseID.split(fileId)
         if baseFileId == "" || baseStorage == "" {
             return nil
         }
@@ -842,13 +844,8 @@ public class ChildStorage: RemoteStorageBase {
     }
     
     override public func targetIsMovable(srcFileId: String, dstFileId: String) async -> Bool {
-        let sarray = srcFileId.components(separatedBy: .newlines)
-        let sBaseStorage = sarray[0]
-        let sBaseFileId = sarray[1]
-        
-        let darray = dstFileId.components(separatedBy: .newlines)
-        let dBaseStorage = darray[0]
-        let dBaseFileId = darray[1]
+        let (sBaseStorage, sBaseFileId) = BaseID.split(srcFileId)
+        let (dBaseStorage, dBaseFileId) = dstFileId == "" ? (baseRootStorage, baseRootFileId) : BaseID.split(dstFileId)
 
         if sBaseStorage == dBaseStorage {
             return await CloudFactory.shared.storageList.get(sBaseStorage)?.targetIsMovable(srcFileId: sBaseFileId, dstFileId: dBaseFileId) ?? false

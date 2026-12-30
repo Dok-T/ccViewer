@@ -81,6 +81,11 @@ private let keep = (0..<16).map { _ in Instance() }
         check(diamondOrder.firstIndex(of: "C")! < diamondOrder.firstIndex(of: "B")!)
         check(diamondOrder.last == "A")
 
+        let union = snapshot([entry("A"), entry("B"), entry("U", .registered(parents: ["A", "B", "A"])), entry("OnU", .registered(parent: "U"))])
+        for base in ["A", "B"] {
+            check(try! buildDisconnectPlan(selecting: base, snapshot: union).affectedNames == [base, "U", "OnU"], "union on \(base)")
+        }
+
         let cycle = snapshot([entry("X", .registered(parent: "Y")), entry("Y", .registered(parent: "X")), entry("Self", .registered(parent: "Self"))])
         let cyclePlan = try buildDisconnectPlan(selecting: "X", snapshot: cycle)
         check(cyclePlan.affectedNames == ["X", "Y"])

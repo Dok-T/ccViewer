@@ -500,6 +500,10 @@ public class CloudFactory {
             return UIImage(named: "sftp", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .Drime:
             return UIImage(named: "drime", in: Bundle(for: type(of: self)), compatibleWith: nil)
+        case .Union:
+            return UIImage(named: "union", in: Bundle(for: type(of: self)), compatibleWith: nil)
+        case .Chunker:
+            return UIImage(named: "chunker", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .OpenDrive:
             return UIImage(named: "opendrive", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .InternetArchive:
@@ -562,6 +566,10 @@ public class CloudFactory {
             return "sftp"
         case .Drime:
             return "Drime"
+        case .Union:
+            return "Union"
+        case .Chunker:
+            return "Chunker"
         case .OpenDrive:
             return "OpenDrive"
         case .InternetArchive:
@@ -572,7 +580,7 @@ public class CloudFactory {
     }
     
     class func createInstance(service: CloudStorages, tagname: String) async -> RemoteStorage {
-        if service.isEncryptedFolder {
+        if service.sealsNames {
             NameSealer.shared.protect(tagname)
         }
         switch service {
@@ -608,6 +616,10 @@ public class CloudFactory {
             return SftpStorage(name: tagname)
         case .Drime:
             return DrimeStorage(name: tagname)
+        case .Union:
+            return await UnionStorage(name: tagname)
+        case .Chunker:
+            return await ChunkerStorage(name: tagname)
         case .OpenDrive:
             return OpenDriveStorage(name: tagname)
         case .InternetArchive:
@@ -1053,6 +1065,8 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
             target.size = listed.size ?? 0
             target.mdate = listed.date
         }
+        target.baseStorage = listed.baseStorage
+        target.baseId = listed.baseId
         return target
     }
     
@@ -1454,12 +1468,18 @@ extension CloudFactory {
                 _ = await delKeyChain(key: "\(child.baseRootStorage)_depended_\(oldName)")
                 _ = await setKeyChain(key: "\(child.baseRootStorage)_depended_\(newName)", data: Data(newName.utf8))
             }
+            // the storages made on this one, and those made on them
             var dependents: [String] = []
-            for (otherName, other) in registered {
-                guard let other = other as? ChildStorage, other.baseRootStorage == oldName else { continue }
-                other.baseRootStorage = newName
-                _ = await setKeyChain(key: "\(otherName)_rootStorage", data: Data(newName.utf8))
-                dependents.append(otherName)
+            var bases = [oldName]
+            while let base = bases.popLast() {
+                for (otherName, other) in registered where !dependents.contains(otherName) {
+                    guard let other = other as? ChildStorage, other.baseStorages.contains(base) else { continue }
+                    dependents.append(otherName)
+                    bases.append(otherName)
+                }
+            }
+            for name in dependents {
+                await (registered[name] as? ChildStorage)?.baseWasRenamed(from: oldName, to: newName)
             }
 
             if NameSealer.shared.protects(oldName) {
@@ -1470,7 +1490,7 @@ extension CloudFactory {
                 let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
                 request.predicate = NSPredicate(format: "storage == %@ || baseStorage == %@ || storage IN %@", oldName, oldName, dependents)
                 for item in (try? context.fetch(request)) ?? [] {
-                    // an encrypted folder's item ids hold its base's name: drop them so they are listed again
+                    // the item ids of a storage made on another one hold its base's name: drop them so they are listed again
                     if let owner = item.storage, dependents.contains(owner) {
                         context.delete(item)
                         continue

@@ -13,4 +13,7 @@ struct ListedItem: Equatable {
     /// nil: not known yet
     var size: Int64?
     var date: Date?
+    /// for a storage made on another one: where the item is there
+    var baseStorage: String?
+    var baseId: String?
 }

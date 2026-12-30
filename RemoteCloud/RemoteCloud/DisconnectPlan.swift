@@ -21,24 +21,37 @@ public enum CloudStorages: Hashable, Identifiable, CaseIterable, Sendable {
     case CryptGocryptfs
     case S3
     case sftp
+    case Union
+    case Chunker
     case OpenDrive
     case InternetArchive
     case HTTP
 
-    /// Its files have encrypted names at the service. The local database keeps them sealed too (NameSealer).
-    var isEncryptedFolder: Bool {
+    /// Its files have encrypted names at the service.
+    public var isEncryptedFolder: Bool {
         switch self {
         case .CryptCarotDAV, .CryptRclone, .Cryptomator, .CryptGocryptfs: true
         default: false
         }
     }
+
+    /// The local database keeps the names of its files sealed (NameSealer).
+    var sealsNames: Bool {
+        // these two may be made on an encrypted folder, and then show its names
+        isEncryptedFolder || self == .Union || self == .Chunker
+    }
 }
 
 public enum DisconnectBackingState: Equatable, Sendable {
     case none
-    case registered(parent: String)
+    /// made on these storages, more than one for a union
+    case registered(parents: [String])
     case unfinishedSetup
     case unreadableMetadata
+
+    static func registered(parent: String) -> Self {
+        .registered(parents: [parent])
+    }
 }
 
 public struct DisconnectRegistryEntry: Equatable, Sendable {
@@ -104,8 +117,10 @@ public enum DisconnectOutcome: Equatable, Sendable {
 private func childrenByParent(_ snapshot: DisconnectRegistrySnapshot) -> [String: [String]] {
     var children: [String: [String]] = [:]
     for entry in snapshot.entries.values {
-        if case .registered(let parent) = entry.backing, parent != entry.name {
-            children[parent, default: []].append(entry.name)
+        if case .registered(let parents) = entry.backing {
+            for parent in Set(parents) where parent != entry.name {
+                children[parent, default: []].append(entry.name)
+            }
         }
     }
     return children.mapValues { $0.sorted() }

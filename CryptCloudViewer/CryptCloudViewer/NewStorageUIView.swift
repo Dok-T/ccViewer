@@ -27,6 +27,7 @@ private var providerGroups: [ProviderGroup] { [
     ProviderGroup(title: "Cloud accounts", footer: nil, services: [.DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen, .OpenDrive]),
     ProviderGroup(title: "Servers", footer: nil, services: [.WebDAV, .Samba, .S3, .sftp, .HTTP, .InternetArchive]),
     ProviderGroup(title: "Files", footer: nil, services: [.Files]),
+    ProviderGroup(title: "On top of other locations", footer: "These work like the union and chunker remotes of rclone.", services: [.Union, .Chunker]),
 ] }
 
 private func providerSubtitle(_ service: CloudStorages) -> LocalizedStringKey {
@@ -47,6 +48,10 @@ private func providerSubtitle(_ service: CloudStorages) -> LocalizedStringKey {
         "Browse an item or a collection of the Internet Archive."
     case .Files:
         "Use a folder from the Files app."
+    case .Union:
+        "Show several folders as one."
+    case .Chunker:
+        "Upload large files in parts."
     // encrypted folders open through EncryptedFolderSetupUIView
     case .CryptCarotDAV, .CryptRclone, .Cryptomator, .CryptGocryptfs, .Local:
         ""

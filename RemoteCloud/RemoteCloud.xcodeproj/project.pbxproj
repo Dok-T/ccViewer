@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BE36C8051394AD9BBA5EB8D0 /* UnionStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE36C8051394AD9BBA5EB8D2 /* UnionStorage.swift */; };
+		BEF687739749A99B009F5781 /* ChunkerStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF687739749A99B009F5780 /* ChunkerStorage.swift */; };
+		BEA886038533514855FD1F00 /* LayeredStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEA886038533514855FD1F08 /* LayeredStorage.swift */; };
+		BE3460BD65A2A1BF92491B50 /* Layers.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3460BD65A2A1BF92491B59 /* Layers.swift */; };
 		BE35D4A0391107EB2B2DA240 /* OpenDriveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */; };
 		BEBCBDA1B69624EB6E6C3710 /* ListedItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */; };
 		BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */; };
@@ -65,6 +69,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BE36C8051394AD9BBA5EB8D2 /* UnionStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnionStorage.swift; sourceTree = "<group>"; };
+		BEF687739749A99B009F5780 /* ChunkerStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkerStorage.swift; sourceTree = "<group>"; };
+		BEA886038533514855FD1F08 /* LayeredStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayeredStorage.swift; sourceTree = "<group>"; };
+		BE3460BD65A2A1BF92491B59 /* Layers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layers.swift; sourceTree = "<group>"; };
 		BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenDriveStorage.swift; sourceTree = "<group>"; };
 		BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListedItem.swift; sourceTree = "<group>"; };
 		BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetArchiveStorage.swift; sourceTree = "<group>"; };
@@ -170,6 +178,7 @@
 		3CA2C9302234952800481DB5 /* RemoteCloud */ = {
 			isa = PBXGroup;
 			children = (
+				BE3460BD65A2A1BF92491B59 /* Layers.swift */,
 				BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */,
 				BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */,
 				BE7D3DD87E9849EE94736C9B /* SealedNames.swift */,
@@ -204,6 +213,9 @@
 		3CF14612223B28F50025081A /* Storages */ = {
 			isa = PBXGroup;
 			children = (
+				BE36C8051394AD9BBA5EB8D2 /* UnionStorage.swift */,
+				BEF687739749A99B009F5780 /* ChunkerStorage.swift */,
+				BEA886038533514855FD1F08 /* LayeredStorage.swift */,
 				BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */,
 				BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */,
 				BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */,
@@ -345,6 +357,10 @@
 				BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */,
 				BEBCBDA1B69624EB6E6C3710 /* ListedItem.swift in Sources */,
 				BE35D4A0391107EB2B2DA240 /* OpenDriveStorage.swift in Sources */,
+				BE3460BD65A2A1BF92491B50 /* Layers.swift in Sources */,
+				BEA886038533514855FD1F00 /* LayeredStorage.swift in Sources */,
+				BEF687739749A99B009F5781 /* ChunkerStorage.swift in Sources */,
+				BE36C8051394AD9BBA5EB8D0 /* UnionStorage.swift in Sources */,
 				3CA2C951223495E700481DB5 /* RemoteStorage.swift in Sources */,
 				A10100000000000000000001 /* LocationPreferences.swift in Sources */,
 				A10100000000000000000003 /* DisconnectPlan.swift in Sources */,

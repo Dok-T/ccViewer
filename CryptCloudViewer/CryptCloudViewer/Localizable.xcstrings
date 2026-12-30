@@ -658,6 +658,28 @@
         }
       }
     },
+    "Add a folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a folder"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダを追加"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dodaj folder"
+          }
+        }
+      }
+    },
     "Advanced Options" : {
       "localizations" : {
         "ja" : {
@@ -1298,6 +1320,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Zmień folder"
+          }
+        }
+      }
+    },
+    "Change these only if your rclone configuration has other values." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change these only if your rclone configuration has other values."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rcloneの設定が異なる場合のみ変更してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zmień to tylko wtedy, gdy konfiguracja rclone ma inne wartości."
           }
         }
       }
@@ -3279,6 +3323,28 @@
         }
       }
     },
+    "Folders" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Foldery"
+          }
+        }
+      }
+    },
     "For **Files** and **SMB**, you can browse into subfolders and tap **Use this folder** to choose the starting folder." : {
       "localizations" : {
         "en" : {
@@ -3905,6 +3971,28 @@
         }
       }
     },
+    "Keep a file with size and hash" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep a file with size and hash"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイズとハッシュのファイルを保存"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zapisuj plik z rozmiarem i skrótem"
+          }
+        }
+      }
+    },
     "Keep both files" : {
       "localizations" : {
         "ja" : {
@@ -3933,6 +4021,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Skopiowano klucz"
+          }
+        }
+      }
+    },
+    "Large files are uploaded in parts of this size and shown as one file. rclone reads them with its chunker." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large files are uploaded in parts of this size and shown as one file. rclone reads them with its chunker."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きなファイルはこのサイズに分割してアップロードされ、1つのファイルとして表示されます。rcloneのchunkerで読み取れます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Duże pliki są przesyłane w częściach o tym rozmiarze i pokazywane jako jeden plik. rclone odczytuje je przez chunker."
           }
         }
       }
@@ -4397,6 +4507,28 @@
         }
       }
     },
+    "Name of the parts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name of the parts"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "部分の名前"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa części"
+          }
+        }
+      }
+    },
     "Name Z → A" : {
       "localizations" : {
         "ja" : {
@@ -4591,6 +4723,28 @@
         }
       }
     },
+    "Number of the first part: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of the first part: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の部分の番号: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Numer pierwszej części: %lld"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "ja" : {
@@ -4622,6 +4776,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Wł."
+          }
+        }
+      }
+    },
+    "On top of other locations" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On top of other locations"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他の場所の上に作成"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na innych lokalizacjach"
           }
         }
       }
@@ -5321,6 +5497,28 @@
         }
       }
     },
+    "Read only" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read only"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り専用"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tylko do odczytu"
+          }
+        }
+      }
+    },
     "Record played item mark" : {
       "localizations" : {
         "ja" : {
@@ -5506,6 +5704,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Uruchom aplikację"
+          }
+        }
+      }
+    },
+    "Same as in rclone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as in rclone"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rcloneと同じ設定"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tak samo jak w rclone"
           }
         }
       }
@@ -5991,6 +6211,28 @@
         }
       }
     },
+    "Show several folders as one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show several folders as one."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複数のフォルダを1つにまとめて表示します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pokaż kilka folderów jako jeden."
+          }
+        }
+      }
+    },
     "Sign in again" : {
       "localizations" : {
         "ja" : {
@@ -6157,6 +6399,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Oprogramowanie"
+          }
+        }
+      }
+    },
+    "Split files larger than" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Split files larger than"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これより大きいファイルを分割"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dziel pliki większe niż"
           }
         }
       }
@@ -6634,6 +6898,50 @@
         }
       }
     },
+    "The name starts with * and has the number as one group of #, for example *.rclone_chunk.###" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The name starts with * and has the number as one group of #, for example *.rclone_chunk.###"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前は*で始まり、番号は連続した#で表します。例: *.rclone_chunk.###"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa zaczyna się od *, a numer to jedna grupa znaków #, na przykład *.rclone_chunk.###"
+          }
+        }
+      }
+    },
+    "The parts of this file do not fit together." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The parts of this file do not fit together."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルの部分が一致しません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Części tego pliku nie pasują do siebie."
+          }
+        }
+      }
+    },
     "The saved list of connections could not be updated for %@. They may appear again after the app restarts; disconnect them again then." : {
       "localizations" : {
         "en" : {
@@ -6712,6 +7020,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Te zaszyfrowane połączenia korzystają z niej i także zostaną rozłączone:"
+          }
+        }
+      }
+    },
+    "These work like the union and chunker remotes of rclone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These work like the union and chunker remotes of rclone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rcloneのunionおよびchunkerリモートと同じように動作します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Działają jak zdalne union i chunker w rclone."
           }
         }
       }
@@ -6818,6 +7148,28 @@
         }
       }
     },
+    "This folder, or one around it or inside it, is already in the list." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This folder, or one around it or inside it, is already in the list."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダ、またはその上位・下位のフォルダがすでに一覧にあります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten folder albo folder nad nim lub w nim jest już na liście."
+          }
+        }
+      }
+    },
     "This gocryptfs folder encrypts file names. Turn on filename encryption and try again." : {
       "localizations" : {
         "en" : {
@@ -6884,6 +7236,28 @@
         }
       }
     },
+    "This item is in a read-only folder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This item is in a read-only folder."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この項目は読み取り専用のフォルダにあります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ten element jest w folderze tylko do odczytu."
+          }
+        }
+      }
+    },
     "This location cannot create a new encrypted vault." : {
       "localizations" : {
         "en" : {
@@ -6924,6 +7298,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "W tej lokalizacji nie można otworzyć zaszyfrowanego folderu."
+          }
+        }
+      }
+    },
+    "This location cannot sign in again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This location cannot sign in again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この場所は再度サインインできません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta lokalizacja nie może zalogować się ponownie."
+          }
+        }
+      }
+    },
+    "This name is kept for the parts of split files." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This name is kept for the parts of split files."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この名前は分割ファイルの部分に使われます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta nazwa jest zarezerwowana dla części podzielonych plików."
           }
         }
       }
@@ -7034,6 +7452,28 @@
         }
       }
     },
+    "Two folders or more are shown as one. When a name is in several of them, the first folder wins. New files go to the first folder that is not read only." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two folders or more are shown as one. When a name is in several of them, the first folder wins. New files go to the first folder that is not read only."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つ以上のフォルダを1つにまとめて表示します。同じ名前が複数のフォルダにある場合は、最初のフォルダが優先されます。新しいファイルは、読み取り専用ではない最初のフォルダに保存されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dwa lub więcej folderów są pokazywane jako jeden. Gdy nazwa jest w kilku z nich, wygrywa pierwszy folder. Nowe pliki trafiają do pierwszego folderu, który nie jest tylko do odczytu."
+          }
+        }
+      }
+    },
     "twoFactorCode" : {
       "localizations" : {
         "ja" : {
@@ -7068,6 +7508,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Typ"
+          }
+        }
+      }
+    },
+    "Upload large files in parts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upload large files in parts."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大きなファイルを分割してアップロードします。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przesyłaj duże pliki w częściach."
           }
         }
       }

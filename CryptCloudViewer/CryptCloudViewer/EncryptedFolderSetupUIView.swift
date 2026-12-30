@@ -496,7 +496,7 @@ struct EncryptedFolderSetupUIView: View {
     // MARK: - Actions
 
     private func loadLocations() async {
-        let storages = await CloudFactory.shared.selectableStorages().filter { !($0.value is ChildStorage) }
+        let storages = await CloudFactory.shared.selectableStorages().filter { !$0.value.getStorageType().isEncryptedFolder }
         locations = storages.keys.sorted()
         existingNames = await CloudFactory.shared.storages()
     }
