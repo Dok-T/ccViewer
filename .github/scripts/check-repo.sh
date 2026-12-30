@@ -5,13 +5,16 @@ cd "$(git rev-parse --show-toplevel)"
 fail=0
 
 echo "== credential files must stay blank"
-# These files are tracked as templates: real client ids and secrets belong only in a local copy.
+# Real client ids and secrets belong only in CryptCloudViewer/Secret.local.xcconfig, which git ignores.
+if git ls-files | grep -E '(^|/)Secret\.local\.xcconfig$'; then
+  echo "::error::Secret.local.xcconfig must not be in the repository"; fail=1
+fi
 if grep -nE '(client_id|client_secret|GIDSigninDebugKey|kReceiverAppID)[[:space:]]*=[[:space:]]*"[^"]+"' \
     RemoteCloud/RemoteCloud/Secret.swift CryptCloudViewer/CryptCloudViewer/Secret.swift | sed -E 's/=.*/= <redacted>/' | grep .; then
   echo "::error::Secret.swift contains a non-empty credential"; fail=1
 fi
-if grep -nE '^[[:space:]]*(kReceiverAppID|GIDClientID|GIDURLScheme)[[:space:]]*=[[:space:]]*[^[:space:]]' \
-    CryptCloudViewer/CryptCloudViewer/Secret.xcconfig | sed -E 's/=.*/= <redacted>/' | grep .; then
+if grep -nE '^[[:space:]]*[A-Za-z_]+[[:space:]]*=[[:space:]]*[^[:space:]]' CryptCloudViewer/CryptCloudViewer/Secret.xcconfig |
+    grep -v ':DRIME_CALLBACK_SCHEME = info.lithium03.ccViewer.drime$' | sed -E 's/=.*/= <redacted>/' | grep .; then
   echo "::error::Secret.xcconfig contains a non-empty credential"; fail=1
 fi
 

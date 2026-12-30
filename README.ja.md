@@ -56,14 +56,17 @@ cd work
 1. workspace "CryptCloudViewer.xcworkspace" を開きます。
 2. scheme "CryptCloudViewer" を選択し build します。
 
-実際に使用したい場合は、以下のファイルを修正し、
-- RemoteCloud/RemoteCloud/Secret.swift
-- CryptCloudViewer/CryptCloudViewer/Secret.xcconfig
-- CryptCloudViewer/CryptCloudViewer/Secret.swift
-あなた自身で取得した、それぞれのサービスでの client_id と secret に置き換えてください。
+Google Drive、Dropbox、OneDrive、pCloud、Drime、Chromecastを使うには、それぞれのサービスで自分で取得したclient IDが必要です。`CryptCloudViewer/Secret.local.xcconfig`というファイルを作り、`CryptCloudViewer/CryptCloudViewer/Secret.xcconfig`にある名前に値を設定してください。例：
+
+```
+DROPBOX_CLIENT_ID = your_client_id
+DROPBOX_CALLBACK_SCHEME = db-your_client_id
+```
+
+このファイルはgitの管理対象外です。他のファイルにキーを書くと、次のpushで公開されてしまうので書かないでください。
 
 ## App Storeを使わないインストール
-GitHubのActionsページの「App build」が、実行のたびに署名なしのIPAを作成します。iPhone、iPad、AppleシリコンのMacで使えます。成功した最新の実行を開き、GitHubにサインインした状態で「Artifacts」から`ccViewer-<バージョン>-unsigned.ipa`をダウンロードしてください。保存期間は30日です。
+pushのたびに、ビルドが成功すると署名なしのIPAを含むリリースが作成されます。iPhone、iPad、AppleシリコンのMacで使えます。Releasesページから`ccViewer-<バージョン>-unsigned.ipa`をダウンロードしてください。`master`以外のブランチから作成されたリリースは、プレリリースになります。
 
 このファイルは、サイドロード用のツールで自分のApple IDを使って署名する必要があります。例えば[Sideloadly](https://sideloadly.io/)（iPhone、iPad、AppleシリコンのMac）や[AltStore](https://altstore.io/)（iPhone、iPad）です。無料のApple IDの場合、アプリは7日ごとに署名し直す必要があり、1台の端末に入れられるのは3つまでです。
 

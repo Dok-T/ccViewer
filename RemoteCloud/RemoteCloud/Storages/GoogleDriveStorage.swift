@@ -135,9 +135,9 @@ public class GoogleDriveStorage: NetworkStorage, URLSessionDataDelegate {
     
     /// Shows the Google sign-in. Returns the user who signed in, who is not saved to this storage yet.
     func signInInteractive(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void, hint: String?) async -> GIDGoogleUser? {
-        // without a client ID (Secret.xcconfig) GoogleSignIn raises an exception, which ends the app
-        guard let clientID = Bundle.main.object(forInfoDictionaryKey: "GIDClientID") as? String, !clientID.isEmpty else {
-            lastAuthError = "This build of the app has no client ID for Google Drive."
+        // without a client ID GoogleSignIn raises an exception, which ends the app
+        guard SecretItems.hasKeys(for: .GoogleDrive) else {
+            lastAuthError = NetworkStorage.noKeysMessage
             return nil
         }
         let authRet = await withCheckedContinuation { authContinuation in

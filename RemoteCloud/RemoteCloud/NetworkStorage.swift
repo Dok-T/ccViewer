@@ -278,6 +278,8 @@ public class NetworkStorage: RemoteStorageBase {
         false
     }
 
+    static let noKeysMessage = "This build of the app has no key for this service."
+
     public override func auth(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void,  webAuthenticationSession: WebAuthenticationSession, selectItem: @escaping () async -> (String, String)?) async -> Bool {
         // after a refusal the access token may still work for a while: that is not a sign-in to keep
         if !forceSignIn {
@@ -287,6 +289,10 @@ public class NetworkStorage: RemoteStorageBase {
             if await isAuthorized() {
                 return true
             }
+        }
+        guard SecretItems.hasKeys(for: getStorageType()) else {
+            lastAuthError = NetworkStorage.noKeysMessage
+            return false
         }
         let authRet = await withCheckedContinuation { authContinuation in
             Task {

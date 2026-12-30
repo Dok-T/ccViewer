@@ -6,6 +6,9 @@
 .Spotlight-V100/
 .Trashes/
 
+# The keys of the app at the services, see Secret.xcconfig
+Secret.local.xcconfig
+
 # Xcode user settings and generated builds
 xcuserdata/
 *.xcuserstate
