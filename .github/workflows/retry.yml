@@ -1,0 +1,39 @@
+name: Retry without a machine
+
+# GitHub cancels a macOS job that got no machine after about 15 minutes. This asks again.
+# It works once this file is on the default branch: other branches do not get this event.
+on:
+  workflow_run:
+    workflows: [App build]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    name: Ask for a machine again
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt < 30
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # a newer push replaced this run
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/branches-where-head" --jq 'map(.name) | index(env.BRANCH)')" = "" ]; then
+            exit
+          fi
+          jobs=$(gh api "$RUN/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | "\(.runner_id // 0) \(.name)"')
+          echo "$jobs"
+          # a job that had a machine failed for a reason of its own
+          if [ -z "$jobs" ] || grep -qv '^0 ' <<<"$jobs"; then
+            exit
+          fi
+          sleep 120
+          gh api -X POST "$RUN/rerun-failed-jobs"

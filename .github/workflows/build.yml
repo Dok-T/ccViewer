@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 120
     outputs:
       native-key: ${{ steps.key.outputs.key }}
+      ipa: ${{ steps.ipa.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,7 +105,11 @@ jobs:
           tail -5 xcodebuild.log
 
       - name: Make the IPA
-        run: .github/scripts/make-ipa.sh build/ccViewer.xcarchive/Products/Applications/CryptCloudViewer.app build/ipa
+        id: ipa
+        run: |
+          .github/scripts/make-ipa.sh build/ccViewer.xcarchive/Products/Applications/CryptCloudViewer.app build/ipa
+          ipa=(build/ipa/*.ipa)
+          echo "name=${ipa[0]##*/}" >> "$GITHUB_OUTPUT"
 
       # one file without a zip around it: its name is the name of the artifact
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -133,6 +138,53 @@ jobs:
             CryptCloudViewer.xcworkspace/xcshareddata/swiftpm/Package.resolved
           if-no-files-found: ignore
           retention-days: 14
+
+  # A release for every push that builds and passes the tests: "latest" from master, a pre-release from other branches
+  release:
+    name: Release
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.build.outputs.ipa }}
+          # an IPA is a zip file, which the action would unpack
+          skip-decompress: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IPA: ${{ needs.build.outputs.ipa }}
+        run: |
+          test -s "$IPA"
+          unzip -l "$IPA" Payload/CryptCloudViewer.app/Info.plist
+          version=${IPA#ccViewer-}
+          version=${version%-unsigned.ipa}
+          tag=v$version.$GITHUB_RUN_NUMBER
+          # when the job runs again
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$IPA" --clobber
+            exit
+          fi
+          # The tag comes first: a release that makes its tag is refused to this token when the workflows
+          # differ from the ones of the default branch.
+          gh api "repos/$GH_REPO/git/ref/tags/$tag" >/dev/null 2>&1 ||
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+          kind=--latest
+          if [ "$GITHUB_REF" != refs/heads/master ]; then
+            kind=--prerelease
+          fi
+          cat > notes.md <<'NOTES'
+          Unsigned IPA for iPhone, iPad and Macs with Apple silicon. Sign it with your own Apple ID, for example with [Sideloadly](https://sideloadly.io/) or [AltStore](https://altstore.io/).
+
+          Google Drive, Dropbox, OneDrive, pCloud, Drime, Chromecast and iCloud sync do not work in this file. See "Install without the App Store" in the README.
+          NOTES
+          gh release create "$tag" "$IPA" --verify-tag --title "ccViewer $version (build $GITHUB_RUN_NUMBER)" --notes-file notes.md --generate-notes "$kind"
 
   # Macs with Apple silicon run the app of the iPad ("Designed for iPad"), so the IPA above is for them too.
   # This job checks that the project still builds for a Mac, and builds the Debug configuration.

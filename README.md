@@ -53,13 +53,17 @@ cd work
 1. open workspace "CryptCloudViewer.xcworkspace"
 2. select scheme "CryptCloudViewer" and build
 
-If you want to use, fix these files for your own client_id and secret.
-- RemoteCloud/RemoteCloud/Secret.swift
-- CryptCloudViewer/CryptCloudViewer/Secret.xcconfig
-- CryptCloudViewer/CryptCloudViewer/Secret.swift
+To use Google Drive, Dropbox, OneDrive, pCloud, Drime and Chromecast, the app needs your own client IDs. Make a file `CryptCloudViewer/Secret.local.xcconfig` and set there the names listed in `CryptCloudViewer/CryptCloudViewer/Secret.xcconfig`, for example:
+
+```
+DROPBOX_CLIENT_ID = your_client_id
+DROPBOX_CALLBACK_SCHEME = db-your_client_id
+```
+
+git ignores this file. Do not write keys to the other files, they would be published with your next push.
 
 ## Install without the App Store
-Every "App build" run on the Actions page makes an unsigned IPA, for iPhone, iPad and Macs with Apple silicon. Open the newest run that succeeded, sign in to GitHub and download `ccViewer-<version>-unsigned.ipa` under "Artifacts". It is kept for 30 days.
+Every push that builds makes a release with an unsigned IPA, for iPhone, iPad and Macs with Apple silicon. Download `ccViewer-<version>-unsigned.ipa` from the Releases page. Releases made from a branch other than `master` are marked as pre-releases.
 
 The file has to be signed with your own Apple ID by a sideloading tool, for example [Sideloadly](https://sideloadly.io/) (iPhone, iPad, Mac with Apple silicon) or [AltStore](https://altstore.io/) (iPhone, iPad). With a free Apple ID, an app runs for 7 days before it has to be signed again, and a device can hold 3 such apps.
 
