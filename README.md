@@ -58,6 +58,16 @@ If you want to use, fix these files for your own client_id and secret.
 - CryptCloudViewer/CryptCloudViewer/Secret.xcconfig
 - CryptCloudViewer/CryptCloudViewer/Secret.swift
 
+## Install without the App Store
+Every "App build" run on the Actions page makes an unsigned IPA, for iPhone, iPad and Macs with Apple silicon. Open the newest run that succeeded, sign in to GitHub and download `ccViewer-<version>-unsigned.ipa` under "Artifacts". It is kept for 30 days.
+
+The file has to be signed with your own Apple ID by a sideloading tool, for example [Sideloadly](https://sideloadly.io/) (iPhone, iPad, Mac with Apple silicon) or [AltStore](https://altstore.io/) (iPhone, iPad). With a free Apple ID, an app runs for 7 days before it has to be signed again, and a device can hold 3 such apps.
+
+What does not work in this file:
+
+- Google Drive, Dropbox, OneDrive, pCloud, Drime and Chromecast. They need keys of the developer, which are not in this repository. Build the app with your own keys to use them, see "Open with Xcode and compile".
+- iCloud sync of playback positions and playlists. It needs the iCloud container of the developer.
+
 ## simulator build
 `make build-simulator` builds the app for the iOS Simulator from a prepared workspace. The repository native libraries (`library/install`, `ffmpeg.a`) are device-only, so this target does not build from the repository root. It syncs the current app, framework, and project sources into a prepared workspace that already holds simulator-compatible native libraries, then runs an ad-hoc signed Debug build for the host architecture.
 

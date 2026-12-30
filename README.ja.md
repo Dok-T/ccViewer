@@ -62,6 +62,16 @@ cd work
 - CryptCloudViewer/CryptCloudViewer/Secret.swift
 あなた自身で取得した、それぞれのサービスでの client_id と secret に置き換えてください。
 
+## App Storeを使わないインストール
+GitHubのActionsページの「App build」が、実行のたびに署名なしのIPAを作成します。iPhone、iPad、AppleシリコンのMacで使えます。成功した最新の実行を開き、GitHubにサインインした状態で「Artifacts」から`ccViewer-<バージョン>-unsigned.ipa`をダウンロードしてください。保存期間は30日です。
+
+このファイルは、サイドロード用のツールで自分のApple IDを使って署名する必要があります。例えば[Sideloadly](https://sideloadly.io/)（iPhone、iPad、AppleシリコンのMac）や[AltStore](https://altstore.io/)（iPhone、iPad）です。無料のApple IDの場合、アプリは7日ごとに署名し直す必要があり、1台の端末に入れられるのは3つまでです。
+
+このファイルでは次の機能を使えません。
+
+- Google Drive、Dropbox、OneDrive、pCloud、Drime、Chromecast。開発者のキーが必要で、このレポジトリには含まれていません。使うには、上の手順に従って自分のキーでビルドしてください。
+- 再生位置とプレイリストのiCloud同期。開発者のiCloudコンテナが必要です。
+
 ## ヘルプ
 https://lithium03.info/ios/ccViewer.ja.html (日本語)
 
