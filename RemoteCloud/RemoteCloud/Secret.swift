@@ -30,7 +30,7 @@ class SecretItems {
     }
 
     private static func value(_ key: String) -> String {
-        (Bundle.main.object(forInfoDictionaryKey: "ServiceSecrets") as? [String: String])?[key] ?? ""
+        (FilesAccess.appBundle.object(forInfoDictionaryKey: "ServiceSecrets") as? [String: String])?[key] ?? ""
     }
 
     /// false when the service needs a key and this build has none: its sign-in cannot work, and the

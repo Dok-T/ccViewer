@@ -863,7 +863,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
             var offset: Int64 = 0
             var partNumber = 1
             while offset < total {
-                guard let data = try handle.read(upToCount: partSize), !data.isEmpty else {
+                guard let data = try handle.readPart(upToCount: partSize), !data.isEmpty else {
                     throw RetryError.Failed
                 }
                 // signed just before use: a signed URL expires

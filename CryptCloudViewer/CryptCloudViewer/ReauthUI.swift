@@ -30,6 +30,9 @@ func signInAgain(storage: String, env: UserEnvObject, webAuthenticationSession: 
     }
     env.authView = nil
     env.continuation = nil
+    if case .success = result {
+        await FilesApp.shared.signInWasChanged()
+    }
     return result
 }
 

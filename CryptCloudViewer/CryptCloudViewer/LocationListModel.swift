@@ -90,6 +90,7 @@ struct LocationDetails: Identifiable {
     func rename(_ oldName: String, to newName: String) async throws -> String {
         let name = try await CloudFactory.shared.renameLocation(from: oldName, to: newName)
         await PhotoBackup.shared.locationWasRenamed(from: oldName, to: name)
+        await FilesApp.shared.locationWasRenamed(from: oldName, to: name)
         await refresh()
         return name
     }
@@ -124,6 +125,7 @@ struct LocationDetails: Identifiable {
             switch outcome {
             case .completed:
                 await PhotoBackup.shared.locationsWereRemoved(plan.affectedNames)
+                await FilesApp.shared.locationsWereRemoved(plan.affectedNames)
             case .rejected(let error):
                 self.showDisconnectError(error)
             case .partialFailure(_, let failed):

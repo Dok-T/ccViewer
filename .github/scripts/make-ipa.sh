@@ -1,8 +1,11 @@
 #!/bin/bash
 # Packs a built app into an unsigned IPA. A sideloading tool signs it with the Apple ID of its user.
+# "Unsigned" means without an Apple ID: the app and its extension carry an ad-hoc signature that names their app group,
+# since the tools read there what they have to register.
 # usage: make-ipa.sh <built .app> <directory for the IPA>
 set -euo pipefail
 
+root=$(cd "$(dirname "$0")/../.." && pwd)
 app=${1%/}
 mkdir -p "$2"
 out=$(cd "$2" && pwd)
@@ -23,6 +26,19 @@ while IFS= read -r -d '' file; do
 done < <(find "$app" -type f -print0)
 echo "$count binaries for arm64 iOS devices"
 test "$count" -gt 0
+
+# from the inside to the outside, as a signature covers what is inside
+entitlements=$root/CryptCloudViewer/FilesExtension/FilesExtension.entitlements
+extension=$app/PlugIns/FilesExtension.appex
+test -d "$extension"
+for code in "$app"/Frameworks/*; do
+  codesign --force --sign - --timestamp=none "$code"
+done
+for code in "$extension" "$app"; do
+  codesign --force --sign - --timestamp=none --entitlements "$entitlements" --generate-entitlement-der "$code"
+  grep -q group.info.lithium03.ccViewer <<<"$(codesign --display --entitlements - --xml "$code" 2>/dev/null)"
+done
+codesign --verify --deep --strict --verbose=2 "$app"
 
 ipa=$out/ccViewer-$(value CFBundleShortVersionString)-$(value CFBundleVersion)-unsigned.ipa
 staging=$(mktemp -d)

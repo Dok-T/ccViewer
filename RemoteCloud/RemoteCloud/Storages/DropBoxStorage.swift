@@ -774,13 +774,8 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                 let jsondata = "{\"path\":\"\(self.convertUnicode("\(parentId)/\(uploadname)"))\",\"mode\":\"add\",\"autorename\":true,\"mute\":false,\"strict_conflict\":false}";
                 
                 request.setValue(jsondata, forHTTPHeaderField: "Dropbox-API-Arg")
-                guard let postData = try? Data(contentsOf: target) else {
-                    throw RetryError.Retry
-                }
-                request.httpBody = postData
-                
                 let delegate = UploadProgressDelegate(total: Int64(fileSize), callback: progress)
-                guard let (data, urlResponse) = try? await URLSession.shared.data(for: request, delegate: delegate) else {
+                guard let (data, urlResponse) = try? await URLSession.shared.upload(for: request, fromFile: target, delegate: delegate) else {
                     throw RetryError.Retry
                 }
                 try await checkResponse(urlResponse)
@@ -824,9 +819,8 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
                 var offset = 0
                 var eof = false
                 while !eof {
-                    guard let srcData = try handle.read(upToCount: 32*1024*1024) else {
-                        throw RetryError.Retry
-                    }
+                    // empty after the last part of a file that is made of full ones: "finish" still has to be sent
+                    let srcData = try handle.readPart(upToCount: 32*1024*1024) ?? Data()
                     
                     var request: URLRequest
                     if session_id == "" {

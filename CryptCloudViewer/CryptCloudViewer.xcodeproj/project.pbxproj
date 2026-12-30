@@ -15,7 +15,19 @@
 		BE0573062EC1BBBC00515817 /* ffconverter.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BE0573042EC1BBBC00515817 /* ffconverter.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		BE0573082EC1C8FF00515817 /* GoogleCast.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE0573072EC1C8FF00515817 /* GoogleCast.xcframework */; };
 		BE0573092EC1C8FF00515817 /* GoogleCast.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = BE0573072EC1C8FF00515817 /* GoogleCast.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		FE21A00730F5000000BD4A7E /* RemoteCloud.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BE0572EC2EC0CC9A00515817 /* RemoteCloud.framework */; };
+		FE21A00530F5000000BD4A7E /* FilesExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FE21A00230F5000000BD4A7E /* FilesExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FE21A00330F5000000BD4A7E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BE64E98F2EA4044800BD4A7E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FE21A00130F5000000BD4A7E;
+			remoteInfo = FilesExtension;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		BE64E9B92EA4BC5200BD4A7E /* Embed Frameworks */ = {
@@ -32,6 +44,17 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FE21A00630F5000000BD4A7E /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FE21A00530F5000000BD4A7E /* FilesExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +64,7 @@
 		BE0573072EC1C8FF00515817 /* GoogleCast.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = GoogleCast.xcframework; path = "../GoogleCastSDK-ios-4.8.4_dynamic_xcframework/GoogleCast.xcframework"; sourceTree = "<group>"; };
 		BE0C16AC2EC8804D00C78FEC /* libarchive.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libarchive.tbd; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.1.sdk/usr/lib/libarchive.tbd; sourceTree = DEVELOPER_DIR; };
 		BE64E9972EA4044800BD4A7E /* CryptCloudViewer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptCloudViewer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FE21A00230F5000000BD4A7E /* FilesExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FilesExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -52,6 +76,13 @@
 			);
 			target = BE64E9962EA4044800BD4A7E /* CryptCloudViewer */;
 		};
+		FE21A00C30F5000000BD4A7E /* Exceptions for "FilesExtension" folder in "FilesExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = FE21A00130F5000000BD4A7E /* FilesExtension */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -61,6 +92,14 @@
 				BE64E9BB2EA4CEF600BD4A7E /* Exceptions for "CryptCloudViewer" folder in "CryptCloudViewer" target */,
 			);
 			path = CryptCloudViewer;
+			sourceTree = "<group>";
+		};
+		FE21A00B30F5000000BD4A7E /* FilesExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				FE21A00C30F5000000BD4A7E /* Exceptions for "FilesExtension" folder in "FilesExtension" target */,
+			);
+			path = FilesExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -77,6 +116,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FE21A00930F5000000BD4A7E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FE21A00730F5000000BD4A7E /* RemoteCloud.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -84,6 +131,7 @@
 			isa = PBXGroup;
 			children = (
 				BE64E9992EA4044800BD4A7E /* CryptCloudViewer */,
+				FE21A00B30F5000000BD4A7E /* FilesExtension */,
 				BE64E9B52EA4BC5200BD4A7E /* Frameworks */,
 				BE64E9982EA4044800BD4A7E /* Products */,
 			);
@@ -93,6 +141,7 @@
 			isa = PBXGroup;
 			children = (
 				BE64E9972EA4044800BD4A7E /* CryptCloudViewer.app */,
+				FE21A00230F5000000BD4A7E /* FilesExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -120,10 +169,12 @@
 				BE64E9942EA4044800BD4A7E /* Frameworks */,
 				BE64E9952EA4044800BD4A7E /* Resources */,
 				BE64E9B92EA4BC5200BD4A7E /* Embed Frameworks */,
+				FE21A00630F5000000BD4A7E /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				FE21A00430F5000000BD4A7E /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BE64E9992EA4044800BD4A7E /* CryptCloudViewer */,
@@ -134,6 +185,28 @@
 			productName = ccViewer;
 			productReference = BE64E9972EA4044800BD4A7E /* CryptCloudViewer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		FE21A00130F5000000BD4A7E /* FilesExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE21A00D30F5000000BD4A7E /* Build configuration list for PBXNativeTarget "FilesExtension" */;
+			buildPhases = (
+				FE21A00830F5000000BD4A7E /* Sources */,
+				FE21A00930F5000000BD4A7E /* Frameworks */,
+				FE21A00A30F5000000BD4A7E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				FE21A00B30F5000000BD4A7E /* FilesExtension */,
+			);
+			name = FilesExtension;
+			packageProductDependencies = (
+			);
+			productName = FilesExtension;
+			productReference = FE21A00230F5000000BD4A7E /* FilesExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -148,6 +221,9 @@
 					BE64E9962EA4044800BD4A7E = {
 						CreatedOnToolsVersion = 26.0.1;
 						LastSwiftMigration = 2610;
+					};
+					FE21A00130F5000000BD4A7E = {
+						CreatedOnToolsVersion = 26.2;
 					};
 				};
 			};
@@ -170,12 +246,20 @@
 			projectRoot = "";
 			targets = (
 				BE64E9962EA4044800BD4A7E /* CryptCloudViewer */,
+				FE21A00130F5000000BD4A7E /* FilesExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		BE64E9952EA4044800BD4A7E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FE21A00A30F5000000BD4A7E /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -192,7 +276,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		FE21A00830F5000000BD4A7E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FE21A00430F5000000BD4A7E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FE21A00130F5000000BD4A7E /* FilesExtension */;
+			targetProxy = FE21A00330F5000000BD4A7E /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		BE64E9A02EA4044A00BD4A7E /* Debug */ = {
@@ -440,6 +539,74 @@
 			};
 			name = Release;
 		};
+		FE21A00E30F5000000BD4A7E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = FilesExtension/FilesExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 211;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 7A9X38B4YU;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ../library/install/include;
+				INFOPLIST_FILE = FilesExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ccViewer;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 2.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = info.lithium03.ccViewer.FilesExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = ../library;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FE21A00F30F5000000BD4A7E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = FilesExtension/FilesExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 211;
+				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = 7A9X38B4YU;
+				GENERATE_INFOPLIST_FILE = YES;
+				HEADER_SEARCH_PATHS = ../library/install/include;
+				INFOPLIST_FILE = FilesExtension/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ccViewer;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 2.5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = info.lithium03.ccViewer.FilesExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = ../library;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -457,6 +624,15 @@
 			buildConfigurations = (
 				BE64E9A32EA4044A00BD4A7E /* Debug */,
 				BE64E9A42EA4044A00BD4A7E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FE21A00D30F5000000BD4A7E /* Build configuration list for PBXNativeTarget "FilesExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FE21A00E30F5000000BD4A7E /* Debug */,
+				FE21A00F30F5000000BD4A7E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

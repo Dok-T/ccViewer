@@ -345,6 +345,13 @@ public class CloudFactory {
     private let mutationGate = DisconnectMutationGate()
     
     private var initializationTask: Task<Void, Never>?
+    /// The saved list of locations could not be read: it must not be replaced by what is known now
+    private(set) var listIsUnreadable = false
+
+    /// Returns when the saved locations are there
+    public func loaded() async {
+        await initializationTask?.value
+    }
 
     private init() {
         initializationTask = Task {
@@ -355,11 +362,44 @@ public class CloudFactory {
         }
     }
     
+    /// For an app that was started in the background before the device was unlocked
+    public func loadAgainIfNeeded() {
+        guard initialized, listIsUnreadable, !isLoadingAgain else { return }
+        isLoadingAgain = true
+        initializationTask = Task {
+            await initializeDatabase()
+            isLoadingAgain = false
+            subject.send(0)
+        }
+    }
+    private var isLoadingAgain = false
+    
     public func initializeDatabase() async {
         os_log("%{public}@", log: log, type: .info, "CloudFactory(init)")
+        if FilesAccess.isExtension {
+            // not cleared before, as others may be using the locations
+            await loadShared()
+            return
+        }
         await storageList.clear()
         
-        if let sList = await getKeyChain(key: "remoteStorageList") {
+        var saved: Data?
+        listIsUnreadable = true
+        // The keychain cannot be read before the device was unlocked for the first time after its start
+        for attempt in 0..<20 where listIsUnreadable {
+            if attempt > 0 {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            do {
+                saved = try await readKeyChain(key: "remoteStorageList")
+                listIsUnreadable = false
+            }
+            catch {
+                os_log("%{public}@", log: log, type: .error, "the list of locations could not be read: \(error)")
+            }
+        }
+        
+        if let sList = saved {
             let classmap = Dictionary(uniqueKeysWithValues: CloudStorages.allCases.map() { (CloudFactory.getServiceName(service: $0), $0) })
             do {
                 if let d = try NSKeyedUnarchiver.unarchivedDictionary(ofKeyClass: NSString.self, objectClass: NSString.self, from: sList) as? [String: String] {
@@ -380,8 +420,9 @@ public class CloudFactory {
                             }
                             if let newClass = classmap[newService] {
                                 os_log("%{public}@", log: log, type: .info, "Restore \(key) \(newService)")
+                                // not newStorage: it saves the list, which is not complete yet
                                 group.addTask {
-                                    await (key, self.newStorage(service: newClass, tagname: key))
+                                    await (key, CloudFactory.createInstance(service: newClass, tagname: key))
                                 }
                             }
                         }
@@ -402,6 +443,20 @@ public class CloudFactory {
         }
         await storageList.add("Local", await newStorage(service: .Local, tagname: "Local"))
         await data.sealNames(of: storageList.keys.filter { NameSealer.shared.protects($0) })
+    }
+    
+    /// In the extension for the Files app: the locations that the app shares with it
+    private func loadShared() async {
+        let services = Dictionary(uniqueKeysWithValues: CloudStorages.allCases.map { (CloudFactory.getServiceName(service: $0), $0) })
+        var list: [String: RemoteStorage] = [:]
+        for (name, service) in FilesAccess.shared.locations {
+            if let service = services[service] {
+                list[name] = await CloudFactory.createInstance(service: service, tagname: name)
+            }
+        }
+        await storageList.assign(list)
+        await data.sealNames(of: list.keys.filter { NameSealer.shared.protects($0) })
+        await data.keepOnly(locations: Array(list.keys))
     }
     
     public let data = dataItems()
@@ -631,6 +686,8 @@ public class CloudFactory {
     
     @discardableResult
     func saveConfig() async -> Bool {
+        // only the app changes the list
+        guard !FilesAccess.isExtension, !listIsUnreadable else { return false }
         var saved = false
         do {
             let seq = await storageList.get().filter({ $0.key != "Local" }).map(){ key, value in (key, value.config()) }
@@ -648,6 +705,7 @@ public class CloudFactory {
     
     @discardableResult
     private func storageMembershipDidChange() async -> Bool {
+        guard !FilesAccess.isExtension else { return false }
         let saved = await saveConfig()
         guard initialized else { return saved }
         do {
@@ -862,6 +920,7 @@ public class CloudFactory {
                 // the default (WhenUnlocked) fails while a file plays with the screen locked: a new
                 // refresh token was lost then
                 addDic[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+                addDic[kSecAttrAccessGroup as String] = FilesAccess.accessGroup(for: key)
                 itemAddStatus = SecItemAdd(addDic as CFDictionary, nil)
             } else if matchingStatus == errSecSuccess {
                 // 更新
@@ -1288,6 +1347,7 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
                 // the default (WhenUnlocked) fails while a file plays with the screen locked: a new
                 // refresh token was lost then
                 addDic[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+                addDic[kSecAttrAccessGroup as String] = FilesAccess.accessGroup(for: key)
                 itemAddStatus = SecItemAdd(addDic as CFDictionary, nil)
             } else if matchingStatus == errSecSuccess {
                 // 更新

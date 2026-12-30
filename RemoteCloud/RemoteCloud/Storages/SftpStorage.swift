@@ -37,7 +37,27 @@ enum HostKeyQuestion {
 }
 
 struct KnownHostsManager {
+    private static let fileName = "sftp_known_hosts.json"
+    
+    /// The extension for the Files app reads a copy. It cannot ask, so it does not connect to a server that is not in it.
+    private static var copyURL: URL? {
+        FilesAccess.container?.appendingPathComponent(fileName)
+    }
+    
+    static func share(_ on: Bool) {
+        guard let copyURL else { return }
+        if on, let data = try? Data(contentsOf: fileURL) {
+            try? data.write(to: copyURL, options: .atomic)
+        }
+        else {
+            try? FileManager.default.removeItem(at: copyURL)
+        }
+    }
+    
     private static var fileURL: URL {
+        if FilesAccess.isExtension, let copyURL {
+            return copyURL
+        }
         let paths = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
         let appSupportDir = paths[0]
         
@@ -45,7 +65,7 @@ struct KnownHostsManager {
             try? FileManager.default.createDirectory(at: appSupportDir, withIntermediateDirectories: true)
         }
         
-        return appSupportDir.appendingPathComponent("sftp_known_hosts.json")
+        return appSupportDir.appendingPathComponent(fileName)
     }
     
     static func load() -> [String: String] {
@@ -62,12 +82,16 @@ struct KnownHostsManager {
     }
     
     static func update(name: String, legacyName: String, key: String) {
+        guard !FilesAccess.isExtension else { return }
         var hosts = load()
         hosts[name] = key
         hosts[legacyName] = nil
         
         if let data = try? JSONEncoder().encode(hosts) {
             try? data.write(to: fileURL, options: .atomic)
+        }
+        if !FilesAccess.sharedLocations.isEmpty {
+            share(true)
         }
     }
     
@@ -680,15 +704,14 @@ actor SftpConnection {
         let fileSize = attr[.size] as! UInt64
         try await progress?(0, Int64(fileSize))
         
-        let batchSize = 32 * 1024 * 1024
+        // the library keeps a copy of the packets of a batch
+        let batchSize = FilesAccess.isExtension ? 1024 * 1024 : 32 * 1024 * 1024
         let packetSize = Int(max_write_length)
         var currentOffset: Int64 = 0
         var eof = false
         
         while !eof {
-            guard let batchData = try handle.read(upToCount: batchSize) else {
-                throw SSHError.readError
-            }
+            let batchData = try handle.readPart(upToCount: batchSize) ?? Data()
             if batchData.count < batchSize {
                 eof = true
             }
@@ -1829,7 +1852,7 @@ public class SftpRemoteItem: RemoteItem {
 }
 
 public class RemoteSftpStream: SlotStream {
-    let chunkSize: Int64 = 8*1024*1024
+    let chunkSize: Int64 = FilesAccess.isExtension ? SlotStream.bufSize : 8*1024*1024
     let remote: SftpRemoteItem
     let log = OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "application")
 

@@ -468,11 +468,24 @@ public class NetworkStorage: RemoteStorageBase {
             return false
         }
         else {
-            let task = await tokenCache.refreshTask { Task { await self.refreshToken() } }
+            let task = await tokenCache.refreshTask {
+                Task {
+                    await self.takeSharedToken()
+                    return await self.refreshToken()
+                }
+            }
             let ret = await task.value
             await tokenCache.endRefresh(task)
             return ret
         }
+    }
+    
+    /// The app and its extension for the Files app use the same sign-in. A service that gives a new refresh token each time
+    /// may refuse the one before: take the one that the other has saved.
+    private func takeSharedToken() async {
+        guard let name = storageName, FilesAccess.sharedLocations.isEmpty == false,
+              let saved = await getKeyChain(key: "\(name)_refreshToken"), saved != "", saved != (await getRefreshToken()) else { return }
+        await tokenCache.setRefresh(saved)
     }
     
     /// A 401 means the access token was revoked or expired early: make the next checkToken refresh it, and retry this call.
@@ -543,7 +556,7 @@ public class NetworkRemoteItem: RemoteItem {
 
 public class SlotStream: RemoteStream {
     static let slotcount = 20
-    static let slotadvance: Int64 = 5
+    static let slotadvance: Int64 = FilesAccess.isExtension ? 1 : 5
     static let bufSize:Int64 = 1*1024*1024
     // slots read ahead of the requested one. 0 for a reader that picks small parts (thumbnail) to save traffic
     public var readAhead: Int64 = SlotStream.slotadvance
@@ -654,8 +667,8 @@ public class SlotStream: RemoteStream {
                     break
                 }
             }
-            assert(len == 0)
             disposeBuffer()
+            // less when another reader has let go of a part in the meantime
             return ret
         }
         
@@ -691,6 +704,11 @@ public class SlotStream: RemoteStream {
         }
 
         func disposeBuffer() {
+            if FilesAccess.isExtension {
+                // It copies files from start to end, and the system ends it at about 20 MB of memory
+                buffer = buffer.filter { $0.key + Int64($0.value.count) > read_start }
+                return
+            }
             if read_start < SlotStream.bufSize * 2 || read_end > size - SlotStream.bufSize*2 {
                 return
             }
@@ -769,7 +787,7 @@ public class SlotStream: RemoteStream {
                 _ = await waitlist.add(pos1)
                 await subFillBuffer(pos: pos1...pos2)
             }
-            if size / SlotStream.bufSize > 0 {
+            if size / SlotStream.bufSize > 0, !FilesAccess.isExtension {
                 group.addTask { [self] in
                     let slot = size / SlotStream.bufSize
                     let pos1 = slot * SlotStream.bufSize
@@ -835,7 +853,11 @@ public class SlotStream: RemoteStream {
                     }
                 }
                 guard let missing else {
-                    break
+                    let data = await buffer.read(position: position, length: Int(len1), read_start: read_start, read_end: read_end)
+                    if data.count == Int(len1) {
+                        return data
+                    }
+                    continue
                 }
                 try Task.checkCancellation()
                 await buffer.waitForData(pos: missing, limit: .milliseconds(100))
@@ -852,10 +874,7 @@ public class SlotStream: RemoteStream {
                 return nil
             }
         }
-        if error || !isLive {
-            return nil
-        }
-        return await buffer.read(position: position, length: Int(len1), read_start: read_start, read_end: read_end)
+        return nil
     }
 
     override public func read(position : Int64 = 0, length: Int = -1, onProgress: ((Int) async throws ->Void)? = nil) async throws -> Data? {

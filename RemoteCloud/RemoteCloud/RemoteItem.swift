@@ -476,6 +476,20 @@ public class dataItems {
         }
     }
 
+    /// Forgets the items of all other locations
+    func keepOnly(locations: [String]) async {
+        let context = self.backgroundContext
+        await context.perform {
+            let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
+            request.predicate = NSPredicate(format: "NOT (storage IN %@)", locations)
+            guard let items = try? context.fetch(request), !items.isEmpty else { return }
+            for item in items {
+                context.delete(item)
+            }
+            try? context.save()
+        }
+    }
+
     // MARK: - Core Data stack
     public lazy var persistentContainer = NSPersistentContainer.opened(name: "remote", inBackup: false)
 

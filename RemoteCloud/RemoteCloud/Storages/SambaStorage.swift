@@ -836,7 +836,7 @@ public class SambaStorage: NetworkStorage {
 
                 var offset: UInt64 = 0
                 while offset < fileSize {
-                    guard let srcData = try handle.read(upToCount: Int(session.maxWriteSize)) else {
+                    guard let srcData = try handle.readPart(upToCount: min(Int(session.maxWriteSize), FilesAccess.isExtension ? 1 << 20 : .max)) else {
                         return false
                     }
                     

@@ -382,7 +382,7 @@ public class ChunkerStorage: LayeredStorage {
             var left = length
             while left > 0 {
                 let count = try autoreleasepool {
-                    guard let data = try source.read(upToCount: Int(min(left, 4 << 20))), !data.isEmpty else {
+                    guard let data = try source.readPart(upToCount: Int(min(left, 4 << 20))), !data.isEmpty else {
                         throw CocoaError(.fileReadCorruptFile)
                     }
                     hash.update(data: data)

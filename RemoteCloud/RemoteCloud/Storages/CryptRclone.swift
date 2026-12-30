@@ -447,6 +447,13 @@ public class CryptRclone: ChildStorage {
     var name_encodemode = NameEncodeMode.base32
     var name_suffix: String = ".bin"
     
+    /// the keys that the app has derived, in the extension for the Files app
+    private var savedKey: [UInt8]?
+    
+    override var derivedKey: [UInt8]? {
+        dataKey + nameKey + nameTweak
+    }
+    
     override public init(name: String) async {
         var m: [Character: Int] = [:]
         encodeMap.enumerated().forEach { i, c in
@@ -459,6 +466,7 @@ public class CryptRclone: ChildStorage {
         service = CloudFactory.getServiceName(service: .CryptRclone)
         storageName = name
         if await getKeyChain(key: "\(storageName ?? "")_password") != nil, await getKeyChain(key: "\(storageName ?? "")_salt") != nil {
+            savedKey = await savedDerivedKey()
             await generateKey()
         }
     }
@@ -576,7 +584,10 @@ public class CryptRclone: ChildStorage {
         
         let keysize = dataKey.count + nameKey.count + nameTweak.count
         var key = [UInt8](repeating: 0, count: keysize)
-        if password != "" {
+        if let savedKey, savedKey.count == keysize {
+            key = savedKey
+        }
+        else if password != "" {
             key = SCrypt.ComputeDerivedKey(key: [UInt8](password.data(using: .utf8)!), salt: [UInt8](salt), cost: 16384, blockSize: 8, derivedKeyLength: keysize)
         }
         dataKey = Array(key[0..<32])

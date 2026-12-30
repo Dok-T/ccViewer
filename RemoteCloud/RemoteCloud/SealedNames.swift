@@ -121,7 +121,8 @@ final class NameSealer: @unchecked Sendable {
 
     // MARK: - keychain
 
-    private static let account = "sealedNamesKey"
+    // the extension for the Files app has a database of its own, and so a key of its own
+    private static let account = FilesAccess.isExtension ? "sealedNamesKeyFiles" : "sealedNamesKey"
 
     private static func keychainKey() -> (KeyState, Data?) {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,

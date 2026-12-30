@@ -730,7 +730,8 @@ public class CryptGocryptfs: ChildStorage {
         }
         let listed = await bs.listConfirmed(fileId: fixFileId)
         
-        if fileId == "" {
+        // the extension for the Files app has not the memory for it: it uses the keys that the app has saved
+        if fileId == "", !FilesAccess.isExtension {
             await loadRootConfig()
         }
         

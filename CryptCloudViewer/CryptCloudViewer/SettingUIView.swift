@@ -191,6 +191,7 @@ struct SettingUIView: View {
     }
     
     static func doAllDelete() async {
+        await FilesApp.shared.hideAll()
         await ThumbnailLoader.shared.purge()
         await CloudFactory.shared.cache.deleteAllCache()
         try? await CloudFactory.shared.data.clearAllData()
@@ -605,6 +606,7 @@ struct SettingUIView: View {
 
             Section {
                 NavigationLink("Photo backup", value: HomePath.photoBackup)
+                NavigationLink("Files app", value: HomePath.filesApp)
             }
 
             Section {

@@ -1021,7 +1021,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         var finalKey: String? = nil
         
         if fileSize <= Int64(chunkSize) {
-            let fileData = try Data(contentsOf: target)
+            let fileData = try Data(contentsOf: target, options: .mappedIfSafe)
             let headers = ["Content-Type": mimeType, "Content-Length": "\(fileSize)"]
             try await withRetry {
                 _ = try await sendS3Request(method: "PUT", path: newKey, additionalHeaders: headers, body: fileData)
@@ -1048,7 +1048,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
                 
                 while uploadedSize < fileSize {
                     let readSize = min(Int64(chunkSize), fileSize - uploadedSize)
-                    guard let chunkData = try fileHandle.read(upToCount: Int(readSize)) else { break }
+                    guard let chunkData = try fileHandle.readPart(upToCount: Int(readSize)) else { break }
                     
                     let query = [
                         URLQueryItem(name: "partNumber", value: "\(partNumber)"),

@@ -16,6 +16,7 @@ Files are decrypted in memory. These parts are written to the storage of the dev
 
 - The lists of files, with their names, sizes and dates. They are kept in the database of the app and are not part of the backups. The decrypted names of encrypted folders are sealed in it with a key in the keychain; sizes and dates are not, nor are the names inside an archive (zip, iso) that was opened. "Purge cache" does not remove the lists; deleting the location does.
 - The network cache holds parts of files as the service sent them. Files of an encrypted folder stay encrypted there.
+- For a location that is turned on for the Files app, iOS keeps the names of its files and copies of opened files, see "Files app".
 - The photo backup keeps a list of the photos it has saved, with the names and sizes of their files.
 - Temporary files: a file that you share, drag, copy to another location, cast or upload, and an extracted file of more than 16 MiB from an archive.
 
@@ -36,6 +37,15 @@ Settings, "Photo backup" saves the photos and videos of the device to a folder o
 - The original is saved, with the film of a Live Photo, the RAW file, and the edited version as a file of its own. No file is replaced.
 - You can choose photos, videos, a start date, the largest file, and Wi-Fi only.
 - "Free up space" deletes photos from the device. It first looks up in the location that each of their files is there with the right size, and leaves out what this backup did not upload itself. iOS asks before it deletes and keeps the photos in "Recently Deleted" for 30 days. With iCloud Photos they are also deleted from iCloud and your other devices.
+
+## Files app
+Settings, "Files app" lists the locations that iOS can show in the Files app and in the file dialogs of other apps. Each one is off until you turn it on. Files can be opened, added, changed, renamed, moved and deleted there. iOS downloads a file when it is opened and sends the changes in the background.
+
+- Local is in the Files app without this. Folders of other apps, Google Drive, and encrypted folders on these cannot be shown. HTTP and Internet Archive locations can be read, not changed.
+- The lock of this app does not protect the locations in the Files app. iOS keeps the names of their files and copies of opened files on the device, unencrypted by this app, also for encrypted folders. When a location is turned off, iOS deletes them.
+- There is no "Recently Deleted" for these locations. A deleted file can only come back if the service keeps deleted files.
+- One file is transferred at a time, as iOS gives such an extension little memory.
+- If a file was also changed somewhere else, nothing is replaced: your version is stored next to it under another name.
 
 ## Video
 [![YouTube](https://img.youtube.com/vi/BelQr_-3t7c/maxresdefault.jpg)](https://www.youtube.com/watch?v=BelQr_-3t7c)
@@ -80,6 +90,8 @@ git ignores this file. Do not write keys to the other files, they would be publi
 Every push that builds makes a release with an unsigned IPA, for iPhone, iPad and Macs with Apple silicon. Download `ccViewer-<version>-unsigned.ipa` from the Releases page. Releases made from a branch other than `master` are marked as pre-releases.
 
 The file has to be signed with your own Apple ID by a sideloading tool, for example [Sideloadly](https://sideloadly.io/) (iPhone, iPad, Mac with Apple silicon) or [AltStore](https://altstore.io/) (iPhone, iPad). With a free Apple ID, an app runs for 7 days before it has to be signed again, and a device can hold 3 such apps.
+
+The Files app shows the locations of the app through an extension, which needs an App ID of its own and an app group. If the sideloading tool removes the extension or does not register the group, "Files app" in the settings does not work, and the rest of the app does. This has not been tested with these tools yet.
 
 What does not work in this file:
 

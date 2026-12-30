@@ -214,9 +214,37 @@ public class ChildStorage: RemoteStorageBase {
             let _ = await delKeyChain(key: "\(name)_rootFileId")
             let _ = await delKeyChain(key: "\(baseRootStorage)_depended_\(name)")
             let _ = await delKeyChain(key: "\(name)_rootFileChain")
+            await deleteDerivedKey()
         }
         await super.logout()
     }
+    
+    // MARK: - for the extension for the Files app
+    
+    /// What is derived from the password with much memory: more than the extension may use.
+    /// nil when there is no such key, empty when it is not known now.
+    var derivedKey: [UInt8]? {
+        nil
+    }
+    
+    /// The app saves the key next to the password while the location is shown in the Files app.
+    func saveDerivedKey() async -> Bool {
+        guard let derivedKey else { return true }
+        guard !derivedKey.isEmpty else { return false }
+        return await setKeyChain(key: "\(storageName ?? "")_derivedKey", value: Data(derivedKey).base64EncodedString())
+    }
+    
+    func deleteDerivedKey() async {
+        _ = await delKeyChain(key: "\(storageName ?? "")_derivedKey")
+    }
+    
+    /// In the extension only
+    func savedDerivedKey() async -> [UInt8]? {
+        guard FilesAccess.isExtension, let text = await getKeyChain(key: "\(storageName ?? "")_derivedKey") else { return nil }
+        return Data(base64Encoded: text).map { [UInt8]($0) }
+    }
+    
+    // MARK: - names and sizes
     
     func ConvertDecryptName(name: String) -> String {
         return name

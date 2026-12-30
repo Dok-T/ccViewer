@@ -450,6 +450,7 @@ struct EditLocationSheet: View {
             defer { updatingCredentials = false }
             do {
                 try await CloudFactory.shared.updateEncryptedFolder(name, config: config)
+                await FilesApp.shared.signInWasChanged()
                 credentialsSaved = true
             } catch {
                 credentialsError = (error as? EncryptedFolderValidationError)?.message ?? error.localizedDescription

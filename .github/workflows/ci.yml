@@ -57,11 +57,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: apt-get update -qq && apt-get install -y -qq libssl-dev
+      - run: apt-get update -qq && apt-get install -y -qq libssl-dev libsqlite3-dev
       - run: tests/run-crypto-formats.sh
       - run: tests/run-location-names.sh
+      - run: tests/run-location-name-validation.sh
+      - run: tests/run-location-preferences.sh
+      - run: tests/run-disconnect-plan.sh
       - run: tests/run-web-listing.sh
       - run: tests/run-layers.sh
       - run: tests/run-media-text.sh
       - run: tests/run-path-names.sh
       - run: tests/run-photo-backup-log.sh
+      - run: tests/run-file-journal.sh
+      - run: tests/run-file-part.sh

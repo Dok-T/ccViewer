@@ -550,7 +550,7 @@ public class OpenDriveStorage: NetworkStorage {
             var offset: Int64 = 0
             while offset < size {
                 try Task.checkCancellation()
-                guard let chunk = try handle.read(upToCount: OpenDriveStorage.chunkSize), !chunk.isEmpty else { throw CocoaError(.fileReadUnknown) }
+                guard let chunk = try handle.readPart(upToCount: OpenDriveStorage.chunkSize), !chunk.isEmpty else { throw CocoaError(.fileReadUnknown) }
                 hash.update(data: chunk)
                 try await uploadChunk(chunk, file: file, location: location, offset: offset)
                 offset += Int64(chunk.count)

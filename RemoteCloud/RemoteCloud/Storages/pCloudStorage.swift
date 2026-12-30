@@ -889,7 +889,7 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
                     }
                     var offset = 0
                     while offset < fileSize {
-                        guard let srcData = try handle.read(upToCount: 100*320*1024) else {
+                        guard let srcData = try handle.readPart(upToCount: 100*320*1024) else {
                             throw RetryError.Retry
                         }
                         offset += srcData.count

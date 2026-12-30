@@ -107,11 +107,18 @@ public class Cryptomator: ChildStorage {
         return .Cryptomator
     }
     
+    override var derivedKey: [UInt8]? {
+        kek
+    }
+    
     public override init(name: String) async {
         await super.init(name: name)
         service = CloudFactory.getServiceName(service: .Cryptomator)
         storageName = name
         
+        if let saved = await savedDerivedKey() {
+            kek = saved
+        }
         if let password = await getKeyChain(key: "\(storageName ?? "")_password"), let datastr = await getKeyChain(key: "\(storageName ?? "")_masterKey"), let datastr2 = await getKeyChain(key: "\(storageName ?? "")_vault"){
             guard let data = datastr.data(using: .utf8) else {
                 return
@@ -423,6 +430,7 @@ public class Cryptomator: ChildStorage {
         self.cipherCombo = cipherCombo
 
         if kek.isEmpty {
+            guard !FilesAccess.isExtension else { return false }
             kek = SCrypt.ComputeDerivedKey(key: [UInt8](password.data(using: .utf8)!), salt: scryptSalt, cost: scryptCostParam, blockSize: scryptBlockSize, derivedKeyLength: KEY_LEN_BYTES)
         }
         guard kek.count == KEY_LEN_BYTES else {

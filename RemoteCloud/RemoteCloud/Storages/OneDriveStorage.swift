@@ -783,7 +783,7 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
                 var failures = 0
                 while failures < 5 {
                     try handle.seek(toOffset: UInt64(offset))
-                    guard let srcData = try handle.read(upToCount: 100*320*1024), !srcData.isEmpty else {
+                    guard let srcData = try handle.readPart(upToCount: 100*320*1024), !srcData.isEmpty else {
                         throw RetryError.Retry
                     }
                     

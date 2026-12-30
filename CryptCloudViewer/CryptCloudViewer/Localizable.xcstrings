@@ -3665,6 +3665,28 @@
         }
       }
     },
+    "Files app" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」アプリ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikacja Pliki"
+          }
+        }
+      }
+    },
     "Fills in the settings of a crypt remote from rclone.conf." : {
       "localizations" : {
         "en" : {
@@ -6235,6 +6257,28 @@
         }
       }
     },
+    "Privacy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prywatność"
+          }
+        }
+      }
+    },
     "Private Key" : {
       "localizations" : {
         "ja" : {
@@ -7828,6 +7872,50 @@
         }
       }
     },
+    "The Files app and the file dialogs of other apps show the locations that are turned on. Files can be opened, added, changed, renamed, moved and deleted there." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Files app and the file dialogs of other apps show the locations that are turned on. Files can be opened, added, changed, renamed, moved and deleted there."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにした場所は、「ファイル」アプリとほかのアプリのファイル選択画面に表示されます。そこでファイルを開く、追加、変更、名前の変更、移動、削除ができます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Włączone lokalizacje są widoczne w aplikacji Pliki i w oknach wyboru plików innych aplikacji. Można tam otwierać, dodawać, zmieniać, przenosić i usuwać pliki oraz zmieniać ich nazwy."
+          }
+        }
+      }
+    },
+    "The Files app could not get the sign-in of a location. Try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Files app could not get the sign-in of a location. Try again."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」アプリに場所のサインイン情報を渡せませんでした。もう一度お試しください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikacja Pliki nie otrzymała danych logowania lokalizacji. Spróbuj ponownie."
+          }
+        }
+      }
+    },
     "The folder %@ could not be created." : {
       "localizations" : {
         "ja" : {
@@ -7906,6 +7994,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nie udało się zmienić nazwy lokalizacji. Spróbuj ponownie."
+          }
+        }
+      }
+    },
+    "The lock of this app does not protect these locations in the Files app. iOS keeps the names of their files and copies of opened files on this device, unencrypted by this app, also for encrypted folders." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lock of this app does not protect these locations in the Files app. iOS keeps the names of their files and copies of opened files on this device, unencrypted by this app, also for encrypted folders."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリのロックは、「ファイル」アプリ内のこれらの場所を保護しません。iOSは、暗号化フォルダの場合も、ファイル名と開いたファイルのコピーを、このアプリによる暗号化なしでこのデバイスに保存します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Blokada tej aplikacji nie chroni tych lokalizacji w aplikacji Pliki. iOS przechowuje na tym urządzeniu nazwy ich plików i kopie otwartych plików, niezaszyfrowane przez tę aplikację, także dla zaszyfrowanych folderów."
           }
         }
       }
@@ -8036,6 +8146,28 @@
         }
       }
     },
+    "There is no location that the Files app can show." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is no location that the Files app can show."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」アプリに表示できる場所がありません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie ma lokalizacji, którą aplikacja Pliki może pokazać."
+          }
+        }
+      }
+    },
     "There is nothing to delete: no photo of this device is completely stored in the location." : {
       "localizations" : {
         "en" : {
@@ -8156,6 +8288,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ta aplikacja jest projektem Open Source."
+          }
+        }
+      }
+    },
+    "This copy of the app was signed without an app group. The Files app cannot show its locations." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy of the app was signed without an app group. The Files app cannot show its locations."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリはApp Groupなしで署名されています。「ファイル」アプリに場所を表示できません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta kopia aplikacji została podpisana bez grupy aplikacji. Aplikacja Pliki nie może pokazać jej lokalizacji."
+          }
+        }
+      }
+    },
+    "This does not work for Local, which the Files app shows without it, for folders of other apps, for Google Drive, and for encrypted folders on these." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This does not work for Local, which the Files app shows without it, for folders of other apps, for Google Drive, and for encrypted folders on these."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local(設定しなくても「ファイル」アプリに表示されます)、ほかのアプリのフォルダ、Google Drive、およびこれらの上にある暗号化フォルダでは使えません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie działa to dla lokalizacji Local, którą aplikacja Pliki pokazuje bez tego, dla folderów innych aplikacji, dla Google Drive ani dla zaszyfrowanych folderów w tych miejscach."
           }
         }
       }
@@ -8526,6 +8702,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Spróbuj ponownie"
+          }
+        }
+      }
+    },
+    "Turned off in the Files app. Turn it on there: Browse, the button with the three dots, Edit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned off in the Files app. Turn it on there: Browse, the button with the three dots, Edit."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ファイル」アプリでオフになっています。「ファイル」アプリの「ブラウズ」で、3つの点のボタン、「編集」の順にタップしてオンにしてください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyłączone w aplikacji Pliki. Włącz tam: Przeglądaj, przycisk z trzema kropkami, Edycja."
           }
         }
       }
@@ -9206,6 +9404,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Co zapisywać"
+          }
+        }
+      }
+    },
+    "When you turn off a location, iOS deletes its copies. Changes that have not been sent yet are lost." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you turn off a location, iOS deletes its copies. Changes that have not been sent yet are lost."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所をオフにすると、iOSはそのコピーを削除します。まだ送信されていない変更は失われます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gdy wyłączysz lokalizację, iOS usunie jej kopie. Zmiany, które nie zostały jeszcze wysłane, zostaną utracone."
           }
         }
       }

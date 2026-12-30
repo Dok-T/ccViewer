@@ -1747,7 +1747,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
                     return nil
                 }
                 count += 1
-                while count > 10 {
+                while count > (FilesAccess.isExtension ? 2 : 10) {
                     if let next = await group.next(), next != nil {
                         doneCount += 1
                         do { try await progress?(Int64(pos[doneCount]), Int64(pos.last!)) } catch { return }

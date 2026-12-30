@@ -1,0 +1,5 @@
+// Apple's SDK has this module, Linux does not.
+module SQLite3 [system] {
+    header "/usr/include/sqlite3.h"
+    link "sqlite3"
+}

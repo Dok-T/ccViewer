@@ -106,6 +106,7 @@ struct CryptCloudViewerApp: App {
     }
     
     func deletePreviousData() async {
+        await FilesApp.shared.hideAll()
         await CloudFactory.shared.removeAllAuth()
         UserDefaults.standard.removePersistentDomain(forName: Bundle.main.bundleIdentifier!)
         await CloudFactory.shared.cache.deleteAllCache()
@@ -164,12 +165,17 @@ struct CryptCloudViewerApp: App {
                         // send marks that did not reach the cloud, and drop the ones removed on other devices
                         await CloudFactory.shared.mark.checkCloudMarks()
                     }
+                    Task {
+                        await FilesApp.shared.update()
+                    }
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                     LockCover.shared.appDidEnterBackground()
                     PhotoBackup.scheduleBackgroundTask()
+                    FilesApp.shared.lookForChanges()
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    CloudFactory.shared.loadAgainIfNeeded()
                     PhotoBackup.shared.start()
                 }
                 .onOpenURL{ url in
