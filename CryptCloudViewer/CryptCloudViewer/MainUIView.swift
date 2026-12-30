@@ -79,6 +79,7 @@ enum HomePath: Hashable {
     case auth
     case playlist(name: String)
     case shop
+    case photoBackup
 
     var toString: LocalizedStringKey {
         switch self {
@@ -112,6 +113,8 @@ enum HomePath: Hashable {
             "Playlist: \(name)"
         case .shop:
             "Shop"
+        case .photoBackup:
+            "Photo backup"
         }
     }
 
@@ -148,6 +151,8 @@ enum HomePath: Hashable {
             PlaylistUIView(playlistName: name, env: env)
         case .shop:
             StoreUIView()
+        case .photoBackup:
+            PhotoBackupUIView()
         }
     }
 }

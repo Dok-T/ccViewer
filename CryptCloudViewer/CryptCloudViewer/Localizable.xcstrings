@@ -572,6 +572,94 @@
     ":" : {
       "shouldTranslate" : false
     },
+    "\"Free up space\" looks up which photos are completely stored in the location and deletes them from this device. iOS asks you first, and keeps them in \"Recently Deleted\" for 30 days. If you use iCloud Photos, they are also deleted from iCloud and your other devices." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"Free up space\" looks up which photos are completely stored in the location and deletes them from this device. iOS asks you first, and keeps them in \"Recently Deleted\" for 30 days. If you use iCloud Photos, they are also deleted from iCloud and your other devices."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「空き容量を増やす」は、場所に完全に保存されている写真を確認し、このデバイスから削除します。削除の前にiOSが確認し、写真は30日間「最近削除した項目」に残ります。iCloud写真を使っている場合は、iCloudと他のデバイスからも削除されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„Zwolnij miejsce” sprawdza, które zdjęcia są w całości zapisane w lokalizacji, i usuwa je z tego urządzenia. iOS najpierw zapyta o zgodę i przechowa je przez 30 dni w albumie „Ostatnio usunięte”. Jeśli używasz Zdjęć iCloud, zostaną też usunięte z iCloud i z innych urządzeń."
+          }
+        }
+      }
+    },
+    "%lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$lld z %2$lld"
+          }
+        }
+      }
+    },
+    "%@ was not found." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was not found."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@が見つかりません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie znaleziono %@."
+          }
+        }
+      }
+    },
+    "%@ could not be read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ could not be read."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を読み込めませんでした。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można odczytać %@."
+          }
+        }
+      }
+    },
     "A location named \"%@\" already exists. Choose another name." : {
       "localizations" : {
         "en" : {
@@ -714,6 +802,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Album"
+          }
+        }
+      }
+    },
+    "All photos are saved" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All photos are saved"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての写真を保存しました"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wszystkie zdjęcia są zapisane"
           }
         }
       }
@@ -1113,6 +1223,72 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Wróć do danych logowania"
+          }
+        }
+      }
+    },
+    "Back up everything again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up everything again"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてもう一度バックアップ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utwórz kopię wszystkiego od nowa"
+          }
+        }
+      }
+    },
+    "Back up now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up now"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐバックアップ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Utwórz kopię teraz"
+          }
+        }
+      }
+    },
+    "Back up photos automatically" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back up photos automatically"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真を自動でバックアップ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Automatycznie twórz kopię zdjęć"
           }
         }
       }
@@ -2568,6 +2744,28 @@
         }
       }
     },
+    "Device name" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Device name"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイス名"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwa urządzenia"
+          }
+        }
+      }
+    },
     "Dimensions" : {
       "localizations" : {
         "ja" : {
@@ -2738,6 +2936,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Pobrano %@%%"
+          }
+        }
+      }
+    },
+    "Downloads a file of a location for the next action. If the app has a lock, the app has to be open and unlocked." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloads a file of a location for the next action. If the app has a lock, the app has to be open and unlocked."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のアクションのために、場所にあるファイルをダウンロードします。アプリにロックを設定している場合は、アプリを開いてロックを解除しておく必要があります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobiera plik z lokalizacji dla następnej czynności. Jeśli aplikacja ma blokadę, musi być otwarta i odblokowana."
           }
         }
       }
@@ -3127,6 +3347,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Podaj adres serwera."
+          }
+        }
+      }
+    },
+    "Example: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przykład: %@"
           }
         }
       }
@@ -3543,6 +3785,28 @@
         }
       }
     },
+    "For example Photos/2026. Empty for the top of the location." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example Photos/2026. Empty for the top of the location."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例: Photos/2026。空欄にすると場所の最上位になります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Na przykład Photos/2026. Puste oznacza najwyższy poziom lokalizacji."
+          }
+        }
+      }
+    },
     "For example Photos/2026. Missing folders are created." : {
       "localizations" : {
         "ja" : {
@@ -3595,6 +3859,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Klatki na sekundę"
+          }
+        }
+      }
+    },
+    "Free up space" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free up space"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空き容量を増やす"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zwolnij miejsce"
           }
         }
       }
@@ -3719,6 +4005,50 @@
         }
       }
     },
+    "Get ${path} from ${location}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get ${path} from ${location}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${location}から${path}を取得"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobierz ${path} z ${location}"
+          }
+        }
+      }
+    },
+    "Get file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを取得"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pobierz plik"
+          }
+        }
+      }
+    },
     "Give priority to FFmpeg player over Media player" : {
       "comment" : "A toggle that lets the user choose whether to give priority to the FFmpeg player over the media player.",
       "isCommentAutoGenerated" : true,
@@ -3733,6 +4063,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Najpierw używaj odtwarzacza FFmpeg, potem systemowego"
+          }
+        }
+      }
+    },
+    "Gives the names of the files in a folder of a location. If the app has a lock, the app has to be open and unlocked." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gives the names of the files in a folder of a location. If the app has a lock, the app has to be open and unlocked."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "場所のフォルダにあるファイルの名前を返します。アプリにロックを設定している場合は、アプリを開いてロックを解除しておく必要があります。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podaje nazwy plików w folderze lokalizacji. Jeśli aplikacja ma blokadę, musi być otwarta i odblokowana."
           }
         }
       }
@@ -4267,6 +4619,28 @@
         }
       }
     },
+    "Largest file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Largest file"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルの最大サイズ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Największy plik"
+          }
+        }
+      }
+    },
     "Leave empty if the remote has no password2." : {
       "localizations" : {
         "en" : {
@@ -4317,6 +4691,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lista"
+          }
+        }
+      }
+    },
+    "List files" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List files"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを一覧表示"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyświetl listę plików"
+          }
+        }
+      }
+    },
+    "List the files of ${location}" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List the files of ${location}"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${location}のファイルを一覧表示"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wyświetl pliki z ${location}"
           }
         }
       }
@@ -4765,6 +5183,28 @@
         }
       }
     },
+    "Names" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Names"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nazwy"
+          }
+        }
+      }
+    },
     "Network cache" : {
       "comment" : "A section header for the network cache settings.",
       "isCommentAutoGenerated" : true,
@@ -4883,6 +5323,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nie wczytano klucza"
+          }
+        }
+      }
+    },
+    "No limit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No limit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制限なし"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Bez limitu"
           }
         }
       }
@@ -5018,6 +5480,50 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Na innych lokalizacjach"
+          }
+        }
+      }
+    },
+    "Only new ones" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only new ones"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいもののみ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tylko nowe"
+          }
+        }
+      }
+    },
+    "Only over Wi-Fi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only over Wi-Fi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wi-Fiのみ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tylko przez Wi-Fi"
           }
         }
       }
@@ -5172,6 +5678,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Otwórz w Mapach"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Otwórz Ustawienia"
           }
         }
       }
@@ -5430,6 +5958,28 @@
         }
       }
     },
+    "Photo backup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo backup"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真のバックアップ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kopia zapasowa zdjęć"
+          }
+        }
+      }
+    },
     "Photo library" : {
       "localizations" : {
         "ja" : {
@@ -5442,6 +5992,72 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Biblioteka zdjęć"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zdjęcia"
+          }
+        }
+      }
+    },
+    "Photos are saved while the app is open, and from time to time in the background when iOS allows it. Files of the location are never replaced or deleted." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos are saved while the app is open, and from time to time in the background when iOS allows it. Files of the location are never replaced or deleted."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真は、アプリを開いている間と、iOSが許可したときにバックグラウンドで保存されます。場所にあるファイルは置き換えも削除もされません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zdjęcia są zapisywane, gdy aplikacja jest otwarta, a od czasu do czasu także w tle, gdy pozwala na to iOS. Pliki w lokalizacji nigdy nie są zastępowane ani usuwane."
+          }
+        }
+      }
+    },
+    "Placeholders: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeholders: %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使える項目: %@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Symbole zastępcze: %@"
           }
         }
       }
@@ -6661,6 +7277,28 @@
         }
       }
     },
+    "Status" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状況"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Stan"
+          }
+        }
+      }
+    },
     "Step 1 of 2: Location" : {
       "localizations" : {
         "en" : {
@@ -6701,6 +7339,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Krok 2 z 2: Sprawdzenie"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zatrzymaj"
           }
         }
       }
@@ -6833,6 +7493,28 @@
         }
       }
     },
+    "Taken after" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken after"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撮影日時の開始"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zrobione po"
+          }
+        }
+      }
+    },
     "Tap **Edit** on a location to rename it or update its folder, server settings, sign-in, or encryption credentials." : {
       "localizations" : {
         "en" : {
@@ -6944,6 +7626,72 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nie udało się utworzyć sejfu %@. Sprawdź uprawnienia do zapisu w folderze i spróbuj ponownie."
+          }
+        }
+      }
+    },
+    "The app forgets which photos it has saved. Files that are still in the folder under the same name are not saved twice." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app forgets which photos it has saved. Files that are still in the folder under the same name are not saved twice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存済みの写真の記録を消去します。同じ名前でフォルダに残っているファイルは、二重には保存されません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikacja zapomni, które zdjęcia zapisała. Pliki, które nadal są w folderze pod tą samą nazwą, nie zostaną zapisane ponownie."
+          }
+        }
+      }
+    },
+    "The app is locked. Open it and unlock it first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is locked. Open it and unlock it first."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリがロックされています。先にアプリを開いてロックを解除してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikacja jest zablokowana. Najpierw ją otwórz i odblokuj."
+          }
+        }
+      }
+    },
+    "The app may not read your photos. Allow it in the Settings app." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app may not read your photos. Allow it in the Settings app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "写真へのアクセスが許可されていません。「設定」アプリで許可してください。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aplikacja nie ma dostępu do zdjęć. Zezwól na to w aplikacji Ustawienia."
           }
         }
       }
@@ -7206,6 +7954,28 @@
         }
       }
     },
+    "The path of the file, for example Photos/2026/IMG_0001.HEIC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path of the file, for example Photos/2026/IMG_0001.HEIC"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルのパス（例: Photos/2026/IMG_0001.HEIC）"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ścieżka pliku, na przykład Photos/2026/IMG_0001.HEIC"
+          }
+        }
+      }
+    },
     "The saved list of connections could not be updated for %@. They may appear again after the app restarts; disconnect them again then." : {
       "localizations" : {
         "en" : {
@@ -7262,6 +8032,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Nie ma lokalizacji o nazwie %@."
+          }
+        }
+      }
+    },
+    "There is nothing to delete: no photo of this device is completely stored in the location." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There is nothing to delete: no photo of this device is completely stored in the location."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除できるものはありません。この場所に完全に保存されている写真は、このデバイスにありません。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie ma nic do usunięcia: żadne zdjęcie z tego urządzenia nie jest w całości zapisane w lokalizacji."
           }
         }
       }
@@ -8274,6 +9066,28 @@
         }
       }
     },
+    "Videos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Videos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビデオ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Filmy"
+          }
+        }
+      }
+    },
     "Viewer" : {
       "comment" : "A section header that says \"Viewer\".",
       "isCommentAutoGenerated" : true,
@@ -8314,6 +9128,28 @@
         }
       }
     },
+    "Waiting for a connection that may be used" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a connection that may be used"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用できる接続を待っています"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Oczekiwanie na dozwolone połączenie"
+          }
+        }
+      }
+    },
     "Waiting to start..." : {
       "localizations" : {
         "ja" : {
@@ -8348,6 +9184,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Uwaga: zmienił się klucz %1$@. Ktoś może podszywać się pod serwer albo jego klucz został wymieniony.\n\nZapisany klucz:\n%2$@\n\nNowy klucz:\n%3$@\n\nCzy chcesz kontynuować łączenie?"
+          }
+        }
+      }
+    },
+    "What to save" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to save"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存する項目"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Co zapisywać"
           }
         }
       }

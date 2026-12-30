@@ -50,6 +50,11 @@ class OrientationManager {
 }
 
 class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        PhotoBackup.registerBackgroundTask()
+        return true
+    }
+    
     func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
         return OrientationManager.mask
     }
@@ -162,6 +167,10 @@ struct CryptCloudViewerApp: App {
                 }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
                     LockCover.shared.appDidEnterBackground()
+                    PhotoBackup.scheduleBackgroundTask()
+                }
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    PhotoBackup.shared.start()
                 }
                 .onOpenURL{ url in
                     if GIDSignIn.sharedInstance.handle(url) {

@@ -184,6 +184,7 @@ struct SettingUIView: View {
     }
 
     static func doDelete() async {
+        await PhotoBackup.shared.reset()
         await ThumbnailLoader.shared.purge()
         await CloudFactory.shared.cache.deleteAllCache()
         try? await CloudFactory.shared.data.clearAllData()
@@ -600,6 +601,10 @@ struct SettingUIView: View {
                 }
             } header: {
                 Text("Network cache")
+            }
+
+            Section {
+                NavigationLink("Photo backup", value: HomePath.photoBackup)
             }
 
             Section {

@@ -16,6 +16,7 @@ Files are decrypted in memory. These parts are written to the storage of the dev
 
 - The lists of files, with their names, sizes and dates. They are kept in the database of the app and are not part of the backups. The decrypted names of encrypted folders are sealed in it with a key in the keychain; sizes and dates are not, nor are the names inside an archive (zip, iso) that was opened. "Purge cache" does not remove the lists; deleting the location does.
 - The network cache holds parts of files as the service sent them. Files of an encrypted folder stay encrypted there.
+- The photo backup keeps a list of the photos it has saved, with the names and sizes of their files.
 - Temporary files: a file that you share, drag, copy to another location, cast or upload, and an extracted file of more than 16 MiB from an archive.
 
 Thumbnails are kept encrypted, with a key in the keychain. The other parts have the protection that iOS gives to every app: with a passcode set, they cannot be read after a restart until the first unlock.
@@ -24,7 +25,17 @@ Thumbnails are kept encrypted, with a key in the keychain. The other parts have 
 Hold or swipe a picture, a video or a sound file and tap "Information" to see its format, and the camera, date and place written in it.
 
 ## Shortcuts
-The Shortcuts app has the action "Save files" of this app. It uploads files to a folder of a location, creates missing folders and never replaces a file. It fails if a file could not be saved, so a shortcut that goes on to delete the originals does so only when all of them are stored. With an automation it can back up new photos: "Find Photos", then "Save files" with a folder such as `Photos/2026/12`. If the app has a lock, the action does not list the locations, and their name has to be typed.
+The Shortcuts app has the action "Save files" of this app. It uploads files to a folder of a location, creates missing folders and never replaces a file. It fails if a file could not be saved, so a shortcut that goes on to delete the originals does so only when all of them are stored. If the app has a lock, the action does not list the locations, and their name has to be typed.
+
+"List files" gives the names of the files in a folder, and "Get file" downloads one for the next action. If the app has a lock, these two work only while it is open and unlocked. The Shortcuts app has actions of its own to compress, extract and convert files ("Make Archive", "Extract Archive", "Convert Image", "Encode Media"): put them between "Get file" and "Save files".
+
+## Photo backup
+Settings, "Photo backup" saves the photos and videos of the device to a folder of any location, encrypted folders included. It runs while the app is open, and now and then in the background when iOS gives it time. After an interruption it goes on with the next file.
+
+- The folder and the file name can hold `{YYYY}`, `{MM}`, `{DD}`, `{hh}`, `{mm}`, `{ss}` (when the photo was taken), `{device}` and `{name}`. Missing folders are created, for example with `Photos/{YYYY}/{MM}/{DD}`. The device name is typed once, as iOS only gives apps the name "iPhone".
+- The original is saved, with the film of a Live Photo, the RAW file, and the edited version as a file of its own. No file is replaced.
+- You can choose photos, videos, a start date, the largest file, and Wi-Fi only.
+- "Free up space" deletes photos from the device. It first looks up in the location that each of their files is there with the right size, and leaves out what this backup did not upload itself. iOS asks before it deletes and keeps the photos in "Recently Deleted" for 30 days. With iCloud Photos they are also deleted from iCloud and your other devices.
 
 ## Video
 [![YouTube](https://img.youtube.com/vi/BelQr_-3t7c/maxresdefault.jpg)](https://www.youtube.com/watch?v=BelQr_-3t7c)

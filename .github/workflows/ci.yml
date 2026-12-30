@@ -63,3 +63,5 @@ jobs:
       - run: tests/run-web-listing.sh
       - run: tests/run-layers.sh
       - run: tests/run-media-text.sh
+      - run: tests/run-path-names.sh
+      - run: tests/run-photo-backup-log.sh

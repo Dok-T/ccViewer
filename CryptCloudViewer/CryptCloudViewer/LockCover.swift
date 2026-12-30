@@ -19,6 +19,7 @@ final class LockCover {
     static let keepUnlockedKey = "keepUnlockedInBackground"
     
     private var windows: [UIWindow] = []
+    var isShown: Bool { !windows.isEmpty }
     
     private init() {}
     

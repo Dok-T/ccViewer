@@ -61,6 +61,30 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Privacy - Photo Library Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Saves your photos and videos to the location that you choose, and deletes them from this device only when you ask for it."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択した場所に写真とビデオを保存します。このデバイスからは、あなたが指示したときだけ削除します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuje zdjęcia i filmy w wybranej lokalizacji, a usuwa je z tego urządzenia tylko na Twoje żądanie."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

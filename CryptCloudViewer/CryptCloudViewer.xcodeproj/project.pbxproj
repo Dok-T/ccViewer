@@ -344,6 +344,7 @@
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use for protect to start app";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "CryptCloudViewer uses the local network to discover Cast-enabled devices on your WiFi\nnetwork.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Saves your photos and videos to the location that you choose, and deletes them from this device only when you ask for it.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -404,6 +405,7 @@
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Use for protect to start app";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "CryptCloudViewer uses the local network to discover Cast-enabled devices on your WiFi\nnetwork.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Saves your photos and videos to the location that you choose, and deletes them from this device only when you ask for it.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;

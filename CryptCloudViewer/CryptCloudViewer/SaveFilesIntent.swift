@@ -78,20 +78,21 @@ nonisolated struct SaveFilesIntent: AppIntent {
         let extraTime = ExtraTime()
         defer { extraTime.end() }
         
-        // the first call waits until the locations are loaded
-        _ = try? await CloudFactory.shared.syncLocationPreferences()
-        guard let service = await CloudFactory.shared.storageList.get(location) else {
+        guard let folders = try? await LocationFolders(location: location) else {
             throw SaveFilesError.noLocation(location)
         }
-        guard let names = Self.folderNames(folder ?? "") else {
+        guard let names = PathNames.split(folder ?? "") else {
             throw SaveFilesError.badFolder(folder ?? "")
         }
-        var folderId = ""
-        for name in names {
-            folderId = try await subfolder(name, of: folderId, service: service)
+        let folderId: String
+        do {
+            folderId = try await folders.folder(at: names)
+        }
+        catch LocationFolders.Problem.noFolder(let name) {
+            throw SaveFilesError.noFolder(name)
         }
         
-        var taken = Set(await items(in: folderId).compactMap(\.name))
+        var taken = Set(await folders.items(in: folderId).compactMap(\.name))
         var saved = 0
         for file in files {
             var name = safeFileName(file.filename)
@@ -99,11 +100,11 @@ nonisolated struct SaveFilesIntent: AppIntent {
                 if takenName == .skip {
                     continue
                 }
-                name = Self.freeName(name, taken: taken)
+                name = PathNames.free(name) { taken.contains($0) }
             }
             let copy = try await Self.localCopy(of: file)
             defer { try? FileManager.default.removeItem(at: copy) }
-            let id = try await service.upload(parentId: folderId, uploadname: name, target: copy) { _, _ in
+            let id = try await folders.service.upload(parentId: folderId, uploadname: name, target: copy) { _, _ in
                 try Task.checkCancellation()
             }
             guard id != nil else {
@@ -113,47 +114,6 @@ nonisolated struct SaveFilesIntent: AppIntent {
             saved += 1
         }
         return .result(value: saved)
-    }
-    
-    @MainActor
-    private func items(in folderId: String) async -> [RemoteDataDTO] {
-        await CloudFactory.shared.data.list(storage: location, targetID: folderId, force: true)
-    }
-    
-    @MainActor
-    private func subfolder(_ name: String, of parentId: String, service: RemoteStorage) async throws -> String {
-        func find() async -> String? {
-            await items(in: parentId).first { $0.folder && $0.name == name }?.id
-        }
-        if let id = await find() {
-            return id
-        }
-        guard let made = await service.mkdir(parentId: parentId, newname: name) else {
-            throw SaveFilesError.noFolder(name)
-        }
-        // some services need a moment until the new folder is in the list
-        try await Task.sleep(for: .seconds(1))
-        return await find() ?? made
-    }
-    
-    /// "Photos/2026/" gives Photos, 2026. nil: the path leads out of the location.
-    static func folderNames(_ path: String) -> [String]? {
-        let names = path.split(separator: "/").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty && $0 != "." }
-        return names.contains("..") ? nil : names
-    }
-    
-    /// "a.jpg" gives "a (2).jpg", or the next number that is free
-    static func freeName(_ name: String, taken: Set<String>) -> String {
-        let ext = (name as NSString).pathExtension
-        let base = ext.isEmpty ? name : (name as NSString).deletingPathExtension
-        var number = 2
-        while true {
-            let candidate = "\(base) (\(number))" + (ext.isEmpty ? "" : ".\(ext)")
-            if !taken.contains(candidate) {
-                return candidate
-            }
-            number += 1
-        }
     }
     
     /// the upload deletes its file, and the one of the shortcut is not ours
@@ -177,12 +137,14 @@ nonisolated struct SaveFilesIntent: AppIntent {
 }
 
 /// Asks the system not to stop the app at once when it leaves the screen
-private class ExtraTime {
+class ExtraTime {
     private var id = UIBackgroundTaskIdentifier.invalid
     
-    init() {
+    /// - Parameter onExpire: called when the time is over, just before the app is stopped
+    init(onExpire: (() -> Void)? = nil) {
         id = UIApplication.shared.beginBackgroundTask { [weak self] in
             MainActor.assumeIsolated {
+                onExpire?()
                 self?.end()
             }
         }
