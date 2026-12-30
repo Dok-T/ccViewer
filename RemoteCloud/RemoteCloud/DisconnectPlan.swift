@@ -21,6 +21,8 @@ public enum CloudStorages: Hashable, Identifiable, CaseIterable, Sendable {
     case CryptGocryptfs
     case S3
     case sftp
+    case InternetArchive
+    case HTTP
 
     /// Its files have encrypted names at the service. The local database keeps them sealed too (NameSealer).
     var isEncryptedFolder: Bool {

@@ -60,3 +60,4 @@ jobs:
       - run: apt-get update -qq && apt-get install -y -qq libssl-dev
       - run: tests/run-crypto-formats.sh
       - run: tests/run-location-names.sh
+      - run: tests/run-web-listing.sh

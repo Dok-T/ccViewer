@@ -1078,6 +1078,50 @@
         }
       }
     },
+    "Browse an item or a collection of the Internet Archive." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse an item or a collection of the Internet Archive."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インターネットアーカイブのアイテムまたはコレクションを表示します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeglądaj element lub kolekcję w Internet Archive."
+          }
+        }
+      }
+    },
+    "Browse the file lists of a web server." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse the file lists of a web server."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Webサーバーのファイル一覧を表示します。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Przeglądaj listy plików na serwerze WWW."
+          }
+        }
+      }
+    },
     "Bucket Name" : {
       "localizations" : {
         "ja" : {
@@ -3813,6 +3857,28 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Lista elementów"
+          }
+        }
+      }
+    },
+    "Item or collection" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item or collection"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイテムまたはコレクション"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Element lub kolekcja"
           }
         }
       }

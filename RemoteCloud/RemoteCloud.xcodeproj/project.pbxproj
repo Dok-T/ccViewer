@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */; };
+		BE645E2BFE61054BFAE0CA30 /* HTTPStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */; };
+		BEC43F6902335D7736040900 /* WebListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC43F6902335D7736040901 /* WebListing.swift */; };
 		BEDDEFFBD5A32AECD8718390 /* RemoteData.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */; };
 		BE7D3DD87E9849EE94736C90 /* SealedNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7D3DD87E9849EE94736C9B /* SealedNames.swift */; };
 		A10100000000000000000001 /* LocationPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10100000000000000000002 /* LocationPreferences.swift */; };
@@ -60,6 +63,9 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetArchiveStorage.swift; sourceTree = "<group>"; };
+		BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPStorage.swift; sourceTree = "<group>"; };
+		BEC43F6902335D7736040901 /* WebListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebListing.swift; sourceTree = "<group>"; };
 		BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteData.swift; sourceTree = "<group>"; };
 		BE7D3DD87E9849EE94736C9B /* SealedNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SealedNames.swift; sourceTree = "<group>"; };
 		A10100000000000000000002 /* LocationPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationPreferences.swift; sourceTree = "<group>"; };
@@ -193,6 +199,9 @@
 		3CF14612223B28F50025081A /* Storages */ = {
 			isa = PBXGroup;
 			children = (
+				BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */,
+				BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */,
+				BEC43F6902335D7736040901 /* WebListing.swift */,
 				3C0654A022384BED003BD932 /* CryptCarotDAV.swift */,
 				BE2E4C4530095461005E17A2 /* CryptGocryptfs.swift */,
 				3F987DEB2277608A0020A796 /* Cryptomator.swift */,
@@ -325,6 +334,9 @@
 				BEEF7BFC2ECA735C000F6F3E /* cache.xcdatamodeld in Sources */,
 				BE7D3DD87E9849EE94736C90 /* SealedNames.swift in Sources */,
 				BEDDEFFBD5A32AECD8718390 /* RemoteData.swift in Sources */,
+				BEC43F6902335D7736040900 /* WebListing.swift in Sources */,
+				BE645E2BFE61054BFAE0CA30 /* HTTPStorage.swift in Sources */,
+				BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */,
 				3CA2C951223495E700481DB5 /* RemoteStorage.swift in Sources */,
 				A10100000000000000000001 /* LocationPreferences.swift in Sources */,
 				A10100000000000000000003 /* DisconnectPlan.swift in Sources */,

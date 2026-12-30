@@ -25,7 +25,7 @@ private struct ProviderGroup: Identifiable {
 
 private var providerGroups: [ProviderGroup] { [
     ProviderGroup(title: "Cloud accounts", footer: nil, services: [.DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen]),
-    ProviderGroup(title: "Servers", footer: nil, services: [.WebDAV, .Samba, .S3, .sftp]),
+    ProviderGroup(title: "Servers", footer: nil, services: [.WebDAV, .Samba, .S3, .sftp, .HTTP, .InternetArchive]),
     ProviderGroup(title: "Files", footer: nil, services: [.Files]),
 ] }
 
@@ -41,6 +41,10 @@ private func providerSubtitle(_ service: CloudStorages) -> LocalizedStringKey {
         "Connect to an S3-compatible bucket."
     case .sftp:
         "Connect to an SFTP server."
+    case .HTTP:
+        "Browse the file lists of a web server."
+    case .InternetArchive:
+        "Browse an item or a collection of the Internet Archive."
     case .Files:
         "Use a folder from the Files app."
     // encrypted folders open through EncryptedFolderSetupUIView

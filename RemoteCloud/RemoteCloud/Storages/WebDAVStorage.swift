@@ -25,23 +25,25 @@ struct WebDAVLoginView: View {
     /// signing in again: the server and the user stay as they are
     var presetURI: String? = nil
     var presetUser = ""
+    var example = "https://localhost/webdav/"
+    var labels: (address: LocalizedStringKey, user: LocalizedStringKey, password: LocalizedStringKey) = ("URL", "Username", "Password")
 
     var body: some View {
         ZStack {
             Form {
-                Section("URL") {
-                    TextField("https://localhost/webdav/", text: $textURI)
+                Section(labels.address) {
+                    TextField(example, text: $textURI)
                         .disabled(presetURI != nil)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                 }
-                Section("Username") {
+                Section(labels.user) {
                     TextField("(Optional)", text: $textUser)
                         .disabled(presetURI != nil)
                         .textInputAutocapitalization(.never)
                         .disableAutocorrection(true)
                 }
-                Section("Password") {
+                Section(labels.password) {
                     HStack {
                         if showPassword {
                             TextField("(Optional)", text: $textPass)
@@ -214,6 +216,16 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         storageName = name
     }
 
+    /// the address in the empty form
+    var addressExample: String { "https://localhost/webdav/" }
+    var fieldLabels: (address: LocalizedStringKey, user: LocalizedStringKey, password: LocalizedStringKey) { ("URL", "Username", "Password") }
+
+    /// The request that tells whether the server and the sign-in work
+    func prepareCheck(_ request: inout URLRequest) {
+        request.httpMethod = "PROPFIND"
+        request.setValue("0", forHTTPHeaderField: "Depth")
+    }
+
     func checkServer(uri: String) async throws -> Bool {
         guard let url = URL(string: uri) else {
             return false
@@ -222,8 +234,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         _ = await accessPassword()
         
         var request = URLRequest(url: url)
-        request.httpMethod = "PROPFIND"
-        request.setValue("0", forHTTPHeaderField: "Depth")
+        prepareCheck(&request)
         
         let (_, response) = try await URLSession.shared.data(for: request, delegate: self)
         guard let response = response as? HTTPURLResponse else {
@@ -257,7 +268,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 let presentRet = await withCheckedContinuation { continuation in
                     callback(WebDAVLoginView(authContinuation: authContinuation, callback: authCallcack, onDismiss: {
                         authContinuation.resume(returning: false)
-                    }), continuation)
+                    }, example: addressExample, labels: fieldLabels), continuation)
                 }
                 guard presentRet else {
                     authContinuation.resume(returning: false)
@@ -309,8 +320,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
             return false
         }
         var request = URLRequest(url: url)
-        request.httpMethod = "PROPFIND"
-        request.setValue("0", forHTTPHeaderField: "Depth")
+        prepareCheck(&request)
         // a session of its own: the shared one would answer with the credential it remembers
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
@@ -342,7 +352,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 let presentRet = await withCheckedContinuation { continuation in
                     callback(WebDAVLoginView(authContinuation: authContinuation, callback: reauthCallback, onDismiss: {
                         authContinuation.resume(returning: false)
-                    }, presetURI: uri, presetUser: user), continuation)
+                    }, presetURI: uri, presetUser: user, labels: fieldLabels), continuation)
                 }
                 guard presentRet else {
                     authContinuation.resume(returning: false)
@@ -671,6 +681,38 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         return status == 0 || status == 423 || status == 429 || status >= 500 ? .Retry : .Failed
     }
     
+    /// Where a file is on the server
+    func fileURL(_ fileId: String) async -> URL? {
+        guard let base = await URL(string: accessURI()) else { return nil }
+        if fileId == "" { return base }
+        guard let pathURL = URL(string: fileId) else { return nil }
+        if pathURL.host != nil { return pathURL }
+        var allowedCharacterSet = CharacterSet.alphanumerics
+        allowedCharacterSet.insert(charactersIn: "-._~")
+        let p = pathURL.pathComponents.map({ $0 == "/" ? "/" :  $0.addingPercentEncoding(withAllowedCharacters: allowedCharacterSet)! })
+        let p2: String = p.first == "/" ? String(p.joined(separator: "/").dropFirst()) : p.joined(separator: "/")
+        return URL(string: p2, relativeTo: base)
+    }
+    
+    /// A request that reads a file. The parts must be those of the file itself, not of a compressed copy.
+    func readRequest(_ url: URL) -> URLRequest {
+        var request = URLRequest(url: url)
+        request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        return request
+    }
+    
+    /// Asks for one byte: a server can send parts without saying so in its headers.
+    private func sendsParts(_ url: URL) async -> Bool? {
+        var request = readRequest(url)
+        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
+        guard let (bytes, response) = try? await URLSession.shared.bytes(for: request, delegate: self) else { return nil }
+        // when the answer is the whole file, do not load it
+        bytes.task.cancel()
+        let status = (response as? HTTPURLResponse)?.statusCode
+        // 416: the file is empty
+        return status == 206 || status == 416
+    }
+    
     func checkAcceptRange(fileId: String) async {
         if acceptRange != nil { return }
         do {
@@ -678,22 +720,9 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 os_log("%{public}@", log: log, type: .debug, "checkAcceptRange(WebDAV:\(storageName ?? "") \(fileId)")
                 
                 var request: URLRequest
-                guard var url = await URL(string: accessURI()) else { return }
-                if fileId != "" {
-                    guard let pathURL = URL(string: fileId) else { return }
-                    if pathURL.host != nil {
-                        url = pathURL
-                    } else {
-                        var allowedCharacterSet = CharacterSet.alphanumerics
-                        allowedCharacterSet.insert(charactersIn: "-._~")
-                        let p = pathURL.pathComponents.map({ $0 == "/" ? "/" :  $0.addingPercentEncoding(withAllowedCharacters: allowedCharacterSet)! })
-                        let p2: String = p.first == "/" ? String(p.joined(separator: "/").dropFirst()) : p.joined(separator: "/")
-                        guard let u = URL(string: p2, relativeTo: url) else { return }
-                        url = u
-                    }
-                }
+                guard let url = await fileURL(fileId) else { return }
                 
-                request = URLRequest(url: url)
+                request = readRequest(url)
                 request.httpMethod = "HEAD"
                 
                 guard let (_, response) = try? await URLSession.shared.data(for: request, delegate: self),
@@ -709,7 +738,8 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                     throw RetryError.Failed
                 }
                 guard let accept = httpResponse.allHeaderFields["Accept-Ranges"] as? String ?? httpResponse.allHeaderFields["accept-ranges"] as? String else {
-                    acceptRange = false
+                    guard let parts = await sendsParts(url) else { throw RetryError.Retry }
+                    acceptRange = parts
                     return
                 }
                 acceptRange = accept.lowercased().contains("bytes")
@@ -734,22 +764,9 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
                 os_log("%{public}@", log: log, type: .debug, "readFile(WebDAV:\(storageName ?? "") \(fileId) \(start ?? -1) \(length ?? -1) \((start ?? 0) + (length ?? 0))")
                 
                 var request: URLRequest
-                guard var url = await URL(string: accessURI()) else { return nil }
-                if fileId != "" {
-                    guard let pathURL = URL(string: fileId) else { return nil }
-                    if pathURL.host != nil {
-                        url = pathURL
-                    } else {
-                        var allowedCharacterSet = CharacterSet.alphanumerics
-                        allowedCharacterSet.insert(charactersIn: "-._~")
-                        let p = pathURL.pathComponents.map({ $0 == "/" ? "/" :  $0.addingPercentEncoding(withAllowedCharacters: allowedCharacterSet)! })
-                        let p2: String = p.first == "/" ? String(p.joined(separator: "/").dropFirst()) : p.joined(separator: "/")
-                        guard let u = URL(string: p2, relativeTo: url) else { return nil }
-                        url = u
-                    }
-                }
+                guard let url = await fileURL(fileId) else { return nil }
                 
-                request = URLRequest(url: url)
+                request = readRequest(url)
                 let s = start ?? 0
                 if length == nil {
                     request.setValue("bytes=\(s)-", forHTTPHeaderField: "Range")
@@ -797,22 +814,9 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
             return try await callWithRetry(action: { [self] in
                 os_log("%{public}@", log: log, type: .debug, "readFile(WebDAV:\(storageName ?? "") \(fileId) whole read \(start ?? 0) \(length ?? -1)")
                 
-                guard var url = await URL(string: accessURI()) else { return nil }
-                if fileId != "" {
-                    guard let pathURL = URL(string: fileId) else { return nil }
-                    if pathURL.host != nil {
-                        url = pathURL
-                    } else {
-                        var allowedCharacterSet = CharacterSet.alphanumerics
-                        allowedCharacterSet.insert(charactersIn: "-._~")
-                        let p = pathURL.pathComponents.map({ $0 == "/" ? "/" :  $0.addingPercentEncoding(withAllowedCharacters: allowedCharacterSet)! })
-                        let p2: String = p.first == "/" ? String(p.joined(separator: "/").dropFirst()) : p.joined(separator: "/")
-                        guard let u = URL(string: p2, relativeTo: url) else { return nil }
-                        url = u
-                    }
-                }
+                guard let url = await fileURL(fileId) else { return nil }
                 
-                let request = URLRequest(url: url)
+                let request = readRequest(url)
                 if await wholeReading.isReading(url: url) {
                     try await Task.sleep(for: .seconds(1))
                     throw RetryError.Retry

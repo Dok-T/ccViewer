@@ -500,6 +500,10 @@ public class CloudFactory {
             return UIImage(named: "sftp", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .Drime:
             return UIImage(named: "drime", in: Bundle(for: type(of: self)), compatibleWith: nil)
+        case .InternetArchive:
+            return UIImage(named: "internetarchive", in: Bundle(for: type(of: self)), compatibleWith: nil)
+        case .HTTP:
+            return UIImage(named: "http", in: Bundle(for: type(of: self)), compatibleWith: nil)
         }
     }
     
@@ -515,6 +519,8 @@ public class CloudFactory {
             return "SFTP"
         case .Samba:
             return "SMB"
+        case .InternetArchive:
+            return "Internet Archive"
         default:
             return getServiceName(service: service)
         }
@@ -554,6 +560,10 @@ public class CloudFactory {
             return "sftp"
         case .Drime:
             return "Drime"
+        case .InternetArchive:
+            return "InternetArchive"
+        case .HTTP:
+            return "HTTP"
         }
     }
     
@@ -594,6 +604,10 @@ public class CloudFactory {
             return SftpStorage(name: tagname)
         case .Drime:
             return DrimeStorage(name: tagname)
+        case .InternetArchive:
+            return InternetArchiveStorage(name: tagname)
+        case .HTTP:
+            return HTTPStorage(name: tagname)
         }
     }
     
