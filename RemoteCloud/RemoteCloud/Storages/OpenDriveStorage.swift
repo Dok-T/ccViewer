@@ -502,7 +502,19 @@ public class OpenDriveStorage: NetworkStorage {
 
     // MARK: - upload
 
-    /// 12 MiB is taken with every speed limit of an account, says the API guide
+    /// Is a file of this name in the list of the folder?
+    private func isListed(_ name: String, in parentId: String) async -> Bool {
+        let storage = storageName ?? ""
+        let context = CloudFactory.shared.data.backgroundContext
+        return await context.perform {
+            let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
+            request.predicate = NSPredicate(format: "parent == %@ && storage == %@ && name == %@ && folder == NO", parentId, storage, name)
+            request.fetchLimit = 1
+            return ((try? context.fetch(request)) ?? []).isEmpty == false
+        }
+    }
+
+    /// The API guide says that 12 MiB is taken with every speed limit of an account. This stays below.
     private static let chunkSize = 8 * 1024 * 1024
 
     override func uploadFile(parentId: String, uploadname: String, target: URL, progress: ((Int64, Int64) async throws -> Void)? = nil) async throws -> String? {
@@ -521,6 +533,7 @@ public class OpenDriveStorage: NetworkStorage {
 
         // a file with this name gets a new version
         var isNew = true
+        let wasListed = await isListed(uploadname, in: parentId)
         var created: [String: Any]
         do {
             created = try await post("/upload/create_file.json", ["folder_id": folder, "file_name": uploadname, "file_size": size], semaphore: uploadSemaphore)
@@ -546,7 +559,8 @@ public class OpenDriveStorage: NetworkStorage {
             let md5 = hash.finalize().map { String(format: "%02x", $0) }.joined()
             let closed = try await post("/upload/close_file_upload.json", ["file_id": file, "file_size": size, "temp_location": location, "file_hash": md5], semaphore: uploadSemaphore)
             let done = OpenDriveStorage.text(closed, "FileId") ?? file
-            if isNew {
+            // Without the first answer it is not known who made the file: a try that was cut off may have.
+            if isNew || !wasListed {
                 _ = try await post("/file/access.json", ["file_id": done, "file_ispublic": 0], semaphore: uploadSemaphore)
             }
             let old = isNew ? nil : "f:\(file)"
