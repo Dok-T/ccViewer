@@ -62,3 +62,4 @@ jobs:
       - run: tests/run-location-names.sh
       - run: tests/run-web-listing.sh
       - run: tests/run-layers.sh
+      - run: tests/run-media-text.sh

@@ -75,6 +75,21 @@ int make_thumbnail(void *opaque,
                    int *rotation);
 void free_thumbnail(unsigned char *buf);
 
+// What a video or audio file tells about itself, one entry per line, the parts of an entry separated by tabs:
+//   format  name
+//   duration  seconds
+//   bitrate  bits per second
+//   video  codec  profile  width  height  frames per second  transfer function  Dolby Vision (0/1)  rotation
+//   audio  codec  profile  samples per second  channel layout  language
+//   subtitle  codec  language
+//   tag  key  value
+// Unknown parts are empty. Returns 0 and a text to release with free_media_text(), or a negative value.
+int make_media_text(void *opaque,
+                    int(*read_packet)(void *opaque, unsigned char *buf, int buf_size),
+                    int64_t(*seek)(void *opaque, int64_t offset, int whence),
+                    char **out);
+void free_media_text(char *text);
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

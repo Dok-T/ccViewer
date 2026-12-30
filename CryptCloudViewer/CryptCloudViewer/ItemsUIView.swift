@@ -150,6 +150,8 @@ struct ItemsUIView: View {
     // the saved sign-in of this storage was refused: the list below is what was cached before
     @State private var needsReauth = false
     @State private var reauthResult: ReauthResult?
+    /// the file whose details are shown
+    @State private var infoItem: RemoteDataDTO?
 
     let storage: String
     let fileid: String
@@ -296,6 +298,14 @@ struct ItemsUIView: View {
         }
     }
 
+    func infoButton(_ item: RemoteDataDTO) -> some View {
+        Button {
+            infoItem = item
+        } label: {
+            Label("Information", systemImage: "info.circle")
+        }
+    }
+
     @ViewBuilder
     var reauthContent: some View {
         Label("Sign-in is required. The saved sign-in is no longer valid.", systemImage: "exclamationmark.triangle.fill")
@@ -325,6 +335,9 @@ struct ItemsUIView: View {
             shareFile(item)
         } label: {
             Label("Share", systemImage: "square.and.arrow.up")
+        }
+        if MediaInfo.isAvailable(for: item) {
+            infoButton(item)
         }
         if !item.hasSubitems, UserDefaults.standard.bool(forKey: "savePlaypos") {
             Button {
@@ -440,6 +453,10 @@ struct ItemsUIView: View {
                                                     Label("Share", systemImage: "square.and.arrow.up")
                                                 }
                                                 .tint(.blue)
+                                                if MediaInfo.isAvailable(for: item) {
+                                                    infoButton(item)
+                                                        .tint(.gray)
+                                                }
                                             }
                                             .swipeActions {
                                                 if UserDefaults.standard.bool(forKey: "savePlaypos") {
@@ -476,6 +493,11 @@ struct ItemsUIView: View {
                     await task.value
                 }
                 .reauthAlert($reauthResult)
+                .sheet(isPresented: Binding { infoItem != nil } set: { if !$0 { infoItem = nil } }) {
+                    if let infoItem {
+                        ItemInfoUIView(item: infoItem)
+                    }
+                }
             }
 
             VStack {

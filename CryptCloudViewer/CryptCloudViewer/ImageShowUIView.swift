@@ -176,7 +176,7 @@ struct ImageShowUIView: View {
     
     @State private var pager = ImagePager()
     @State private var hideHeader = false
-    @State private var info: ImageInfo?
+    @State private var info: MediaInfo?
     @State private var showInfo = false
     
     private var titleStr: String {
@@ -247,7 +247,7 @@ struct ImageShowUIView: View {
             if let page = pager.page {
                 ToolbarItem {
                     Button {
-                        info = ImageInfo(data: page.data)
+                        info = MediaInfo(image: page.data)
                         showInfo = true
                     } label: {
                         Image(systemName: "info.circle")
@@ -266,7 +266,7 @@ struct ImageShowUIView: View {
         }
         .sheet(isPresented: $showInfo) {
             if let info {
-                ImageInfoUIView(name: pager.name, info: info)
+                MediaInfoUIView(name: pager.name, info: info)
             }
         }
         .navigationTitle(titleStr)

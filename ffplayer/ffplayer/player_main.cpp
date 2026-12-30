@@ -9,8 +9,11 @@ extern "C" {
 #endif /* __cplusplus */
 
 #include <libavutil/avutil.h>
+#include <libavutil/bprint.h>
+#include <libavutil/channel_layout.h>
 #include <libavutil/display.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/pixdesc.h>
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
 #include <libswscale/swscale.h>
@@ -407,4 +410,140 @@ finish:
 void free_thumbnail(unsigned char *buf)
 {
     av_free(buf);
+}
+
+// a part of a line: tabs and line breaks of the file must not look like ours
+static void print_part(AVBPrint *text, const char *part)
+{
+    av_bprint_chars(text, '\t', 1);
+    // long texts (lyrics, embedded files) are not shown anyway
+    for (int i = 0; part && part[i] && i < 1000; i++) {
+        unsigned char c = (unsigned char)part[i];
+        av_bprint_chars(text, c < 0x20 || c == 0x7f ? ' ' : (char)c, 1);
+    }
+}
+
+static void print_tags(AVBPrint *text, const AVDictionary *tags)
+{
+    const AVDictionaryEntry *tag = NULL;
+    while ((tag = av_dict_iterate(tags, tag))) {
+        av_bprintf(text, "tag");
+        print_part(text, tag->key);
+        print_part(text, tag->value);
+        av_bprintf(text, "\n");
+    }
+}
+
+static const char *language(const AVStream *st)
+{
+    const AVDictionaryEntry *tag = av_dict_get(st->metadata, "language", NULL, 0);
+    return tag && strcmp(tag->value, "und") != 0 ? tag->value : "";
+}
+
+int make_media_text(void *opaque,
+                    int(*read_packet)(void *opaque, unsigned char *buf, int buf_size),
+                    int64_t(*seek)(void *opaque, int64_t offset, int whence),
+                    char **out)
+{
+    if (!out) {
+        return -1;
+    }
+    *out = NULL;
+
+    const int io_size = 32*1024;
+    AVFormatContext *fmt = avformat_alloc_context();
+    if (!fmt) {
+        return -1;
+    }
+    unsigned char *io_buf = (unsigned char *)av_malloc(io_size);
+    AVIOContext *io = io_buf ? avio_alloc_context(io_buf, io_size, 0, opaque, read_packet, NULL, seek) : NULL;
+    if (!io) {
+        av_free(io_buf);
+        avformat_free_context(fmt);
+        return -1;
+    }
+    fmt->pb = io;
+    fmt->probesize = 5 * 1024 * 1024;
+    fmt->max_analyze_duration = 5 * AV_TIME_BASE;
+
+    int result = -1;
+    // on an error, avformat_open_input frees fmt and sets it to NULL
+    if (avformat_open_input(&fmt, NULL, NULL, NULL) == 0 && avformat_find_stream_info(fmt, NULL) >= 0) {
+        AVBPrint text;
+        av_bprint_init(&text, 0, AV_BPRINT_SIZE_UNLIMITED);
+
+        av_bprintf(&text, "format");
+        print_part(&text, fmt->iformat->long_name ? fmt->iformat->long_name : fmt->iformat->name);
+        av_bprintf(&text, "\n");
+        if (fmt->duration > 0) {
+            av_bprintf(&text, "duration\t%.3f\n", (double)fmt->duration / AV_TIME_BASE);
+        }
+        if (fmt->bit_rate > 0) {
+            av_bprintf(&text, "bitrate\t%" PRId64 "\n", (int64_t)fmt->bit_rate);
+        }
+        for (unsigned int i = 0; i < fmt->nb_streams; i++) {
+            AVStream *st = fmt->streams[i];
+            const AVCodecParameters *par = st->codecpar;
+            if (st->disposition & AV_DISPOSITION_ATTACHED_PIC) {
+                continue;
+            }
+            const char *codec = avcodec_get_name(par->codec_id);
+            const char *profile = avcodec_profile_name(par->codec_id, par->profile);
+            if (par->codec_type == AVMEDIA_TYPE_VIDEO) {
+                AVRational rate = av_guess_frame_rate(fmt, st, NULL);
+                double fps = rate.num > 0 && rate.den > 0 ? av_q2d(rate) : 0;
+                bool dolby_vision = av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DOVI_CONF) != NULL;
+                int rotation = 0;
+                const AVPacketSideData *sd = av_packet_side_data_get(par->coded_side_data, par->nb_coded_side_data, AV_PKT_DATA_DISPLAYMATRIX);
+                if (sd && sd->size >= 9 * sizeof(int32_t)) {
+                    double theta = -av_display_rotation_get((const int32_t *)sd->data);
+                    if (theta == theta) {
+                        int deg = ((int)(theta / 90.0 + (theta >= 0 ? 0.5 : -0.5))) * 90;
+                        rotation = ((deg % 360) + 360) % 360;
+                    }
+                }
+                av_bprintf(&text, "video");
+                print_part(&text, codec);
+                print_part(&text, profile);
+                av_bprintf(&text, "\t%d\t%d\t%.3f", par->width, par->height, fps);
+                print_part(&text, par->color_trc == AVCOL_TRC_UNSPECIFIED ? "" : av_color_transfer_name(par->color_trc));
+                av_bprintf(&text, "\t%d\t%d\n", dolby_vision ? 1 : 0, rotation);
+                // cameras write the lens to the picture track
+                print_tags(&text, st->metadata);
+            }
+            else if (par->codec_type == AVMEDIA_TYPE_AUDIO) {
+                char layout[64] = "";
+                av_channel_layout_describe(&par->ch_layout, layout, sizeof(layout));
+                av_bprintf(&text, "audio");
+                print_part(&text, codec);
+                print_part(&text, profile);
+                av_bprintf(&text, "\t%d", par->sample_rate);
+                print_part(&text, layout);
+                print_part(&text, language(st));
+                av_bprintf(&text, "\n");
+            }
+            else if (par->codec_type == AVMEDIA_TYPE_SUBTITLE) {
+                av_bprintf(&text, "subtitle");
+                print_part(&text, codec);
+                print_part(&text, language(st));
+                av_bprintf(&text, "\n");
+            }
+        }
+        print_tags(&text, fmt->metadata);
+        // frees the text when it could not be made
+        result = av_bprint_is_complete(&text) && av_bprint_finalize(&text, out) >= 0 && *out ? 0 : -1;
+        if (result != 0) {
+            av_bprint_finalize(&text, NULL);
+        }
+    }
+
+    avformat_close_input(&fmt);
+    av_freep(&io->buffer);
+    avio_context_free(&io);
+    return result;
+}
+
+void free_media_text(char *text)
+{
+    av_free(text);
 }

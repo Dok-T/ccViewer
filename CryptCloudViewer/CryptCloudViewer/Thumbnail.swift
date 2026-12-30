@@ -249,9 +249,9 @@ actor ThumbnailCache {
 
 // MARK: - reading a video through ffmpeg
 
-/// Feeds a remote file to ffmpeg (blocking callbacks) for make_thumbnail().
+/// Feeds a remote file to ffmpeg (blocking callbacks) for make_thumbnail() and make_media_text().
 nonisolated final class ThumbnailVideoReader: @unchecked Sendable {
-    /// stop when a file needs more than this: a thumbnail is not worth the traffic
+    /// stop when a file needs more than this: it is not worth the traffic
     private var readLimit = 0
 
     private let stream: RemoteStream
@@ -337,6 +337,12 @@ nonisolated final class ThumbnailVideoReader: @unchecked Sendable {
         return target
     }
 
+    private func start(readLimit: Int) {
+        position = 0
+        total = 0
+        self.readLimit = readLimit
+    }
+
     /// Blocks the calling thread. JPEG of one frame, or nil.
     /// The fast way first; when the file itself is the reason of the failure, once more the careful way
     /// (transport streams of high bit rate need more to be read before the video is found).
@@ -351,9 +357,7 @@ nonisolated final class ThumbnailVideoReader: @unchecked Sendable {
     }
 
     private func makeJPEG(maxPixel: Int, probeSize: Int64, robust: Bool, readLimit: Int) -> Data? {
-        position = 0
-        total = 0
-        self.readLimit = readLimit
+        start(readLimit: readLimit)
         var out: UnsafeMutablePointer<UInt8>?
         var width: Int32 = 0
         var height: Int32 = 0
@@ -397,6 +401,32 @@ nonisolated final class ThumbnailVideoReader: @unchecked Sendable {
         default: orientation = .up
         }
         return UIImage(cgImage: cgImage, scale: 1, orientation: orientation).jpegData(compressionQuality: 0.75)
+    }
+}
+
+extension ThumbnailVideoReader {
+    /// Blocks the calling thread. The details of the file for MediaText, or nil.
+    nonisolated func mediaText() -> String? {
+        start(readLimit: 24 * 1024 * 1024)
+        var out: UnsafeMutablePointer<CChar>?
+        let ret = make_media_text(
+            Unmanaged.passUnretained(self).toOpaque(),
+            { opaque, buf, bufSize in
+                guard let opaque, let buf else { return averror_exit }
+                return Unmanaged<ThumbnailVideoReader>.fromOpaque(opaque).takeUnretainedValue().read(buf, bufSize)
+            },
+            { opaque, offset, whence in
+                guard let opaque else { return -1 }
+                return Unmanaged<ThumbnailVideoReader>.fromOpaque(opaque).takeUnretainedValue().seek(offset, whence)
+            },
+            &out)
+        guard ret == 0, let out else {
+            return nil
+        }
+        defer {
+            free_media_text(out)
+        }
+        return String(cString: out)
     }
 }
 
