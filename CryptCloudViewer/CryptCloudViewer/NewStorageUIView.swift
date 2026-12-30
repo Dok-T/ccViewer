@@ -24,14 +24,14 @@ private struct ProviderGroup: Identifiable {
 }
 
 private var providerGroups: [ProviderGroup] { [
-    ProviderGroup(title: "Cloud accounts", footer: nil, services: [.DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen]),
+    ProviderGroup(title: "Cloud accounts", footer: nil, services: [.DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen, .OpenDrive]),
     ProviderGroup(title: "Servers", footer: nil, services: [.WebDAV, .Samba, .S3, .sftp, .HTTP, .InternetArchive]),
     ProviderGroup(title: "Files", footer: nil, services: [.Files]),
 ] }
 
 private func providerSubtitle(_ service: CloudStorages) -> LocalizedStringKey {
     switch service {
-    case .DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen:
+    case .DropBox, .GoogleDrive, .OneDrive, .pCloud, .Drime, .Filen, .OpenDrive:
         "Sign in to your \(CloudFactory.getServiceDisplayName(service: service)) account."
     case .WebDAV:
         "Connect to a WebDAV server."

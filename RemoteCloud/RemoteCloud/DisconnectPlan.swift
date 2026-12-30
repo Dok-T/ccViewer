@@ -21,6 +21,7 @@ public enum CloudStorages: Hashable, Identifiable, CaseIterable, Sendable {
     case CryptGocryptfs
     case S3
     case sftp
+    case OpenDrive
     case InternetArchive
     case HTTP
 

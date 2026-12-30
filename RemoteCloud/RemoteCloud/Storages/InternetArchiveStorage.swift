@@ -107,7 +107,7 @@ public class InternetArchiveStorage: HTTPStorage {
     /// A collection shows this many items at most, those with the most downloads
     static let collectionItems = 10000
 
-    override func entries(fileId: String) async -> [WebEntry]? {
+    override func entries(fileId: String) async -> [ListedItem]? {
         os_log("%{public}@", log: log, type: .debug, "entries(InternetArchive:\(storageName ?? "") \(fileId))")
         let address = fileId == "" ? await accessURI() : fileId
         guard let (identifier, folder) = InternetArchive.split(folderAddress: address), let item = try? await metadata(identifier) else { return nil }

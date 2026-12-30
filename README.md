@@ -5,7 +5,7 @@ This repository is source code of iOS app "CryptCloudViewer"
 https://itunes.apple.com/us/app/cryptcloudviewer/id1458528598
 
 ## Description
-This app is iOS cloud viewer on-the-fly without saving decrypted files. App supports device folders and remote storages: Google Drive, Dropbox, OneDrive, pCloud, Filen.io, Drime, S3, WebDAV, SFTP and Samba. The file lists of web servers (HTTP) and the items and collections of the Internet Archive can be read, not changed. Available encryption: rclone, CarotDAV, Cryptomator and gocryptfs. This app can play media files with keeping encrypted. In addition, this app can play non-native media files (ex. mpeg2) with software decoder. You can edit your cloud storages: upload, make folder, rename, move, delete items.
+This app is iOS cloud viewer on-the-fly without saving decrypted files. App supports device folders and remote storages: Google Drive, Dropbox, OneDrive, pCloud, Filen.io, Drime, OpenDrive, S3, WebDAV, SFTP and Samba. The file lists of web servers (HTTP) and the items and collections of the Internet Archive can be read, not changed. Available encryption: rclone, CarotDAV, Cryptomator and gocryptfs. This app can play media files with keeping encrypted. In addition, this app can play non-native media files (ex. mpeg2) with software decoder. You can edit your cloud storages: upload, make folder, rename, move, delete items.
 
 In version 1.4.0, Chromecast support added.
 

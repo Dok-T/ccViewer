@@ -75,13 +75,13 @@ public class HTTPStorage: WebDAVStorage {
         return nil
     }
 
-    private func completed(_ entry: WebEntry) async -> WebEntry {
-        guard entry.size == nil, !entry.folder, let url = URL(string: entry.address), let answer = await stat(url) else { return entry }
+    private func completed(_ entry: ListedItem) async -> ListedItem {
+        guard entry.size == nil, !entry.folder, let url = URL(string: entry.id), let answer = await stat(url) else { return entry }
         var entry = entry
         if answer.url.path(percentEncoded: true).hasSuffix("/"), answer.url.host == url.host {
             // the page linked to the folder without its last "/"
             entry.folder = true
-            entry.address = answer.url.absoluteString
+            entry.id = answer.url.absoluteString
             return entry
         }
         entry.size = answer.size
@@ -90,7 +90,7 @@ public class HTTPStorage: WebDAVStorage {
     }
 
     /// The items of a folder, nil when it could not be read
-    func entries(fileId: String) async -> [WebEntry]? {
+    func entries(fileId: String) async -> [ListedItem]? {
         try? await callWithRetry(action: { [self] in
             os_log("%{public}@", log: log, type: .debug, "entries(\(service ?? ""):\(storageName ?? "") \(fileId))")
             guard let url = await fileURL(fileId) else { throw RetryError.Failed }
@@ -121,37 +121,7 @@ public class HTTPStorage: WebDAVStorage {
         if items.count <= HTTPStorage.sizesPerList {
             items = await items.concurrentCompactMap(limit: 8) { await self.completed($0) }
         }
-        let listed = items
-        let context = CloudFactory.shared.data.backgroundContext
-        let storage = storageName ?? ""
-        await context.perform {
-            let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
-            request.predicate = NSPredicate(format: "parent == %@ && storage == %@", fileId, storage)
-            var existing: [String: RemoteData] = [:]
-            for item in (try? context.fetch(request)) ?? [] {
-                if let id = item.id { existing[id] = item }
-            }
-            for entry in listed {
-                let known = existing.removeValue(forKey: entry.address)
-                let item = known ?? RemoteData(context: context)
-                item.storage = storage
-                item.id = entry.address
-                item.name = entry.name
-                item.ext = entry.name.components(separatedBy: ".").last?.lowercased() ?? ""
-                item.folder = entry.folder
-                item.parent = fileId
-                item.path = fileId == "" ? "\(storage):/\(entry.name)" : "\(path)/\(entry.name)"
-                // not known now: keep what was known before
-                if entry.size != nil || known == nil {
-                    item.size = entry.size ?? 0
-                    item.mdate = entry.date
-                }
-            }
-            for (_, orphan) in existing {
-                HTTPStorage.cascadeDelete(item: orphan, in: context)
-            }
-            try? context.save()
-        }
+        await replaceChildren(of: fileId, path: path, with: items)
         noteListed(fileId)
     }
 

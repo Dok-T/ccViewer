@@ -690,6 +690,28 @@
         }
       }
     },
+    "An account with two-step verification needs an app password." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An account with two-step verification needs an app password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2段階認証を使うアカウントではアプリパスワードが必要です。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Konto z weryfikacją dwuetapową wymaga hasła aplikacji."
+          }
+        }
+      }
+    },
     "Aperture" : {
       "localizations" : {
         "ja" : {

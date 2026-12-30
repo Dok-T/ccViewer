@@ -30,7 +30,7 @@ func names(_ html: String, _ base: String) -> [String] {
         expect(names("<a href=\"a.txt", "http://example.com/"), ["a.txt"], "a page that ends in a tag")
         expect(names("<", "http://example.com/") + names("<a", "http://example.com/") + names("<a href", "http://example.com/") + names("<a href=", "http://example.com/"), [], "cut off")
         expect(names("<a href=\"x/y.txt\"><a href=\"/a b/z.txt\">", "http://example.com/a%20b/"), ["z.txt"], "a folder with a space")
-        expect(WebListing.entry(link: "a%20b/", base: URL(string: "http://example.com/x/")!)?.address, "http://example.com/x/a%20b/", "address")
+        expect(WebListing.entry(link: "a%20b/", base: URL(string: "http://example.com/x/")!)?.id, "http://example.com/x/a%20b/", "address")
         expect(WebListing.decodeEntities("a&b &amp;&unknown; &#0x; &#99999999; &quot;"), "a&b &&unknown; &#0x; &#99999999; \"", "entities")
 
         for (input, identifier) in ["nasa": "nasa", " https://archive.org/details/nasa ": "nasa", "https://archive.org/details/nasa/x.mp4?a=b": "nasa",
@@ -43,12 +43,12 @@ func names(_ html: String, _ base: String) -> [String] {
             ["name": "disc 1/art/cover.jpg", "mtime": "20"], ["name": "nasa_files.xml"], ["size": "3"],
         ]
         let top = InternetArchive.entries(files: files, identifier: "nasa", folder: "")
-        expect(top.map(\.address), ["https://archive.org/download/nasa/a.jpg", "https://archive.org/download/nasa/disc%201/", "https://archive.org/download/nasa/nasa_files.xml"], "top folder")
+        expect(top.map(\.id), ["https://archive.org/download/nasa/a.jpg", "https://archive.org/download/nasa/disc%201/", "https://archive.org/download/nasa/nasa_files.xml"], "top folder")
         expect(top.map(\.size), [12, 0, nil], "sizes")
         expect(top[1].date, Date(timeIntervalSince1970: 20), "the date of a folder is that of its newest file")
-        let place = InternetArchive.split(folderAddress: top[1].address)!
+        let place = InternetArchive.split(folderAddress: top[1].id)!
         expect([place.identifier, place.folder], ["nasa", "disc 1/"], "address of a folder")
-        expect(InternetArchive.entries(files: files, identifier: "nasa", folder: place.folder).map(\.address),
+        expect(InternetArchive.entries(files: files, identifier: "nasa", folder: place.folder).map(\.id),
                ["https://archive.org/download/nasa/disc%201/01%20%23x.flac", "https://archive.org/download/nasa/disc%201/art/"], "sub folder")
         expect(InternetArchive.entries(items: [["identifier": "x1", "title": "AC/DC"], ["identifier": "x2"], ["title": "no"]]).map(\.name), ["AC-DC (x1)", "x2"], "collection")
         print("WebListingTests: ok")

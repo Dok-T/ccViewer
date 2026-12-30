@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		BE35D4A0391107EB2B2DA240 /* OpenDriveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */; };
+		BEBCBDA1B69624EB6E6C3710 /* ListedItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */; };
 		BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */; };
 		BE645E2BFE61054BFAE0CA30 /* HTTPStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */; };
 		BEC43F6902335D7736040900 /* WebListing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC43F6902335D7736040901 /* WebListing.swift */; };
@@ -63,6 +65,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenDriveStorage.swift; sourceTree = "<group>"; };
+		BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListedItem.swift; sourceTree = "<group>"; };
 		BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetArchiveStorage.swift; sourceTree = "<group>"; };
 		BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPStorage.swift; sourceTree = "<group>"; };
 		BEC43F6902335D7736040901 /* WebListing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebListing.swift; sourceTree = "<group>"; };
@@ -166,6 +170,7 @@
 		3CA2C9302234952800481DB5 /* RemoteCloud */ = {
 			isa = PBXGroup;
 			children = (
+				BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */,
 				BEDDEFFBD5A32AECD8718394 /* RemoteData.swift */,
 				BE7D3DD87E9849EE94736C9B /* SealedNames.swift */,
 				BE0C16B82EC89E1400C78FEC /* archive.h */,
@@ -199,6 +204,7 @@
 		3CF14612223B28F50025081A /* Storages */ = {
 			isa = PBXGroup;
 			children = (
+				BE35D4A0391107EB2B2DA24F /* OpenDriveStorage.swift */,
 				BE2412B85671954154F0FE05 /* InternetArchiveStorage.swift */,
 				BE645E2BFE61054BFAE0CA31 /* HTTPStorage.swift */,
 				BEC43F6902335D7736040901 /* WebListing.swift */,
@@ -337,6 +343,8 @@
 				BEC43F6902335D7736040900 /* WebListing.swift in Sources */,
 				BE645E2BFE61054BFAE0CA30 /* HTTPStorage.swift in Sources */,
 				BE2412B85671954154F0FE00 /* InternetArchiveStorage.swift in Sources */,
+				BEBCBDA1B69624EB6E6C3710 /* ListedItem.swift in Sources */,
+				BE35D4A0391107EB2B2DA240 /* OpenDriveStorage.swift in Sources */,
 				3CA2C951223495E700481DB5 /* RemoteStorage.swift in Sources */,
 				A10100000000000000000001 /* LocationPreferences.swift in Sources */,
 				A10100000000000000000003 /* DisconnectPlan.swift in Sources */,

@@ -5,31 +5,21 @@
 
 import Foundation
 
-/// A file or folder found on the web. Its address is its id; the one of a folder ends with "/".
-struct WebEntry: Equatable {
-    var address: String
-    var name: String
-    var folder: Bool
-    /// nil: not known yet
-    var size: Int64?
-    var date: Date?
-}
-
 /// The files and folders a page links to, as web servers write them for a folder without an index page.
-/// The rules are those of the http remote of rclone.
+/// The rules are those of the http remote of rclone. The id of an item is its address, the one of a folder ends with "/".
 enum WebListing {
-    static func entries(html: Data, base: URL) -> [WebEntry] {
-        var found: [WebEntry] = []
+    static func entries(html: Data, base: URL) -> [ListedItem] {
+        var found: [ListedItem] = []
         var seen: Set<String> = []
         for link in links(html: html) {
-            guard let entry = entry(link: link, base: base), seen.insert(entry.address).inserted else { continue }
+            guard let entry = entry(link: link, base: base), seen.insert(entry.id).inserted else { continue }
             found.append(entry)
         }
         return found
     }
 
     /// nil unless the link goes to something directly inside the folder `base`
-    static func entry(link: String, base: URL) -> WebEntry? {
+    static func entry(link: String, base: URL) -> ListedItem? {
         guard let url = URL(string: link, relativeTo: base)?.absoluteURL, var parts = URLComponents(url: url, resolvingAgainstBaseURL: true) else { return nil }
         parts.fragment = nil
         // with a query it is a way to sort the list, not a file
@@ -42,7 +32,7 @@ enum WebListing {
         let folder = name.hasSuffix("/")
         if folder { name.removeLast() }
         guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else { return nil }
-        return WebEntry(address: target.absoluteString, name: name, folder: folder)
+        return ListedItem(id: target.absoluteString, name: name, folder: folder)
     }
 
     /// The href of every <a> of a page
@@ -181,8 +171,8 @@ enum InternetArchive {
     }
 
     /// What is directly in a folder of an item. `files` is the list of the metadata API: the names are paths.
-    static func entries(files: [[String: Any]], identifier: String, folder: String) -> [WebEntry] {
-        var found: [WebEntry] = []
+    static func entries(files: [[String: Any]], identifier: String, folder: String) -> [ListedItem] {
+        var found: [ListedItem] = []
         var folders: [String: Int] = [:]
         for file in files {
             guard let path = file["name"] as? String, path.hasPrefix(folder) else { continue }
@@ -196,9 +186,9 @@ enum InternetArchive {
                     continue
                 }
                 folders[name] = found.count
-                found.append(WebEntry(address: folderAddress(identifier) + encode(folder + name) + "/", name: name, folder: true, size: 0, date: date))
+                found.append(ListedItem(id: folderAddress(identifier) + encode(folder + name) + "/", name: name, folder: true, size: 0, date: date))
             } else if !rest.isEmpty {
-                found.append(WebEntry(address: folderAddress(identifier) + encode(path), name: String(rest), folder: false,
+                found.append(ListedItem(id: folderAddress(identifier) + encode(path), name: String(rest), folder: false,
                                       size: (file["size"] as? String).flatMap(Int64.init) ?? (file["size"] as? NSNumber)?.int64Value, date: date))
             }
         }
@@ -206,13 +196,13 @@ enum InternetArchive {
     }
 
     /// The items of a collection, from one answer of the scrape API. The title names the folder, so that it can be read.
-    static func entries(items: [[String: Any]]) -> [WebEntry] {
+    static func entries(items: [[String: Any]]) -> [ListedItem] {
         items.compactMap { item in
             guard let identifier = item["identifier"] as? String else { return nil }
             let title = ((item["title"] as? [String])?.first ?? item["title"] as? String ?? "")
                 .replacingOccurrences(of: "/", with: "-").trimmingCharacters(in: .whitespacesAndNewlines)
             let name = title.isEmpty || title == identifier ? identifier : "\(title) (\(identifier))"
-            return WebEntry(address: folderAddress(identifier), name: name, folder: true, size: 0, date: nil)
+            return ListedItem(id: folderAddress(identifier), name: name, folder: true, size: 0, date: nil)
         }
     }
 }

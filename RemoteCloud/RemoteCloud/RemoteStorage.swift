@@ -500,6 +500,8 @@ public class CloudFactory {
             return UIImage(named: "sftp", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .Drime:
             return UIImage(named: "drime", in: Bundle(for: type(of: self)), compatibleWith: nil)
+        case .OpenDrive:
+            return UIImage(named: "opendrive", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .InternetArchive:
             return UIImage(named: "internetarchive", in: Bundle(for: type(of: self)), compatibleWith: nil)
         case .HTTP:
@@ -560,6 +562,8 @@ public class CloudFactory {
             return "sftp"
         case .Drime:
             return "Drime"
+        case .OpenDrive:
+            return "OpenDrive"
         case .InternetArchive:
             return "InternetArchive"
         case .HTTP:
@@ -604,6 +608,8 @@ public class CloudFactory {
             return SftpStorage(name: tagname)
         case .Drime:
             return DrimeStorage(name: tagname)
+        case .OpenDrive:
+            return OpenDriveStorage(name: tagname)
         case .InternetArchive:
             return InternetArchiveStorage(name: tagname)
         case .HTTP:
@@ -1028,6 +1034,47 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     }
     
     func listChildren(fileId: String = "", path: String = "") async {
+    }
+    
+    /// Writes a listed item over `item`, or as a new one. The path is made from the path of its folder ("" for the root).
+    @discardableResult
+    func store(_ listed: ListedItem, over item: RemoteData?, parentId: String, parentPath: String, in context: NSManagedObjectContext) -> RemoteData {
+        let target = item ?? RemoteData(context: context)
+        let storage = storageName ?? ""
+        target.storage = storage
+        target.id = listed.id
+        target.name = listed.name
+        target.ext = listed.name.components(separatedBy: ".").last?.lowercased() ?? ""
+        target.folder = listed.folder
+        target.parent = parentId
+        target.path = parentId == "" ? "\(storage):/\(listed.name)" : "\(parentPath)/\(listed.name)"
+        // not known now: what was known before stays
+        if listed.size != nil || item == nil {
+            target.size = listed.size ?? 0
+            target.mdate = listed.date
+        }
+        return target
+    }
+    
+    /// Makes the cached content of a folder the listed one
+    func replaceChildren(of fileId: String, path: String, with listed: [ListedItem]) async {
+        let context = CloudFactory.shared.data.backgroundContext
+        let storage = storageName ?? ""
+        await context.perform {
+            let request = NSFetchRequest<RemoteData>(entityName: "RemoteData")
+            request.predicate = NSPredicate(format: "parent == %@ && storage == %@", fileId, storage)
+            var existing: [String: RemoteData] = [:]
+            for item in (try? context.fetch(request)) ?? [] {
+                if let id = item.id { existing[id] = item }
+            }
+            for item in listed {
+                self.store(item, over: existing.removeValue(forKey: item.id), parentId: fileId, parentPath: path, in: context)
+            }
+            for (_, orphan) in existing {
+                Self.cascadeDelete(item: orphan, in: context)
+            }
+            try? context.save()
+        }
     }
     
     // In the cache an empty folder and a folder that could not be read look the same.

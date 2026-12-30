@@ -293,7 +293,7 @@ struct EditLocationSheet: View {
             "Change folder"
         case .WebDAV, .Samba, .S3, .sftp, .HTTP:
             "Update server settings"
-        case .GoogleDrive, .DropBox, .OneDrive, .pCloud, .Drime, .Filen:
+        case .GoogleDrive, .DropBox, .OneDrive, .pCloud, .Drime, .Filen, .OpenDrive:
             "Sign in again"
         default:
             nil
