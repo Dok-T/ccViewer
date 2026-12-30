@@ -1094,21 +1094,18 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     // In the cache an empty folder and a folder that could not be read look the same.
     // listChildren calls noteListed at the end of a listing that worked; listConfirmed looks for it.
     private let listingLock = NSLock()
-    private var awaitedListings: [String: Bool] = [:]
+    private var listingsDone: [String: Int] = [:]
     
     func noteListed(_ fileId: String) {
-        listingLock.withLock {
-            if awaitedListings[fileId] != nil {
-                awaitedListings[fileId] = true
-            }
-        }
+        listingLock.withLock { listingsDone[fileId, default: 0] += 1 }
     }
     
     /// Lists a folder now. false when it could not be read: the cached items then say nothing about it.
     func listConfirmed(fileId: String) async -> Bool {
-        listingLock.withLock { awaitedListings[fileId] = false }
+        // counted, as the same folder can be listed several times at once
+        let before = listingLock.withLock { listingsDone[fileId] ?? 0 }
         await list(fileId: fileId)
-        return listingLock.withLock { awaitedListings.removeValue(forKey: fileId) ?? false }
+        return listingLock.withLock { listingsDone[fileId] ?? 0 } > before
     }
     
     public func list(fileId: String) async {
@@ -1316,6 +1313,18 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     
     public func targetIsMovable(srcFileId: String, dstFileId: String) async -> Bool {
         true
+    }
+}
+
+/// Something that one of several tasks can report
+final class SharedFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value = false
+    
+    var isSet: Bool { lock.withLock { value } }
+    
+    func set() {
+        lock.withLock { value = true }
     }
 }
 

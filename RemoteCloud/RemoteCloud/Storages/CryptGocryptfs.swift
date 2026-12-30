@@ -377,17 +377,20 @@ public class CryptGocryptfs: ChildStorage {
         return Array(data[0..<(data.count - padLength)])
     }
     
-    func subListChildren(fileId: String, path: String) async {
+    /// false when a name could not be read
+    @discardableResult
+    func subListChildren(fileId: String, path: String) async -> Bool {
         guard let bs = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else {
-            return
+            return false
         }
+        let unread = SharedFlag()
         let fixFileId = (fileId == "") ? baseRootFileId : fileId
         let items = await CloudFactory.shared.data.listData(storage: baseRootStorage, parentID: fixFileId)
         
         var processedItems: [(id: String, name: String, item: RemoteDataDTO)] = []
         
         if name_encryption, let dirivItem = items.first(where: { $0.name == "gocryptfs.diriv" }), let dirivId = dirivItem.id {
-            guard let diriv = try? await bs.read(fileId: dirivId) else { return }
+            guard let diriv = try? await bs.read(fileId: dirivId) else { return false }
             let dirIV = Array(diriv)
             
             var longMap: [String: String] = [:]
@@ -404,9 +407,12 @@ public class CryptGocryptfs: ChildStorage {
                 guard let id = itemData.id, let rawName = itemData.name, rawName != "gocryptfs.conf", rawName != "gocryptfs.diriv" else { return nil }
                 
                 if rawName.hasPrefix("gocryptfs.longname.") {
-                    guard rawName.hasSuffix(".name"), let longid = longMap[String(rawName.dropLast(5))],
-                          let nameData = try? await bs.read(fileId: id),
-                          let bodyitem = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: longid) else { return nil }
+                    guard rawName.hasSuffix(".name"), let longid = longMap[String(rawName.dropLast(5))] else { return nil }
+                    guard let nameData = try? await bs.read(fileId: id) else {
+                        unread.set()
+                        return nil
+                    }
+                    guard let bodyitem = await CloudFactory.shared.data.getData(storage: baseRootStorage, fileId: longid) else { return nil }
                     
                     let finalName = decryptFileName(cipherData: nameData, diriv: dirIV) ?? (bodyitem.name ?? "")
                     return (id: longid, name: finalName, item: bodyitem)
@@ -448,6 +454,7 @@ public class CryptGocryptfs: ChildStorage {
             
             try? viewContext.save()
         }
+        return !unread.isSet
     }
     
     func createGocryptfsConf(password: String) async -> Data? {
@@ -721,13 +728,15 @@ public class CryptGocryptfs: ChildStorage {
         guard let bs = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else {
             return
         }
-        await bs.list(fileId: fixFileId)
+        let listed = await bs.listConfirmed(fileId: fixFileId)
         
         if fileId == "" {
             await loadRootConfig()
         }
         
-        await subListChildren(fileId: fileId, path: path)
+        if await subListChildren(fileId: fileId, path: path), listed {
+            noteListed(fileId)
+        }
     }
 
     public override func getRaw(fileId: String) async -> RemoteItem? {

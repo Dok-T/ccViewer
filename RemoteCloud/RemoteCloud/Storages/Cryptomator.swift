@@ -470,17 +470,26 @@ public class Cryptomator: ChildStorage {
     // (DATA_DIR_NAME, the 2 letter folders, the hash folders...).
     // Within one operation each base folder is reloaded only once; outside of it, always reloaded.
     actor ListSession {
-        private var tasks: [String: Task<Void, Never>] = [:]
+        private var tasks: [String: Task<Bool, Never>] = [:]
+        /// false when a folder or a name could not be read
+        private(set) var isComplete = true
 
-        func reload(_ id: String, _ body: @escaping @Sendable () async -> Void) async {
+        /// - Parameter body: gives false when it could not read the folder
+        func reload(_ id: String, _ body: @escaping @Sendable () async -> Bool) async {
             if let task = tasks[id] {
                 // already reloaded, or being reloaded by another child task
-                await task.value
+                _ = await task.value
                 return
             }
             let task = Task { await body() }
             tasks[id] = task
-            await task.value
+            if await !task.value {
+                isComplete = false
+            }
+        }
+
+        func noteFailure() {
+            isComplete = false
         }
     }
     @TaskLocal static var listSession: ListSession?
@@ -490,7 +499,7 @@ public class Cryptomator: ChildStorage {
         let storage = baseRootStorage
         if let session = Cryptomator.listSession {
             await session.reload(fixId) {
-                await CloudFactory.shared.storageList.get(storage)?.list(fileId: fixId)
+                await (CloudFactory.shared.storageList.get(storage) as? RemoteStorageBase)?.listConfirmed(fileId: fixId) ?? false
             }
         }
         else {
@@ -748,16 +757,22 @@ public class Cryptomator: ChildStorage {
             subitems = await findParentStorage(path: [DATA_DIR_NAME, String(dirIdHash.prefix(2)), String(dirIdHash.suffix(30)), itemName])
         }
         if isLong {
-            guard let nameitemId = subitems.first(where: { $0.name == "name.c9s" })?.id,
-                  let namedata = try? await bs.read(fileId: nameitemId),
-                  let orgname = String(bytes: namedata, encoding: .utf8) else { return nil }
+            guard let nameitemId = subitems.first(where: { $0.name == "name.c9s" })?.id else { return nil }
+            guard let namedata = try? await bs.read(fileId: nameitemId) else {
+                await Cryptomator.listSession?.noteFailure()
+                return nil
+            }
+            guard let orgname = String(bytes: namedata, encoding: .utf8) else { return nil }
             cipherName = orgname
         }
         guard let decryptedName = decryptFilename(ciphertextName: cipherName.replacingOccurrences(of: normal_ext, with: ""), dirId: dirId) else { return nil }
         
         if let diridItemId = subitems.first(where: { $0.name == "dir.c9r" })?.id {
-            guard let dirdata = try? await bs.read(fileId: diridItemId),
-                  let subdirId = String(bytes: dirdata, encoding: .utf8),
+            guard let dirdata = try? await bs.read(fileId: diridItemId) else {
+                await Cryptomator.listSession?.noteFailure()
+                return nil
+            }
+            guard let subdirId = String(bytes: dirdata, encoding: .utf8),
                   let subdirIdHash = resolveDirectory(dirId: subdirId),
                   let dirTargetItem = await findParentStorage(path: [DATA_DIR_NAME, String(subdirIdHash.prefix(2)), String(subdirIdHash.suffix(30))], expand: false).first else { return nil }
             return (id: dirTargetItem.id ?? "", name: decryptedName, item: dirTargetItem, deflatedName: "\(itemName)/\(subdirId)", isFolder: true)
@@ -816,7 +831,8 @@ public class Cryptomator: ChildStorage {
 
         // reload each base folder once in this listing, then use the cache
         // (only for listing: write operations must see the folders they have just made)
-        await Cryptomator.$listSession.withValue(ListSession()) {
+        let session = ListSession()
+        await Cryptomator.$listSession.withValue(session) {
             if fileId == "" {
                 await subListChildren(dirId: "", fileId: fileId, path: path)
             } else {
@@ -824,6 +840,9 @@ public class Cryptomator: ChildStorage {
                 let dirId = array.last!
                 await subListChildren(dirId: dirId, fileId: fileId, path: path)
             }
+        }
+        if await session.isComplete {
+            noteListed(fileId)
         }
     }
     

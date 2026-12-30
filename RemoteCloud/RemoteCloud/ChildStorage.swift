@@ -276,7 +276,7 @@ public class ChildStorage: RemoteStorageBase {
         guard let s = await CloudFactory.shared.storageList.get(baseRootStorage) as? RemoteStorageBase else {
             return
         }
-        await s.list(fileId: baseFileId)
+        let listed = await s.listConfirmed(fileId: baseFileId)
         
         let items = await getBaseList(baseStorage: baseStorage, baseFileId: baseFileId)
         let viewContext = CloudFactory.shared.data.backgroundContext
@@ -341,6 +341,9 @@ public class ChildStorage: RemoteStorageBase {
             }
             
             try? viewContext.save()
+        }
+        if listed {
+            noteListed(fileId)
         }
     }
     
