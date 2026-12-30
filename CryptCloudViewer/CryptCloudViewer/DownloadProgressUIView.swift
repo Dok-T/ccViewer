@@ -314,16 +314,16 @@ class DownloadProgressManeger {
                 }
             }
             
-            guard success else {
-                try? FileManager.default.removeItem(at: outUrl)
-                return
-            }
-            
+            // The system refuses it when it is busy, and always when the app was installed with another
+            // bundle identifier: the download then runs as long as the app is open.
             do {
+                guard success else {
+                    throw CocoaError(.featureUnsupported)
+                }
                 try BGTaskScheduler.shared.submit(request)
             } catch {
                 print("Failed to submit request: \(error)")
-                try? FileManager.default.removeItem(at: outUrl)
+                await download_mac(outUrl: outUrl, item: item)
                 return
             }
             await semaphore.wait()

@@ -310,18 +310,16 @@ class UploadProgressManeger {
                 }
             }
             
-            guard success else {
-                return
-            }
-            
-            // Submit the task request.
+            // Submit the task request. The system refuses it when it is busy, and always when the app was
+            // installed with another bundle identifier: the upload then runs as long as the app is open.
             do {
+                guard success else {
+                    throw CocoaError(.featureUnsupported)
+                }
                 try BGTaskScheduler.shared.submit(request)
             } catch {
                 print("Failed to submit request: \(error)")
-                await progressManeger.add(url: url, name: uploadname)
-                await progressManeger.error(url: url)
-                await subject.send(progressManeger.count)
+                await upload_mac(url: url, service: service, parentId: parentId, uploadname: uploadname)
                 return
             }
             await semaphore.wait()
