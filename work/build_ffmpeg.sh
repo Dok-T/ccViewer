@@ -8,8 +8,9 @@ export PKG_CONFIG_PATH=$output/lib/pkgconfig
 
 mkdir -p build/ffmpeg
 cd build/ffmpeg
+# without -arch the compiler builds for the processor of the Mac
 ../../ffmpeg/configure \
-	--cc="$(xcrun --sdk iphoneos -f clang)" \
+	--cc="$(xcrun --sdk iphoneos -f clang) -arch arm64" \
 	--enable-cross-compile --disable-debug --disable-programs --disable-doc \
 	--enable-pic \
 	--prefix="$output" --target-os=darwin --arch=arm64 \
