@@ -70,3 +70,4 @@ jobs:
       - run: tests/run-photo-backup-log.sh
       - run: tests/run-file-journal.sh
       - run: tests/run-file-part.sh
+      - run: tests/run-app-entitlements.sh

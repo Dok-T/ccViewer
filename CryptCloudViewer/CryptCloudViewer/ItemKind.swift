@@ -79,7 +79,7 @@ enum ItemSubtitle {
             parts.append(dateFormatter.string(from: mdate))
         }
         if isFolder {
-            parts.append("folder")
+            parts.append(String(localized: "folder"))
         }
         else {
             parts.append(byteFormatter.string(fromByteCount: size))

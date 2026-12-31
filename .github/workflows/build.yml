@@ -152,6 +152,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: tests/run-item-kind.sh && tests/run-encrypted-folder-setup.sh
 
+      - name: Signature without iCloud
+        if: ${{ !cancelled() }}
+        run: tests/run-app-entitlements.sh
+
       - name: Files app
         if: ${{ !cancelled() }}
         run: tests/run-file-journal.sh && tests/run-file-part.sh

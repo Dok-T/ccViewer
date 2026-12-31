@@ -52,8 +52,9 @@ public class PlayMark: @unchecked Sendable {
         return result.map { String(format: "%02hhx", $0) }.joined()
     }
 
+    // iOS ends the app when CKContainer.default() is called without the entitlements for it
     private var cloudSyncEnabled: Bool {
-        UserDefaults.standard.bool(forKey: "cloudPlaypos")
+        ICloudAccess.cloudKit && UserDefaults.standard.bool(forKey: "cloudPlaypos")
     }
 
     private var cloudAvailable: Bool {

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		BE6CF0C9054E836FF5C3ECD0 /* FilePart.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE6CF0C9054E836FF5C3ECD8 /* FilePart.swift */; };
+		BE91A7D4C25F60E83B1749A0 /* AppEntitlements.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE91A7D4C25F60E83B1749A8 /* AppEntitlements.swift */; };
 		BE78BBC6F6A0FF51BA722E80 /* FilesAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE78BBC6F6A0FF51BA722E89 /* FilesAccess.swift */; };
 		BE36C8051394AD9BBA5EB8D0 /* UnionStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE36C8051394AD9BBA5EB8D2 /* UnionStorage.swift */; };
 		BEF687739749A99B009F5781 /* ChunkerStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF687739749A99B009F5780 /* ChunkerStorage.swift */; };
@@ -72,6 +73,7 @@
 
 /* Begin PBXFileReference section */
 		BE6CF0C9054E836FF5C3ECD8 /* FilePart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePart.swift; sourceTree = "<group>"; };
+		BE91A7D4C25F60E83B1749A8 /* AppEntitlements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEntitlements.swift; sourceTree = "<group>"; };
 		BE78BBC6F6A0FF51BA722E89 /* FilesAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilesAccess.swift; sourceTree = "<group>"; };
 		BE36C8051394AD9BBA5EB8D2 /* UnionStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnionStorage.swift; sourceTree = "<group>"; };
 		BEF687739749A99B009F5780 /* ChunkerStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkerStorage.swift; sourceTree = "<group>"; };
@@ -183,6 +185,7 @@
 			isa = PBXGroup;
 			children = (
 				BE6CF0C9054E836FF5C3ECD8 /* FilePart.swift */,
+				BE91A7D4C25F60E83B1749A8 /* AppEntitlements.swift */,
 				BE78BBC6F6A0FF51BA722E89 /* FilesAccess.swift */,
 				BE3460BD65A2A1BF92491B59 /* Layers.swift */,
 				BEBCBDA1B69624EB6E6C3711 /* ListedItem.swift */,
@@ -369,6 +372,7 @@
 				BE36C8051394AD9BBA5EB8D0 /* UnionStorage.swift in Sources */,
 				BE78BBC6F6A0FF51BA722E80 /* FilesAccess.swift in Sources */,
 				BE6CF0C9054E836FF5C3ECD0 /* FilePart.swift in Sources */,
+				BE91A7D4C25F60E83B1749A0 /* AppEntitlements.swift in Sources */,
 				3CA2C951223495E700481DB5 /* RemoteStorage.swift in Sources */,
 				A10100000000000000000001 /* LocationPreferences.swift in Sources */,
 				A10100000000000000000003 /* DisconnectPlan.swift in Sources */,

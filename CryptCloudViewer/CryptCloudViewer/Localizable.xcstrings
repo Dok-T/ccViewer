@@ -5757,6 +5757,34 @@
         }
       }
     },
+    "folder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "folder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "dossier"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダ"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "folder"
+          }
+        }
+      }
+    },
     "Folders" : {
       "localizations" : {
         "en" : {
@@ -12284,6 +12312,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Ta kopia aplikacji została podpisana bez grupy aplikacji. Aplikacja Pliki nie może pokazać jej lokalizacji."
+          }
+        }
+      }
+    },
+    "This copy of the app was signed without iCloud, as sideloaded apps are. Marks and playlists stay on this device." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This copy of the app was signed without iCloud, as sideloaded apps are. Marks and playlists stay on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cette copie de l'app a été signée sans iCloud, comme les apps installées hors de l'App Store. Les marques de lecture et les playlists restent sur cet appareil."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリはiCloudなしで署名されています(サイドロードしたアプリなど)。マークとプレイリストはこのデバイスにのみ保存されます。"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta kopia aplikacji została podpisana bez iCloud, jak aplikacje instalowane poza App Store. Znaczniki i playlisty zostają na tym urządzeniu."
           }
         }
       }

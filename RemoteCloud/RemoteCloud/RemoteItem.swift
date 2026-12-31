@@ -218,9 +218,13 @@ public class dataItems {
         return await getData(storage: storage, fileId: fileId)
     }
 
+    private var playlistsAreInCloud: Bool {
+        ICloudAccess.documents && UserDefaults.standard.bool(forKey: "cloudPlaylist") && FileManager.default.ubiquityIdentityToken != nil
+    }
+
     public func getPlaylists() async -> [String] {
         let url: URL
-        if UserDefaults.standard.bool(forKey: "cloudPlaylist"), FileManager.default.ubiquityIdentityToken != nil {
+        if playlistsAreInCloud {
             if let playlist = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appending(component: "Playlist") {
                 try? FileManager.default.createDirectory(at: playlist, withIntermediateDirectories: true)
                 url = playlist
@@ -246,7 +250,7 @@ public class dataItems {
     
     public func getPlaylist(playlistName: String) async -> [(String, String, String, String)] {
         let url: URL
-        if UserDefaults.standard.bool(forKey: "cloudPlaylist"), FileManager.default.ubiquityIdentityToken != nil {
+        if playlistsAreInCloud {
             if let playlist = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appending(component: "Playlist") {
                 try? FileManager.default.createDirectory(at: playlist, withIntermediateDirectories: true)
                 url = playlist.appending(component: playlistName)
@@ -283,7 +287,7 @@ public class dataItems {
     
     public func setPlaylist(playlistName: String, items: [(String, String, String, String)]) async {
         let url: URL
-        if UserDefaults.standard.bool(forKey: "cloudPlaylist"), FileManager.default.ubiquityIdentityToken != nil {
+        if playlistsAreInCloud {
             if let playlist = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appending(component: "Playlist") {
                 try? FileManager.default.createDirectory(at: playlist, withIntermediateDirectories: true)
                 url = playlist.appending(component: playlistName)
@@ -316,7 +320,7 @@ public class dataItems {
     
     public func deletePlaylist(playlistName: String) async {
         let url: URL
-        if UserDefaults.standard.bool(forKey: "cloudPlaylist"), FileManager.default.ubiquityIdentityToken != nil {
+        if playlistsAreInCloud {
             if let playlist = FileManager.default.url(forUbiquityContainerIdentifier: nil)?.appending(component: "Playlist") {
                 try? FileManager.default.createDirectory(at: playlist, withIntermediateDirectories: true)
                 url = playlist.appending(component: playlistName)

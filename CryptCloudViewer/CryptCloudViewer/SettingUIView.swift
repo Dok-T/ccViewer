@@ -618,7 +618,7 @@ struct SettingUIView: View {
                     .onChange(of: cloudPlaypos) {
                         UserDefaults.standard.set(cloudPlaypos, forKey: "cloudPlaypos")
                     }
-                    .disabled(!savePlaypos)
+                    .disabled(!savePlaypos || !ICloudAccess.cloudKit)
             } header: {
                 Text("Record played item mark")
             }
@@ -628,8 +628,13 @@ struct SettingUIView: View {
                     .onChange(of: cloudPlaylist) {
                         UserDefaults.standard.set(cloudPlaylist, forKey: "cloudPlaylist")
                     }
+                    .disabled(!ICloudAccess.documents)
             } header: {
                 Text("Playlist sync")
+            } footer: {
+                if !ICloudAccess.cloudKit || !ICloudAccess.documents {
+                    Text("This copy of the app was signed without iCloud, as sideloaded apps are. Marks and playlists stay on this device.")
+                }
             }
 
             Section {
