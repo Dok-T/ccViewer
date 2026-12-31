@@ -68,13 +68,13 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
             let (data, _) = try await URLSession.shared.data(for: request)
             let object = try JSONSerialization.jsonObject(with: data, options: [])
             guard let json = object as? [String: Any] else {
-                lastAuthError = "OneDrive did not sign in."
+                lastAuthError = NetworkStorage.notSignedIn("OneDrive")
                 return false
             }
             guard let accessToken = json["access_token"] as? String,
                   let refreshToken = json["refresh_token"] as? String,
                   let expires_in = json["expires_in"] as? Int else {
-                lastAuthError = "OneDrive did not sign in. \(json["error"] as? String ?? "")"
+                lastAuthError = NetworkStorage.notSignedIn("OneDrive", json["error"] as? String)
                 return false
             }
             // signing in again must be to the same drive: nothing is saved before that is known
@@ -87,7 +87,7 @@ public class OneDriveStorage: NetworkStorage, URLSessionDataDelegate {
         }
         catch {
             print(error)
-            lastAuthError = "Could not reach OneDrive."
+            lastAuthError = NetworkStorage.notReached("OneDrive")
         }
         return false
     }

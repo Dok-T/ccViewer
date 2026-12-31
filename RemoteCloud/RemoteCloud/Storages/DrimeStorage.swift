@@ -113,7 +113,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
         guard let server = LoopbackRedirectServer(path: redirectPath, forwardTo: "\(callbackUrlScheme)://oauth2redirect"),
               let port = await server.start() else {
             os_log("%{public}@", log: log, type: .error, "auth(Drime:\(storageName ?? "")) loopback server failed")
-            lastAuthError = "Could not start the sign-in."
+            lastAuthError = String(localized: "Could not start the sign-in.")
             return false
         }
         defer {
@@ -130,7 +130,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
         // the state must be the one of this sign-in (the answer could come from another request otherwise)
         guard authState != "", items?.first(where: { $0.name == "state" })?.value == authState else {
             os_log("%{public}@", log: log, type: .error, "signIn(Drime:\(storageName ?? "")) state mismatch")
-            lastAuthError = "The answer of the sign-in did not match the request."
+            lastAuthError = String(localized: "The answer of the sign-in did not match the request.")
             return false
         }
         authState = ""
@@ -139,7 +139,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
             os_log("%{public}@", log: log, type: .error, "signIn(Drime:\(storageName ?? "")) no code \(error)")
             // access_denied: the user said no on the consent page, which is a cancel and not an error
             if error != "access_denied" {
-                lastAuthError = "Drime did not sign in. \(error)"
+                lastAuthError = NetworkStorage.notSignedIn("Drime", error)
             }
             return false
         }
@@ -182,13 +182,13 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
             "client_id": clientid,
             "code_verifier": codeVerifier,
         ]) else {
-            lastAuthError = "Could not reach Drime."
+            lastAuthError = NetworkStorage.notReached("Drime")
             return false
         }
         codeVerifier = ""
         guard status == 200, let accessToken = json["access_token"] as? String, accessToken != "" else {
             os_log("%{public}@", log: log, type: .error, "getToken(Drime:\(storageName ?? "")) failed \(status) \(json["error"] as? String ?? "")")
-            lastAuthError = "Drime did not sign in. \(json["error"] as? String ?? "\(status)")"
+            lastAuthError = NetworkStorage.notSignedIn("Drime", json["error"] as? String ?? "\(status)")
             return false
         }
         
@@ -200,7 +200,7 @@ public class DrimeStorage: NetworkStorage, URLSessionDataDelegate {
             return false
         }
         guard await saveToken(json: json) else {
-            lastAuthError = "Drime did not sign in."
+            lastAuthError = NetworkStorage.notSignedIn("Drime")
             return false
         }
         return true

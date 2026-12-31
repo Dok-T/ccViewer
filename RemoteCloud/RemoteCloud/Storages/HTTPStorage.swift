@@ -32,7 +32,7 @@ public class HTTPStorage: WebDAVStorage {
     override func authCallcack(_ uri: String, _ user: String, _ pass: String) async -> Bool {
         guard var parts = URLComponents(string: uri.trimmingCharacters(in: .whitespacesAndNewlines)),
               ["http", "https"].contains(parts.scheme?.lowercased()), parts.host?.isEmpty == false else {
-            lastAuthError = "The address must start with http:// or https://."
+            lastAuthError = String(localized: "The address must start with http:// or https://.")
             return false
         }
         // links are read from the folder on
@@ -40,7 +40,7 @@ public class HTTPStorage: WebDAVStorage {
         parts.fragment = nil
         if !parts.path.hasSuffix("/") { parts.path += "/" }
         guard let address = parts.string, await super.authCallcack(address, user, pass) else {
-            lastAuthError = "Could not sign in to the server."
+            lastAuthError = String(localized: "Could not sign in to the server.")
             return false
         }
         return true

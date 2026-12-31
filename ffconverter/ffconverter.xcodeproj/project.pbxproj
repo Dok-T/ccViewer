@@ -30,6 +30,7 @@
 /* Begin PBXFileReference section */
 		3F48A06F237AB695008B6690 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3F48A071237AB6AC008B6690 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
+		3F48A072237AB6AC008B6690 /* pl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3F48A07A237C06FB008B6690 /* packetQueue.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = packetQueue.cpp; sourceTree = "<group>"; };
 		3F48A07B237C06FB008B6690 /* packetQueue.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = packetQueue.hpp; sourceTree = "<group>"; };
 		3F48A07E237C327D008B6690 /* WebVTT.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebVTT.swift; sourceTree = "<group>"; };
@@ -179,6 +180,7 @@
 				en,
 				Base,
 				ja,
+				pl,
 			);
 			mainGroup = 3F92E56F231FC801003A11F6;
 			productRefGroup = 3F92E57A231FC801003A11F6 /* Products */;
@@ -225,6 +227,7 @@
 			children = (
 				3F48A06F237AB695008B6690 /* en */,
 				3F48A071237AB6AC008B6690 /* ja */,
+				3F48A072237AB6AC008B6690 /* pl */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";

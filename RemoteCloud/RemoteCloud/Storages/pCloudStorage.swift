@@ -102,12 +102,12 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
             let (data, _) = try await URLSession.shared.data(for: request)
             let object = try JSONSerialization.jsonObject(with: data, options: [])
             guard let json = object as? [String: Any] else {
-                lastAuthError = "pCloud did not sign in."
+                lastAuthError = NetworkStorage.notSignedIn("pCloud")
                 return false
             }
             guard let accessToken = json["access_token"] as? String,
                   let userId = json["userid"] as? Int else {
-                lastAuthError = "pCloud did not sign in. \(json["error"] as? String ?? "")"
+                lastAuthError = NetworkStorage.notSignedIn("pCloud", json["error"] as? String)
                 return false
             }
             // signing in again must be to the same user: nothing is saved before that is known
@@ -126,7 +126,7 @@ public class pCloudStorage: NetworkStorage, URLSessionDataDelegate {
         }
         catch {
             print(error)
-            lastAuthError = "Could not reach pCloud."
+            lastAuthError = NetworkStorage.notReached("pCloud")
         }
         return false
     }

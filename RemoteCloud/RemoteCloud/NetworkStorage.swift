@@ -278,7 +278,16 @@ public class NetworkStorage: RemoteStorageBase {
         false
     }
 
-    static let noKeysMessage = "This build of the app has no key for this service."
+    static let noKeysMessage = String(localized: "This build of the app has no key for this service.")
+    
+    static func notSignedIn(_ service: String, _ detail: String? = nil) -> String {
+        guard let detail, detail != "" else { return String(localized: "\(service) did not sign in.") }
+        return String(localized: "\(service) did not sign in. \(detail)")
+    }
+    
+    static func notReached(_ service: String) -> String {
+        String(localized: "Could not reach \(service).")
+    }
 
     public override func auth(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void,  webAuthenticationSession: WebAuthenticationSession, selectItem: @escaping () async -> (String, String)?) async -> Bool {
         // after a refusal the access token may still work for a while: that is not a sign-in to keep
@@ -413,7 +422,7 @@ public class NetworkStorage: RemoteStorageBase {
             return true
         }
         guard let id, id != "" else {
-            lastAuthError = "Could not confirm the account."
+            lastAuthError = String(localized: "Could not confirm the account.")
             return false
         }
         guard id == expected else {

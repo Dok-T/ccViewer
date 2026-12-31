@@ -316,7 +316,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         let savedURI = await accessURI()
         let savedUser = await accessUsername()
         guard let url = URL(string: savedURI) else {
-            lastAuthError = "Could not sign in to the server."
+            lastAuthError = String(localized: "Could not sign in to the server.")
             return false
         }
         var request = URLRequest(url: url)
@@ -326,7 +326,7 @@ public class WebDAVStorage: NetworkStorage, URLSessionTaskDelegate, URLSessionDa
         defer { session.finishTasksAndInvalidate() }
         guard let (_, response) = try? await session.data(for: request, delegate: TrialCredential(user: savedUser, pass: pass)),
               let status = (response as? HTTPURLResponse)?.statusCode, (200...299).contains(status) else {
-            lastAuthError = "Could not sign in to the server."
+            lastAuthError = String(localized: "Could not sign in to the server.")
             return false
         }
         let _ = await setKeyChain(key: "\(storageName ?? "")_accessPassword", value: pass)

@@ -36,6 +36,9 @@ for f in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
 sys.exit(bad)
 PY
 
+echo "== translations"
+python3 .github/scripts/check-strings.py || fail=1
+
 echo "== shell scripts"
 # Existing scripts carry warnings, so only errors block. SC2068: the library names hold no spaces.
 git ls-files -z '*.sh' | xargs -0 shellcheck --severity=error --exclude=SC2068 || fail=1

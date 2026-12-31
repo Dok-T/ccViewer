@@ -67,7 +67,7 @@ struct StoreCellUIView: View {
                 }
             }
         } catch StoreError.failedVerification {
-            errorTitle = "Your purchase could not be verified by the App Store."
+            errorTitle = String(localized: "Your purchase could not be verified by the App Store.")
             isShowingError = true
         } catch {
             print("Failed purchase for \(product.id): \(error)")

@@ -212,7 +212,7 @@ struct SambaLoginView: View {
             let result = await validateAndConnect(textHost, textUser, textPass)
             guard let session = result.session else {
                 if case .connecting = phase {
-                    credentialError = result.error ?? "Could not connect to the server."
+                    credentialError = result.error ?? String(localized: "Could not connect to the server.")
                     phase = .credentials
                 }
                 return
@@ -231,7 +231,7 @@ struct SambaLoginView: View {
                 }
                 catch {
                     print(error)
-                    listError = "Could not list the folders."
+                    listError = String(localized: "Could not list the folders.")
                 }
             }
             // cancelled or sent back while connecting
@@ -254,7 +254,7 @@ struct SambaLoginView: View {
             }
             catch {
                 print(error)
-                next = .browsing(session: session, path: path, folders: folders, loading: false, error: "Could not open this folder.")
+                next = .browsing(session: session, path: path, folders: folders, loading: false, error: String(localized: "Could not open this folder."))
             }
             // still browsing with this session
             guard case let .browsing(current, _, _, _, _) = phase, current === session else { return }
@@ -402,7 +402,7 @@ public struct SambaFolderBrowserView: View {
                 folders = try await SambaLoginView.listFolders(session: trial, path: [])
                 path = []
             } catch {
-                self.error = "Could not list the folders."
+                self.error = String(localized: "Could not list the folders.")
             }
         }
         loading = false
@@ -418,7 +418,7 @@ public struct SambaFolderBrowserView: View {
                 path = newPath
                 folders = list
             } catch {
-                self.error = "Could not list the folders."
+                self.error = String(localized: "Could not list the folders.")
             }
             loading = false
         }
@@ -965,7 +965,7 @@ public class SambaStorage: NetworkStorage {
     }
 
     static func connectError(_ error: Error) -> String {
-        SambaStorage.isLogonError(error) ? "The server refused the user or the password." : "Could not connect to the server."
+        SambaStorage.isLogonError(error) ? String(localized: "The server refused the user or the password.") : String(localized: "Could not connect to the server.")
     }
 
     public func currentSettings() async -> (host: String, user: String, pass: String, rootPath: String) {
@@ -975,7 +975,7 @@ public class SambaStorage: NetworkStorage {
     /// Validates credentials on a fresh session and saves host, username, password, and rootPath. Returns nil on success or an error message.
     public func updateSettings(host: String, user: String, pass: String, rootPath: String) async -> String? {
         let trimmedHost = host.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedHost.isEmpty else { return "Enter the server host." }
+        guard !trimmedHost.isEmpty else { return String(localized: "Enter the server host.") }
         if !user.isEmpty {
             let probe = Session(host: trimmedHost)
             defer { probe.disconnect() }
@@ -984,7 +984,7 @@ public class SambaStorage: NetworkStorage {
                 try await probe.negotiate()
                 let answer = try await probe.sessionSetup(username: user, password: pass)
                 if answer.sessionFlags.contains(.guest) || answer.sessionFlags.contains(.nullSession) {
-                    return "The server refused the user or the password."
+                    return String(localized: "The server refused the user or the password.")
                 }
             } catch {
                 return SambaStorage.connectError(error)
@@ -1103,7 +1103,7 @@ public class SambaStorage: NetworkStorage {
                 let answer = try await probe.sessionSetup(username: user, password: pass)
                 if answer.sessionFlags.contains(.guest) || answer.sessionFlags.contains(.nullSession) {
                     os_log("%{public}@", log: log, type: .error, "signed in as a guest only (Samba:\(storageName ?? ""))")
-                    return (nil, "The server refused the user or the password.")
+                    return (nil, String(localized: "The server refused the user or the password."))
                 }
             }
             catch {

@@ -208,7 +208,7 @@ struct EditLocationSheet: View {
         smbError = nil
         defer { savingSMB = false }
         guard let smb = await CloudFactory.shared.storageList.get(currentName) as? SambaStorage else {
-            smbError = "Location is no longer connected."
+            smbError = String(localized: "Location is no longer connected.")
             return false
         }
         if let err = await smb.updateSettings(host: smbHost, user: smbUser, pass: smbPass, rootPath: smbRootPath) {

@@ -148,6 +148,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: tests/run-path-names.sh && tests/run-photo-backup-log.sh
 
+      - name: Icons and new encrypted folders
+        if: ${{ !cancelled() }}
+        run: tests/run-item-kind.sh && tests/run-encrypted-folder-setup.sh
+
       - name: Files app
         if: ${{ !cancelled() }}
         run: tests/run-file-journal.sh && tests/run-file-part.sh

@@ -94,7 +94,7 @@ struct S3LoginView: View {
                 
                 Button("Connect") {
                     if textEndpoint.isEmpty || textAccessKey.isEmpty || textSecretKey.isEmpty || textBucket.isEmpty {
-                        errorMessage = "Please fill in all required fields."
+                        errorMessage = String(localized: "Please fill in all required fields.")
                         isPresent.toggle()
                         return
                     }
@@ -316,7 +316,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
         guard await listFolder(path: "") != nil else {
             cache_accessKey = oldAccessKey
             cache_secretKey = oldSecretKey
-            return "Connection failed. Please check your credentials."
+            return String(localized: "Connection failed. Please check your credentials.")
         }
         let name = storageName ?? ""
         let _ = await setKeyChain(key: "\(name)_accessKey", value: accessKey)
@@ -362,7 +362,7 @@ public class S3Storage: NetworkStorage, URLSessionDataDelegate {
             cache_bucket = ""
             cache_pathStyle = nil
             
-            return "Connection failed. Please check your endpoint, credentials, or bucket name."
+            return String(localized: "Connection failed. Please check your endpoint, credentials, or bucket name.")
         }
         
         let name = storageName ?? ""

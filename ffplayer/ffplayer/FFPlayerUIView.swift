@@ -139,10 +139,10 @@ public struct FFPlayerUIView: View {
     
     var timeText: String {
         if isChapterSeeking {
-            "Chapter \(seekChapter > 0 ? "next" : "prev") \(abs(seekChapter))"
+            String(localized: "Chapters: \(seekChapter > 0 ? "+" : "−")\(abs(seekChapter).formatted())")
         }
         else if isSeeking {
-            "Seeking to \(getTimeText(t: seekPos)) (\(String(format: "%05.2f%%", seekPos / mediaDuration * 100)))"
+            String(localized: "Seeking to \(getTimeText(t: seekPos)) (\(String(format: "%05.2f%%", seekPos / mediaDuration * 100)))")
         }
         else {
             getTimeText(t: playPos) + " / " + getTimeText(t: mediaDuration)

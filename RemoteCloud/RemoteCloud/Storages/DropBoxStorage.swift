@@ -65,13 +65,13 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
             let (data, _) = try await URLSession.shared.data(for: request)
             let object = try JSONSerialization.jsonObject(with: data, options: [])
             guard let json = object as? [String: Any] else {
-                lastAuthError = "Dropbox did not sign in."
+                lastAuthError = NetworkStorage.notSignedIn("Dropbox")
                 return false
             }
             guard let accessToken = json["access_token"] as? String,
                   let refreshToken = json["refresh_token"] as? String,
                   let expires_in = json["expires_in"] as? Int else {
-                lastAuthError = "Dropbox did not sign in. \(json["error"] as? String ?? "")"
+                lastAuthError = NetworkStorage.notSignedIn("Dropbox", json["error"] as? String)
                 return false
             }
             // signing in again must be to the same account: nothing is saved before that is known
@@ -88,7 +88,7 @@ public class DropBoxStorage: NetworkStorage, URLSessionDataDelegate {
         }
         catch {
             print(error)
-            lastAuthError = "Could not reach Dropbox."
+            lastAuthError = NetworkStorage.notReached("Dropbox")
         }
         return false
     }

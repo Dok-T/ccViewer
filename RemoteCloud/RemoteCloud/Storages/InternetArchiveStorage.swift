@@ -39,7 +39,7 @@ public class InternetArchiveStorage: HTTPStorage {
 
     override func authCallcack(_ uri: String, _ user: String, _ pass: String) async -> Bool {
         guard let identifier = InternetArchive.identifier(uri) else {
-            lastAuthError = "This is not an item of the Internet Archive."
+            lastAuthError = String(localized: "This is not an item of the Internet Archive.")
             return false
         }
         let name = storageName ?? ""
@@ -47,11 +47,11 @@ public class InternetArchiveStorage: HTTPStorage {
         _ = await setKeyChain(key: "\(name)_accessUsername", value: user)
         _ = await setKeyChain(key: "\(name)_accessPassword", value: pass)
         guard let answer = try? await metadata(identifier) else {
-            lastAuthError = "Could not reach the Internet Archive."
+            lastAuthError = NetworkStorage.notReached("Internet Archive")
             return false
         }
         guard answer["metadata"] != nil else {
-            lastAuthError = "This is not an item of the Internet Archive."
+            lastAuthError = String(localized: "This is not an item of the Internet Archive.")
             return false
         }
         return true

@@ -565,7 +565,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         }
         else {
             guard let dekEncrypted = data2["dek"] as? String else {
-                return "This account has no DEK yet. Log in once with an official Filen app."
+                return String(localized: "This account has no DEK yet. Log in once with an official Filen app.")
             }
             guard let dek = await decodeMetadata(key: derivedMasterKeys, metadata: dekEncrypted), dek.count == 64 else {
                 return message2 + " dek decode error"
@@ -601,13 +601,13 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         }
         let newBaseFolder = await getBaseFolder(apiKey: apiKey)
         guard newBaseFolder != "" else {
-            return "Could not get the base folder."
+            return String(localized: "Could not get the base folder.")
         }
         if sameAccount {
             let expected = await baseFolder()
             if expected != "", expected != newBaseFolder {
                 os_log("%{public}@", log: log, type: .error, "sign in again(Filen:\(storageName ?? "")) another account")
-                return "You signed in with a different account. Sign in with the account this storage was added with."
+                return String(localized: "You signed in with a different account. Sign in with the account this storage was added with.")
             }
         }
         let _ = await setKeyChain(key: "\(storageName ?? "")_accessApiKey", value: apiKey)

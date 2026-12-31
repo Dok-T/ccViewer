@@ -111,17 +111,17 @@ enum SSHError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .memoryError:
-            return "Failed to allocate memory"
+            return String(localized: "Failed to allocate memory")
         case .connectError(let log):
-            return "Connection Error: \(log)"
+            return String(localized: "Connection Error: \(log)")
         case .keyError(let log):
-            return "Host Key Error: \(log)"
+            return String(localized: "Host Key Error: \(log)")
         case .authError(let log):
-            return "Authentication Error: \(log)"
+            return String(localized: "Authentication Error: \(log)")
         case .sftpError(let code):
-            return "SFTP Error (code: \(code))"
+            return String(localized: "SFTP Error (code: \(code))")
         case .readError:
-            return "Failed to read file"
+            return String(localized: "Failed to read file")
         }
     }
 }
@@ -327,13 +327,13 @@ actor SftpConnection {
                 disconnect()
                 // signing in again shows the question
                 authRejected = true
-                throw SSHError.keyError("Server key verification failed.")
+                throw SSHError.keyError(String(localized: "Server key verification failed."))
             }
             let accepted = await onHostKeyVerification(question)
             try checkAlive()
             guard accepted else {
                 disconnect()
-                throw SSHError.keyError("Server key verification failed.")
+                throw SSHError.keyError(String(localized: "Server key verification failed."))
             }
         }
         if knownHosts[name] != serverKey.key {
@@ -354,7 +354,7 @@ actor SftpConnection {
                 let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(sshSession)))
                 disconnect()
                 authRejected = true
-                throw SSHError.authError("Importing private key failed: \(e)")
+                throw SSHError.authError(String(localized: "Importing private key failed: \(e)"))
             }
             defer { if let k = privkey { ssh_key_free(k) } }
             
@@ -368,7 +368,7 @@ actor SftpConnection {
                 let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(sshSession)))
                 disconnect()
                 authRejected = true
-                throw SSHError.authError("Failed to authenticate with public key: \(e)")
+                throw SSHError.authError(String(localized: "Failed to authenticate with public key: \(e)"))
             }
             print("Public Key Authentication Success.")
             authRejected = false
@@ -386,7 +386,7 @@ actor SftpConnection {
                 let e = String(cString: ssh_get_error(UnsafeMutableRawPointer(sshSession)))
                 disconnect()
                 authRejected = true
-                throw SSHError.authError("Failed to authenticate with password: \(e)")
+                throw SSHError.authError(String(localized: "Failed to authenticate with password: \(e)"))
             }
             print("Password Authentication Success.")
             authRejected = false
@@ -768,19 +768,19 @@ extension SftpConnection {
     static func generateEd25519KeyPair() throws -> (privateKey: String, publicKeyOpenSSH: String) {
         var key: ssh_key?
         if ssh_pki_generate_key(SSH_KEYTYPE_ED25519, nil, &key) != SSH_OK {
-            throw SSHError.keyError("Failed to generate key")
+            throw SSHError.keyError(String(localized: "Failed to generate key"))
         }
         defer { if let k = key { ssh_key_free(k) } }
         var privKeyChar: UnsafeMutablePointer<CChar>?
         if ssh_pki_export_privkey_base64(key, nil, nil, nil, &privKeyChar) != SSH_OK {
-            throw SSHError.keyError("Failed to export private key")
+            throw SSHError.keyError(String(localized: "Failed to export private key"))
         }
         defer { if let p = privKeyChar { ssh_string_free_char(p) } }
         let privateKeyStr = String(cString: privKeyChar!)
         
         var pubKeyChar: UnsafeMutablePointer<CChar>?
         if ssh_pki_export_pubkey_base64(key, &pubKeyChar) != SSH_OK {
-            throw SSHError.keyError("Failed to export public key")
+            throw SSHError.keyError(String(localized: "Failed to export public key"))
         }
         defer { if let p = pubKeyChar { ssh_string_free_char(p) } }
         let pubBase64Str = String(cString: pubKeyChar!)
@@ -800,18 +800,18 @@ extension SftpConnection {
                 : passphrase.withCString { ssh_pki_import_privkey_base64(keyPtr, $0, nil, nil, &key) }
         }
         guard importRc == SSH_OK, let key else {
-            throw SSHError.keyError("Could not read the private key. Check the passphrase.")
+            throw SSHError.keyError(String(localized: "Could not read the private key. Check the passphrase."))
         }
         defer { ssh_key_free(key) }
         
         var pubKeyChar: UnsafeMutablePointer<CChar>?
         guard ssh_pki_export_pubkey_base64(key, &pubKeyChar) == SSH_OK, let pubKeyChar else {
-            throw SSHError.keyError("Failed to export public key")
+            throw SSHError.keyError(String(localized: "Failed to export public key"))
         }
         defer { ssh_string_free_char(pubKeyChar) }
         // "ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256"...
         guard let typeChar = ssh_key_type_to_char(ssh_key_type(key)) else {
-            throw SSHError.keyError("Unknown key type")
+            throw SSHError.keyError(String(localized: "Unknown key type"))
         }
         return "\(String(cString: typeChar)) \(String(cString: pubKeyChar)) CryptCloudViewer"
     }
@@ -906,7 +906,7 @@ struct SftpLoginView: View {
 
                 Picker("Authentication", selection: $authMethod) {
                     ForEach(AuthMethod.allCases, id: \.self) { method in
-                        Text(method.rawValue).tag(method)
+                        Text(LocalizedStringKey(method.rawValue)).tag(method)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -1070,20 +1070,20 @@ struct SftpLoginView: View {
         
     private func connectAction() {
         if hostname.isEmpty {
-            showError("Please fill in hostname.")
+            showError(String(localized: "Please fill in hostname."))
             return
         }
         if username.isEmpty {
-            showError("Please fill in username.")
+            showError(String(localized: "Please fill in username."))
             return
         }
         
         if authMethod == .password, password.isEmpty {
-            showError("Please fill in password.")
+            showError(String(localized: "Please fill in password."))
             return
         }
         if authMethod == .publicKey, privateKeyString.isEmpty {
-            showError("Please import or generate a private key.")
+            showError(String(localized: "Please import or generate a private key."))
             return
         }
         
@@ -1145,7 +1145,7 @@ struct SftpLoginView: View {
         case .success(let urls):
             guard let url = urls.first else { return }
             guard url.startAccessingSecurityScopedResource() else {
-                showError("Failed to gain access to the file.")
+                showError(String(localized: "Failed to gain access to the file."))
                 return
             }
             defer { url.stopAccessingSecurityScopedResource() }
@@ -1155,7 +1155,7 @@ struct SftpLoginView: View {
                 self.privateKeyString = content
                 self.publicKeyString = ""
             } catch {
-                showError("Could not read key file as text: \(error.localizedDescription)")
+                showError(String(localized: "Could not read key file as text: \(error.localizedDescription)"))
             }
         case .failure(let error):
             showError(error.localizedDescription)
@@ -1364,7 +1364,7 @@ public class SftpStorage: NetworkStorage {
     public override func reauth(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void, webAuthenticationSession: WebAuthenticationSession) async -> ReauthResult {
         // loads the saved config
         guard await checkToken(), let current = sshconfig else {
-            return .failed("This storage has no saved server.")
+            return .failed(String(localized: "This storage has no saved server."))
         }
         var preset = current
         preset.password = ""
@@ -1389,7 +1389,7 @@ public class SftpStorage: NetworkStorage {
     /// in use are replaced only when it works.
     func reauthCallback(config: SSHConfig, handler: @escaping (HostKeyQuestion) async -> Bool) async -> String? {
         guard let current = sshconfig else {
-            return "This storage has no saved server."
+            return String(localized: "This storage has no saved server.")
         }
         // the same server, user and root as before: the ids of the cached items are paths below that root
         var config = config

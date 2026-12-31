@@ -1037,7 +1037,7 @@ public class RemoteStorageBase: NSObject, RemoteStorage {
     }
     
     public func reauth(callback: @escaping (any View, CheckedContinuation<Bool, Never>) -> Void, webAuthenticationSession: WebAuthenticationSession) async -> ReauthResult {
-        .failed("This storage cannot sign in again.")
+        .failed(String(localized: "This location cannot sign in again."))
     }
 
     public func lastAuthErrorMessage() async -> String? {

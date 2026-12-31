@@ -152,17 +152,17 @@ public class OpenDriveStorage: NetworkStorage {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["username": user, "passwd": pass])
         guard let (data, response) = try? await URLSession.shared.data(for: request) else {
-            return .failure(LoginFailure(refused: false, message: "Could not reach OpenDrive."))
+            return .failure(LoginFailure(refused: false, message: NetworkStorage.notReached("OpenDrive")))
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         guard status == 200, let session = OpenDriveStorage.text(json, "SessionID"), session != "" else {
             let message = (json["error"] as? [String: Any])?["message"] as? String
             os_log("%{public}@", log: log, type: .error, "login(OpenDrive:\(storageName ?? "")) \(status) \(message ?? "")")
-            return .failure(LoginFailure(refused: status == 401, message: "OpenDrive did not sign in. \(message ?? "\(status)")"))
+            return .failure(LoginFailure(refused: status == 401, message: NetworkStorage.notSignedIn("OpenDrive", message ?? "\(status)")))
         }
         if OpenDriveStorage.text(json, "Active2FA") == "1" {
-            return .failure(LoginFailure(refused: true, message: "This account uses two-step verification. Sign in with an app password."))
+            return .failure(LoginFailure(refused: true, message: String(localized: "This account uses two-step verification. Sign in with an app password.")))
         }
         return .success((session, OpenDriveStorage.text(json, "UserID") ?? ""))
     }
@@ -179,7 +179,7 @@ public class OpenDriveStorage: NetworkStorage {
             guard await acceptAccount(answer.account) else { return false }
             guard await setKeyChain(key: "\(storageName ?? "")_accessUsername", value: user),
                   await setKeyChain(key: "\(storageName ?? "")_accessPassword", value: pass) else {
-                lastAuthError = "Could not save the sign-in."
+                lastAuthError = String(localized: "Could not save the sign-in.")
                 return false
             }
             await saveAccountEmail(user)
