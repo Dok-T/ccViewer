@@ -272,7 +272,7 @@ actor SftpConnection {
         let id = currentSessionId
         func checkAlive() throws {
             guard id == currentSessionId, self.sshSession != nil else {
-                throw SSHError.connectError("Disconnected")
+                throw SSHError.connectError(String(localized: "Disconnected"))
             }
         }
         
@@ -718,7 +718,7 @@ actor SftpConnection {
             if batchData.isEmpty { break }
             // other work can use this connection, and lose it, while progress() waits
             guard sftpSession != nil, opened.sessionId == currentSessionId else {
-                throw SSHError.connectError("Disconnected")
+                throw SSHError.connectError(String(localized: "Disconnected"))
             }
             
             try batchData.withUnsafeBytes { ptr in

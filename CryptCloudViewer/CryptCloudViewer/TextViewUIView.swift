@@ -139,7 +139,7 @@ struct TextViewUIView: View {
                     .cornerRadius(8)
             }
         }
-        .navigationTitle(filename.isEmpty ? "Text Viewer" : filename)
+        .navigationTitle(filename.isEmpty ? String(localized: "Text Viewer") : filename)
         .toolbar {
             ToolbarItem() {
                 Button {

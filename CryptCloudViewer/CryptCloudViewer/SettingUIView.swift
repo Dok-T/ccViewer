@@ -93,36 +93,25 @@ struct SettingUIView: View {
     @State var deleteConfirmation = false
     
     @State var networkCacheSize = 0
-    var networkCacheSizeStr: LocalizedStringKey {
+    var networkCacheSizeStr: String {
         if networkCacheSize > 0 {
-            LocalizedStringKey(formatter2.string(fromByteCount: Int64(networkCacheSize)))
+            formatter2.string(fromByteCount: Int64(networkCacheSize))
         }
         else {
-            LocalizedStringKey("not use")
+            String(localized: "not use")
         }
     }
+    
+    /// The name of the language that the app shows, in that language
+    var languageName: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        let locale = Locale(identifier: code)
+        return locale.localizedString(forIdentifier: code)?.capitalized(with: locale) ?? code
+    }
+
     @State var networkCacheSizeLimit = CloudFactory.shared.cache.cacheMaxSize
-    let sizeKey = [
-        0: LocalizedStringKey("Not use"),
-        1*1000*1000: "1 MB",
-        5*1000*1000: "5 MB",
-        10*1000*1000: "10 MB",
-        50*1000*1000: "50 MB",
-        100*1000*1000: "100 MB",
-        200*1000*1000: "200 MB",
-        500*1000*1000: "500 MB",
-        1000*1000*1000: "1 GB",
-        2*1000*1000*1000: "2 GB",
-        3*1000*1000*1000: "3 GB",
-        5*1000*1000*1000: "5 GB",
-        10*1000*1000*1000: "10 GB",
-        15*1000*1000*1000: "15 GB",
-        20*1000*1000*1000: "20 GB",
-        25*1000*1000*1000: "25 GB",
-        30*1000*1000*1000: "30 GB",
-        40*1000*1000*1000: "40 GB",
-        50*1000*1000*1000: "50 GB",
-    ]
+    /// in bytes, 0 is no cache
+    let cacheSizes = [0, 1, 5, 10, 50, 100, 200, 500, 1000, 2000, 3000, 5000, 10000, 15000, 20000, 25000, 30000, 40000, 50000].map { $0 * 1000 * 1000 }
 
     func getKeyChain(key: String) -> String? {
         
@@ -580,8 +569,8 @@ struct SettingUIView: View {
                     Text("Cache limit")
                     Spacer()
                     Picker("limit size", selection: $networkCacheSizeLimit) {
-                        ForEach(sizeKey.keys.sorted(), id: \.self) { key in
-                            Text(sizeKey[key]!)
+                        ForEach(cacheSizes, id: \.self) { size in
+                            Text(verbatim: size == 0 ? String(localized: "Not use") : Int64(size).formatted(.byteCount(style: .file))).tag(size)
                         }
                     }
                     .onChange(of: networkCacheSizeLimit) {
@@ -607,6 +596,17 @@ struct SettingUIView: View {
             Section {
                 NavigationLink("Photo backup", value: HomePath.photoBackup)
                 NavigationLink("Files app", value: HomePath.filesApp)
+            }
+
+            Section {
+                // iOS keeps the language of each app on the page of the app in Settings
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    LabeledContent("Language", value: languageName)
+                }
             }
 
             Section {

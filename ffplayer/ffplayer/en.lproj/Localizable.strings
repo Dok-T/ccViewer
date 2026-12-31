@@ -211,3 +211,7 @@
 "zul" = "Zulu";
 
 "und" = "Undetermined";
+
+"Video" = "Video";
+"Audio" = "Audio";
+"Subtitles" = "Subtitles";

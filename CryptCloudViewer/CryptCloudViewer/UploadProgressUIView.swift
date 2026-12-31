@@ -280,8 +280,8 @@ class UploadProgressManeger {
                             }
                             progress.totalUnitCount = max(1, total)
                             progress.completedUnitCount = total > 0 ? min(current, total) : 1
-                            let formattedProgress = String(format: "%.2f", progress.fractionCompleted * 100)
-                            task.updateTitle(task.title, subtitle: String(localized: "Uploaded \(formattedProgress)%"))
+                            let formattedProgress = progress.fractionCompleted.formatted(.percent.precision(.fractionLength(2)))
+                            task.updateTitle(task.title, subtitle: String(localized: "Uploaded \(formattedProgress)"))
                             let p = total > 0 ? min(1, Double(current) / Double(total)) : 1.0
                             await progressManeger.setProgress(url: url, p: p)
                             await subject.send(progressManeger.count)

@@ -505,6 +505,13 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         return nil
     }
     
+    /// What to show when an answer of the login lacks something. The service writes its own messages in English.
+    private static func problem(_ data: [String: Any], _ message: String, missing: String) -> String {
+        if message == networkError { return notReached("Filen") }
+        return notSignedIn("Filen", data.isEmpty ? message : "(\(missing))")
+    }
+    private static let networkError = "network error"
+    
     func authCallcack(_ email: String, _ pass: String, _ code: String) async -> String? {
         await signIn(email, pass, code, sameAccount: false)
     }
@@ -520,10 +527,10 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
     func signIn(_ email: String, _ pass: String, _ code: String, sameAccount: Bool) async -> String? {
         let (data, message) = await getAuthInfo(email: email)
         guard let authVersion = data["authVersion"] as? Int, authVersion == 2 || authVersion == 3 else {
-            return message + " authVersion is not 2 or 3"
+            return Self.problem(data, message, missing: "authVersion")
         }
         guard let salt = data["salt"] as? String else {
-            return message + " salt error"
+            return Self.problem(data, message, missing: "salt")
         }
         os_log("%{public}@", log: log, type: .info, "sign in: auth v\(authVersion) (Filen:\(storageName ?? ""))")
         // the key for what the login answers (v2: the master key of the password, v3: the KEK), and the password to send
@@ -532,7 +539,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         if authVersion == 2 {
             let saltData = salt.data(using: .utf8)!
             guard let derivedKey = pbkdf2(password: pass, salt: saltData, iterations: 200000) else {
-                return "password derivation error"
+                return Self.problem(data, message, missing: "key")
             }
             derivedMasterKeys = data2hex(derivedKey[0..<derivedKey.count/2])
             let derivedPassword = derivedKey[derivedKey.count/2..<derivedKey.count]
@@ -542,7 +549,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
             // the salt is the hex of 256 bytes
             let saltData = str2Data(salt)
             guard saltData.count * 2 == salt.count, let derivedKey = argon2id(password: Data(pass.utf8), salt: saltData), derivedKey.count == 64 else {
-                return "password derivation error"
+                return Self.problem(data, message, missing: "key")
             }
             let hex = data2hex(derivedKey)
             derivedMasterKeys = String(hex.prefix(64))
@@ -550,16 +557,16 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         }
         let (data2, message2) = await login(email: email, password: loginPassword, twoFactorCode: code, authVersion: authVersion)
         guard let apiKey = data2["apiKey"] as? String else {
-            return message2 + " apiKey error"
+            return Self.problem(data2, message2, missing: "apiKey")
         }
         let plainMasterKeys: String
         var newHmacKey = ""
         if authVersion == 2 {
             guard let masterKeys = data2["masterKeys"] as? String else {
-                return message2 + " masterKeys error"
+                return Self.problem(data2, message2, missing: "masterKeys")
             }
             guard let plain = await decodeMetadata(key: derivedMasterKeys, metadata: masterKeys) else {
-                return message2 + " masterKeys decode error"
+                return Self.problem(data2, message2, missing: "masterKeys")
             }
             plainMasterKeys = plain
         }
@@ -568,7 +575,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
                 return String(localized: "This account has no DEK yet. Log in once with an official Filen app.")
             }
             guard let dek = await decodeMetadata(key: derivedMasterKeys, metadata: dekEncrypted), dek.count == 64 else {
-                return message2 + " dek decode error"
+                return Self.problem(data2, message2, missing: "dek")
             }
             // an account moved from v2 still has items under its master keys: keep them for reading, before the DEK
             var keys: [String] = []
@@ -684,7 +691,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         request.httpBody = postData
         
         guard let (data, _) = try? await URLSession.shared.data(for: request) else {
-            return ([:], "network error")
+            return ([:], Self.networkError)
         }
         guard let object = try? JSONSerialization.jsonObject(with: data, options: []) else {
             return ([:], "response error")
@@ -714,7 +721,7 @@ public class FilenStorage: NetworkStorage, URLSessionDataDelegate {
         request.httpBody = postData
         
         guard let (data, _) = try? await URLSession.shared.data(for: request) else {
-            return ([:], "network error")
+            return ([:], Self.networkError)
         }
         guard let object = try? JSONSerialization.jsonObject(with: data, options: []) else {
             return ([:], "response error")

@@ -24,6 +24,12 @@
             "value" : "Use for protect to start app"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protège l'app au lancement."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -48,6 +54,12 @@
             "value" : "CryptCloudViewer uses the local network to discover Cast-enabled devices on your WiFi\nnetwork."
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CryptCloudViewer utilise le réseau local pour trouver les appareils compatibles Cast sur votre réseau Wi-Fi."
+          }
+        },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
@@ -70,6 +82,12 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Saves your photos and videos to the location that you choose, and deletes them from this device only when you ask for it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Enregistre vos photos et vidéos dans l'emplacement que vous choisissez, et ne les supprime de cet appareil que si vous le demandez."
           }
         },
         "ja" : {

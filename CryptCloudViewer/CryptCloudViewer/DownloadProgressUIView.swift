@@ -284,8 +284,8 @@ class DownloadProgressManeger {
                                 await progressManeger.setProgress(url: outUrl, p: p)
                                 await subject.send(progressManeger.count)
                                 progress.completedUnitCount = Int64(offset)
-                                let formattedProgress = String(format: "%.2f", progress.fractionCompleted * 100)
-                                task.updateTitle(task.title, subtitle: String(localized: "Downloaded \(formattedProgress)%"))
+                                let formattedProgress = progress.fractionCompleted.formatted(.percent.precision(.fractionLength(2)))
+                                task.updateTitle(task.title, subtitle: String(localized: "Downloaded \(formattedProgress)"))
                             }
                             
                             let isCanceled = await progressManeger.isCenceled(url: outUrl)

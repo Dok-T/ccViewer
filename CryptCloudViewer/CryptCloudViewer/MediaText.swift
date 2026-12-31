@@ -83,7 +83,7 @@ nonisolated struct MediaText {
     }
     
     private static func short(_ value: Double) -> String {
-        value == value.rounded() ? String(Int(value)) : String(format: "%.1f", value)
+        value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
     }
     
     private static func language(_ code: String) -> String {

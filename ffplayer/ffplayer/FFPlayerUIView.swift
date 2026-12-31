@@ -142,7 +142,7 @@ public struct FFPlayerUIView: View {
             String(localized: "Chapters: \(seekChapter > 0 ? "+" : "−")\(abs(seekChapter).formatted())")
         }
         else if isSeeking {
-            String(localized: "Seeking to \(getTimeText(t: seekPos)) (\(String(format: "%05.2f%%", seekPos / mediaDuration * 100)))")
+            String(localized: "Seeking to \(getTimeText(t: seekPos)) (\((seekPos / mediaDuration).formatted(.percent.precision(.integerAndFractionLength(integerLimits: 2..., fractionLimits: 2...2)))))")
         }
         else {
             getTimeText(t: playPos) + " / " + getTimeText(t: mediaDuration)
@@ -296,7 +296,7 @@ public struct FFPlayerUIView: View {
                                     }
                                 }
                             } label: {
-                                Text(verbatim: "x " + String(format: "%.2f", playbackRate))
+                                Text(verbatim: "x " + playbackRate.formatted(.number.precision(.fractionLength(2))))
                                     .padding()
                                     .monospaced()
                                     .foregroundStyle(.green)

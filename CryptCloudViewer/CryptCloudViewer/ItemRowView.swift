@@ -23,7 +23,7 @@ struct ItemRowView: View {
     // one for all rows: making a formatter is slow
     private static let dateFormatter = {
         let formatter = DateFormatter()
-        formatter.dateFormat = DateFormatter.dateFormat(fromTemplate: "yyyyMMdd", options: 0, locale: Locale.current)! + " HH:mm:ss"
+        formatter.setLocalizedDateFormatFromTemplate("yyyyMMddjjmmss")
         return formatter
     }()
     private static let byteFormatter = {

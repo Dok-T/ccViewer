@@ -76,11 +76,12 @@ class ScrollTracker: ObservableObject {
 struct PercentageView: View {
     @ObservedObject var tracker: ScrollTracker
     var body: some View {
-        Text(String(format: "%.3f%%", tracker.percentage))
+        Text(verbatim: (tracker.percentage / 100).formatted(.percent.precision(.fractionLength(3))))
             .font(.headline)
             .monospacedDigit()
             .foregroundColor(.secondary)
-            .frame(width: 85, alignment: .trailing)
+            .lineLimit(1)
+            .frame(minWidth: 85, alignment: .trailing)
     }
 }
 
@@ -265,7 +266,7 @@ struct RawTextUIView: View {
                     PercentageView(tracker: scrollTracker)
                     Spacer()
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: "Jump to Offset")
+                        Text("Jump to Offset")
                         HStack {
                             Text(verbatim: "0x")
                             TextField("00000000", text: $offsetText)

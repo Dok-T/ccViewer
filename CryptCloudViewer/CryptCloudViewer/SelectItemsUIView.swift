@@ -14,7 +14,7 @@ struct SelectItemsUIView: View {
     let storage: String
     let fileid: String
     @Binding var env: UserEnvObject
-    @State private var title = "Root"
+    @State private var title = String(localized: "Root")
     @State private var items: [RemoteDataDTO] = []
     private var searchedItems: [RemoteDataDTO] {
         searchText.isEmpty ? items : items.filter { $0.name?.localizedStandardContains(searchText) ?? false }
