@@ -1,6 +1,11 @@
 import CoreData
 import Foundation
 
+// The real one is in the framework: only the extension for the Files app has another key
+enum FilesAccess {
+    static let isExtension = false
+}
+
 // The names of encrypted folders in a real database: sealed in the file, plain for the app.
 // Argument: the compiled model (remote.momd)
 

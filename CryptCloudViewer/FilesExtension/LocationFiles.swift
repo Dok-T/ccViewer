@@ -6,6 +6,7 @@
 import FileProvider
 import Foundation
 import RemoteCloud
+import UniformTypeIdentifiers
 import os
 
 /// The files of one location for the system: reads and changes them in the location, and keeps the journal.

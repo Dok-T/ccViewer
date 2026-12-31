@@ -98,6 +98,7 @@ jobs:
             -derivedDataPath build/DerivedData \
             -archivePath build/ccViewer.xcarchive \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
             > xcodebuild.log 2>&1 || {
               grep -E '(error|fatal error):|BUILD FAILED|ld: ' xcodebuild.log | sort -u | head -100
               tail -50 xcodebuild.log
