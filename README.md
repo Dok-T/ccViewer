@@ -53,6 +53,19 @@ Settings, "Files app" lists the locations that iOS can show in the Files app and
 ## How to compile
 if you did not set up, run these commands.
 
+### Prepare the Mac
+Install Xcode 26.6, open Terminal and install the iOS platform:
+```bash
+sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -license accept
+sudo xcodebuild -runFirstLaunch
+xcodebuild -downloadPlatform iOS
+```
+Install [Homebrew](https://brew.sh), then:
+```bash
+brew install cmake pkgconf
+```
+
 ### Prepare submodules
 ```bash
 cd ccViewer

@@ -69,6 +69,7 @@ jobs:
           for lib in library/install/lib/lib{crypto,ssl,ssh}.a work/output/ffmpeg.a; do
             test -s "$lib"
             lipo -info "$lib"
+            lipo "$lib" -verify_arch arm64
           done
           test -f library/install/include/libssh/sftp.h
           test -f work/output/include/libavcodec/avcodec.h
