@@ -18,7 +18,9 @@ concurrency:
 jobs:
   build:
     name: iPhone and iPad (unsigned IPA)
-    runs-on: macos-26
+    # An Intel Mac with the same Xcode. It builds for arm64 all the same, and GitHub often has no
+    # Mac with Apple silicon free for hours.
+    runs-on: macos-26-intel
     timeout-minutes: 120
     outputs:
       native-key: ${{ steps.key.outputs.key }}
